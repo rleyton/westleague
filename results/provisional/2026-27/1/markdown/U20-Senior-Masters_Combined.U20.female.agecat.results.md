@@ -1,3 +1,3 @@
 |   position | times   | team   | Name         | gender   | AgeCat   |   clubnumber | Club name             | Website                                |   finishPosition |
 |-----------:|:--------|:-------|:-------------|:---------|:---------|-------------:|:----------------------|:---------------------------------------|-----------------:|
-|          1 | 0:36:17 | 8F     | Lexie Speirs | F        | U20      |            8 | Bellahouston Harriers | http://www.bellahoustonharriers.co.uk/ |               90 |
+|          1 | 0:35:35 | 8F     | Lexie Speirs | F        | U20      |            8 | Bellahouston Harriers | http://www.bellahoustonharriers.co.uk/ |               90 |

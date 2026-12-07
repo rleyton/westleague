@@ -1,10 +1,10 @@
 |   position | Club name             |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                                |
 |-----------:|:----------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|:---------------------------------------|
 |          1 | Bellahouston Harriers |      8 | F        | 4,5,6               |           15 |               0 |            15 |                8 | http://www.bellahoustonharriers.co.uk/ |
-|          2 | Westerlands CCC       |      5 | F        | 9,14,20             |           43 |               0 |            43 |                3 | https://westerlandsccc.co.uk/          |
-|          3 | Cambuslang Harriers   |      6 | F        | 2,13                |           15 |              31 |            46 |                2 | https://cambuslangharriers.org/        |
-|          4 | Newton Road Runners   |     42 | F        | 3,15                |           18 |              31 |            49 |                2 | https://www.newton-roadrunners.com/    |
-|          5 | Troon Tortoises       |     53 | F        | 12,17               |           29 |              31 |            60 |                2 | http://troontortoises.co.uk            |
+|          2 | Westerlands CCC       |      5 | F        | 9,13,20             |           42 |               0 |            42 |                3 | https://westerlandsccc.co.uk/          |
+|          3 | Cambuslang Harriers   |      6 | F        | 2,12                |           14 |              31 |            45 |                2 | https://cambuslangharriers.org/        |
+|          4 | Newton Road Runners   |     42 | F        | 3,14                |           17 |              31 |            48 |                2 | https://www.newton-roadrunners.com/    |
+|          5 | Troon Tortoises       |     53 | F        | 11,16               |           27 |              31 |            58 |                2 | http://troontortoises.co.uk            |
 |          6 | Giffnock North AC     |      7 | F        | 1                   |            1 |              62 |            63 |                1 | https://www.giffnocknorth.co.uk/       |
-|          7 | East Kilbride AC      |      1 | F        | 16,18               |           34 |              31 |            65 |                2 | http://www.ekac.org.uk/                |
+|          7 | East Kilbride AC      |      1 | F        | 15,17               |           32 |              31 |            63 |                2 | http://www.ekac.org.uk/                |
 |          8 | Larkhall YMCA         |     36 | F        | 7                   |            7 |              62 |            69 |                1 | https://www.larkhallymcaharriers.org   |
