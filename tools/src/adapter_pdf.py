@@ -72,7 +72,20 @@ def generate_pdf(competition, gender, resultshtml, teamhtml, prefix=None):
 def generate_single_pdf(filename, html, summary=None):
     output_file = RESULTS_DIR + PDF_DIR + "/" + filename + ".pdf"
 
-    do_html_to_pdf(file=output_file, html=html, summary=summary)
+    # wkhtmltopdf stamps its own time-varying /CreationDate//ModDate into
+    # the file it writes, which breaks byte-identical regeneration; re-merge
+    # the pages through pypdf (as generate_pdf does) so the output carries no
+    # document metadata.
+    rendered_file = tempfile.NamedTemporaryFile(suffix=".pdf")
+    do_html_to_pdf(file=rendered_file, html=html, summary=summary)
+
+    writer = PdfWriter()
+    reader = PdfReader(rendered_file.name)
+    for page in reader.pages:
+        writer.add_page(page)
+
+    with open(output_file, "wb") as f:
+        writer.write(f)
 
     return output_file
 

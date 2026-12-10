@@ -27,6 +27,21 @@ def _fake_from_file(html, output, options=None):
     _write_pdf(output, pages=1)
 
 
+def _fake_from_file_with_metadata(html, output, options=None):
+    """Stand-in for pdfkit.from_file: writes a one-page PDF stamped with
+    time-varying /CreationDate//ModDate, as wkhtmltopdf does"""
+    writer = PdfWriter()
+    writer.add_blank_page(width=100, height=100)
+    writer.add_metadata(
+        {
+            "/CreationDate": "D:20261210113011+00'00'",
+            "/ModDate": "D:20261210113011+00'00'",
+        }
+    )
+    with open(output, "wb") as f:
+        writer.write(f)
+
+
 class TestGetOptions:
     """Tests for get_options function"""
 
@@ -145,6 +160,23 @@ class TestGenerateSinglePdf:
         assert output == str(tmp_path) + "/pdf/volunteers.pdf"
         assert Path(output).is_file()
         mock_pdfkit.from_file.assert_called_once()
+
+    @patch("tools.src.adapter_pdf.pdfkit")
+    def test_strips_time_varying_metadata(self, mock_pdfkit, tmp_path, monkeypatch):
+        """The output must not carry wkhtmltopdf's /CreationDate//ModDate, so
+        regeneration is byte-identical"""
+        (tmp_path / "pdf").mkdir()
+        monkeypatch.setattr(adapter_pdf, "RESULTS_DIR", str(tmp_path))
+        mock_pdfkit.from_file.side_effect = _fake_from_file_with_metadata
+
+        output = adapter_pdf.generate_single_pdf(
+            filename="volunteers", html="volunteers.html", summary="Volunteers"
+        )
+
+        raw = Path(output).read_bytes()
+        assert b"/CreationDate" not in raw
+        assert b"/ModDate" not in raw
+        assert len(PdfReader(output).pages) == 1
 
 
 class TestCombinedPdf:
