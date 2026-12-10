@@ -111,6 +111,15 @@ def merge_runners(results=None, clubSubmissions=None, event: str = None):
     reset_club_positions()
 
     if results is not None and clubSubmissions is not None and len(clubSubmissions) > 0:
+        # pandas 2 warns (and pandas 3 will error) when a string is assigned
+        # into a float column; 1.x upcast the column silently. The Name,
+        # Gender and AgeCat columns arrive as all-NaN float64 and are filled
+        # with strings below, so cast them to object up front — exactly what
+        # 1.x did implicitly.
+        for col in ("Name", "Gender", "AgeCat"):
+            if col in results.columns:
+                results[col] = results[col].astype(object)
+
         rowCount = 0
         for i, row in results.iterrows():
             clubnum = int(row["clubnumber"])
