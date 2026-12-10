@@ -11,47 +11,34 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.11']
+        python-version: ['3.14']
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v7
 
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v7
+    - name: Set up uv (Python ${{ matrix.python-version }})
+      uses: astral-sh/setup-uv@v10.4.2
       with:
         python-version: ${{ matrix.python-version }}
-
-    - name: Install pipenv
-      run: |
-        python -m pip install --upgrade pip
-        pip install pipenv
+        enable-cache: true
 
     - name: Create .env from example
       run: cp .env.example .env
 
-    - name: Cache pipenv dependencies
-      uses: actions/cache@v6
-      with:
-        path: ~/.local/share/virtualenvs
-        key: ${{ runner.os }}-pipenv-${{ hashFiles('Pipfile.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-pipenv-
-
     - name: Install dependencies
-      run: |
-        pipenv install --dev
+      run: uv sync --frozen
 
     - name: Run tests with pytest
       run: |
-        pipenv run pytest -v --tb=short --cov=tools/src --cov-report=xml --cov-report=term-missing
+        uv run pytest -v --tb=short --cov=tools/src --cov-report=xml --cov-report=term-missing
 
     # The coverage gate (--cov-fail-under=85) lives in pytest.ini addopts, so
     # the step above already fails when coverage drops below 85.
 
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@v7
-      if: matrix.python-version == '3.11'
+      if: matrix.python-version == '3.14'
       with:
         files: ./coverage.xml
         flags: unittests
@@ -60,7 +47,7 @@ jobs:
 
     - name: Upload coverage as artifact
       uses: actions/upload-artifact@v7
-      if: matrix.python-version == '3.11'
+      if: matrix.python-version == '3.14'
       with:
         name: coverage-report
         path: |
@@ -75,24 +62,19 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v7
 
-    - name: Set up Python 3.11
-      uses: actions/setup-python@v7
+    - name: Set up uv (Python 3.14)
+      uses: astral-sh/setup-uv@v10.4.2
       with:
-        python-version: '3.11'
-
-    - name: Install pipenv
-      run: |
-        python -m pip install --upgrade pip
-        pip install pipenv
+        python-version: '3.14'
+        enable-cache: true
 
     - name: Install dependencies
-      run: |
-        pipenv install --dev
+      run: uv sync --frozen
 
     - name: Run linting (if configured)
       run: |
         # Add linting commands here if needed
-        # pipenv run black --check tools/
+        # uv run black --check tools/
         echo "Linting checks passed or not configured"
       continue-on-error: true
 

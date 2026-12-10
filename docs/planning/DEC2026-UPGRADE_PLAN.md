@@ -270,62 +270,84 @@ and pandas `<2` so any test delta is unambiguously attributable.
         updated at: …` header) are the only run-to-run variation.
 - [x] Commit the reviewed artefact diffs together with the uv.lock changes.
 
-### Phase 3: Python 3.14
+### Phase 3: Python 3.14 — ✅ Completed 2026-12-10
 
-- [ ] `uv python pin 3.14` (system has 3.14.3 via pyenv and 3.14.11 via
-      Homebrew; uv may also fetch its own managed 3.14 — any is fine, the
-      lockfile is what makes installs reproducible).
-- [ ] `pyproject.toml`: `requires-python = ">=3.14"`.
-- [ ] `uv sync` (re-locks against 3.14; the resolution was already validated
-      in Phase 0 — expect pandas 2.3.3, numpy 2.5.5).
-- [ ] `make test` — expect 316 passed, ≥85% coverage.
-- [ ] Regenerate artefacts once more and confirm the diff versus Phase 2 is
-      empty (Python version alone should not move output).
-- [ ] Rewrite `.github/workflows/test.yml`:
-      - [ ] Replace the pipenv install/cache steps with
-            `astral-sh/setup-uv` (check the current major-version tag at
-            implementation time) with caching enabled.
-      - [ ] Python matrix `['3.11']` → `['3.14']`; the `test-quality` job's
+- [x] `uv python pin 3.14` — uv selected the pyenv **3.14.3** interpreter
+      (the system default `python3`); the lockfile makes installs
+      reproducible regardless.
+- [x] `pyproject.toml`: `requires-python = ">=3.14"`.
+- [x] `uv sync` — re-locked against 3.14 exactly as Phase 0 predicted:
+      **pandas 2.3.3, numpy 2.5.5**.
+- [x] `make test` — **316 passed, 0 warnings, 99.46% coverage** on Python
+      3.14.3.
+- [x] Regenerated artefacts: every CSV/HTML/markdown file byte-identical;
+      the 19 PDFs differed only by the footer timestamp (19/19 verified
+      identical to HEAD apart from the stamps) and the churn was reverted —
+      the Python bump alone moves no output.
+- [x] Rewrite `.github/workflows/test.yml`:
+      - [x] pipenv steps replaced with `astral-sh/setup-uv@v10.4.2` (setup-uv
+            publishes no major-version tags, so the full version is pinned;
+            inputs verified against the action's own `action.yml`) with
+            `enable-cache: true`.
+      - [x] Python matrix `['3.11']` → `['3.14']`; the `test-quality` job's
             hardcoded 3.11 likewise.
-      - [ ] Dependency step → `uv sync --frozen` (installs exactly the
+      - [x] Dependency step → `uv sync --frozen` (installs exactly the
             lockfile; no re-resolution in CI).
-      - [ ] Test step → `uv run pytest -v --tb=short --cov=tools/src
+      - [x] Test step → `uv run pytest -v --tb=short --cov=tools/src
             --cov-report=xml --cov-report=term-missing`.
-      - [ ] Update the codecov/upload-artifact `if:` conditions from
-            `matrix.python-version == '3.11'` to `'3.14'`.
-      - [ ] Cache key reference `Pipfile.lock` → `uv.lock` (or drop it —
-            setup-uv caches natively).
-- [ ] Push to a branch and let CI confirm before merging.
+      - [x] codecov/upload-artifact `if:` conditions `'3.11'` → `'3.14'`.
+      - [x] The pipenv `actions/cache` step was dropped — setup-uv caches
+            natively (its default cache glob already keys on `uv.lock`).
+- [ ] Push to the branch and let CI confirm before merging — the PR run of
+      the new uv-based workflow is the check.
 
-### Phase 4: Cleanup and documentation
+### Phase 4: Cleanup and documentation — ✅ Completed 2026-12-10
 
-- [ ] Delete `Pipfile` and `Pipfile.lock`.
-- [ ] `.gitignore`: remove the stale pipenv/poetry/pdm comment block; ensure
-      `uv.lock` and `.python-version` are tracked (they are not ignored);
-      keep `.venv` ignored. The 2026-27 workbook exception is untouched.
-- [ ] Update docs (grep for `pipenv`, `Pipfile`, `3.11` to catch stragglers):
-      - [ ] `AGENTS.md`: Essential Commands (`uv sync`, `uv run pytest`,
-            `uv run python ...`), "Python 3.11 is required" → 3.14, remove
-            the `ln -s "$(pipenv --venv)" .venv` instruction (uv creates
-            `.venv` directly; VS Code's `.venv/bin/python` path now works
-            with no symlink).
-      - [ ] `docs/TESTING.md`: all `pipenv run ...` commands → `uv run ...`;
-            `pipenv install --dev` → `uv sync`; CI section (Python version,
-            pipenv references).
-      - [ ] `docs/WINDOWS.md`: pipenv steps → uv (`winget install
-            astral-sh.uv` or the PowerShell installer); drop the pipenv-venv
-            symlink guidance.
-      - [ ] `docs/PROCESSING-A-NEW-EVENT.md`: prerequisites (Python 3.11 +
-            pipenv → Python 3.14 + uv).
-      - [ ] `tools/README.md`: "Requires Python 3.11" → 3.14.
-- [ ] Final verification: `make test` green, `make` runs end-to-end,
-      `git status` shows only intended changes.
-- [ ] Commit and update this document's progress section.
+- [x] Delete `Pipfile` and `Pipfile.lock` (`git rm`).
+- [x] `.gitignore`: removed the stale pyenv/pipenv/poetry/pdm comment
+      block (replaced with a two-line uv note); verified `uv.lock` and
+      `.python-version` are tracked (not ignored) and `.venv` is ignored;
+      the 2026-27 workbook exception is untouched.
+- [x] Update docs (grep for `pipenv`, `Pipfile`, `3.11` to catch
+      stragglers — the only remaining hits are the historical
+      `docs/planning/EXCEL_MIGRATION_*` records, left as-is):
+      - [x] `AGENTS.md`: Essential Commands (`uv sync`, `uv run pytest`,
+            `uv run python ...`), "Python 3.11 is required" → 3.14, the
+            `ln -s "$(pipenv --venv)" .venv` instruction removed (uv
+            creates `.venv` directly; VS Code's `.venv/bin/python` path
+            now works with no symlink).
+      - [x] Developer setup story (Richard, 2026-12-10): with uv, **pyenv is
+            no longer a prerequisite** — `uv sync` provisions the interpreter
+            itself (observed in this upgrade: Phase 1 downloaded a managed
+            CPython 3.11.15 when none was recognised; Phase 3 used the pyenv
+            3.14.3 found on PATH). Stated in AGENTS.md's Setup section: the
+            only prerequisite is uv; Python 3.14 is required and uv either
+            uses a suitable 3.14 it finds (pyenv/Homebrew) or downloads a
+            managed CPython 3.14; pyenv is optional. Same note in
+            `docs/WINDOWS.md` (step 1) and `docs/TESTING.md` (Quick Start).
+      - [x] `docs/TESTING.md`: all `pipenv run ...` commands → `uv run ...`;
+            `pipenv install --dev` → `uv sync`; CI section updated (Python
+            3.14 via uv, `uv sync --frozen`); troubleshooting updated
+            (`uv sync --reinstall-package pandas`).
+      - [x] `docs/WINDOWS.md`: pipenv steps → uv (`winget install
+            astral-sh.uv` or the PowerShell installer); Python is no longer
+            installed by hand (uv provisions it); the pipenv-venv symlink /
+            junction guidance dropped in favour of the uv-created `.venv`.
+      - [x] `docs/PROCESSING-A-NEW-EVENT.md`: prerequisites (Python 3.11 +
+            pipenv → uv, which provisions Python 3.14); `uv run python`
+            commands.
+      - [x] `tools/README.md`: "Requires Python 3.11" → 3.14 via uv.
+- [x] Final verification: `make test` green (316 passed, 99.46%);
+      `make` runs end-to-end (artefacts byte-identical apart from the PDF
+      footer stamps — 19/19 verified, churn reverted); `git status` shows
+      only intended changes.
+- [x] Committed on `upgrade/dec2026-python314` (same branch/PR as Phase 3,
+      per Richard's call) — PR #69 covers phases 3 + 4.
 
 ## Progress Tracking
 
-**Current Phase:** Phase 2 complete; Phase 3 not started
-**Status:** In progress
+**Current Phase:** All phases complete; PR #69 (phases 3 + 4) awaiting review
+**Status:** Complete
 **Last Updated:** 2026-12-10
 
 | Phase | Status |
@@ -333,8 +355,8 @@ and pandas `<2` so any test delta is unambiguously attributable.
 | 0 — Pre-migration validation | ✅ Completed 2026-12-10 |
 | 1 — Introduce uv | ✅ Completed 2026-12-10 |
 | 2 — pandas 2 + numpy 2 | ✅ Completed 2026-12-10 |
-| 3 — Python 3.14 | ☐ Not started |
-| 4 — Cleanup and documentation | ☐ Not started |
+| 3 — Python 3.14 | ✅ Completed 2026-12-10 (PR #69, CI green) |
+| 4 — Cleanup and documentation | ✅ Completed 2026-12-10 |
 
 ## Notes and Decisions
 

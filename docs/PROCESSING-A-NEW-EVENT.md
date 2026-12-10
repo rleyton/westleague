@@ -6,7 +6,8 @@ example. The same steps apply to any season/event.
 
 ## What you need
 
-- Python 3.11 and [pipenv](https://pipenv.pypa.io/)
+- [uv](https://docs.astral.sh/uv/) — the only prerequisite; `uv sync`
+  provisions Python 3.14 itself
 - The event's submissions, all in one directory (step 2)
 - For PDF outputs only: a `wkhtmltopdf`-compatible executable
   ([PDFs](#pdfs))
@@ -77,10 +78,10 @@ Under the hood that is the four tools below, in order (each reads `.env`
 and writes relative to the root):
 
 ```bash
-pipenv run python ./tools/event-to-csv.py             # workbook -> times/places/meta/volunteers CSVs
-pipenv run python ./tools/club-submissions-to-csv.py  # club workbooks -> club-parsed CSVs
-pipenv run python ./tools/process-results.py          # merge + points -> results/provisional/2026-27/2/
-pipenv run python ./tools/team-results.py             # season tables -> results/provisional/2026-27/teamStandings/
+uv run python ./tools/event-to-csv.py             # workbook -> times/places/meta/volunteers CSVs
+uv run python ./tools/club-submissions-to-csv.py  # club workbooks -> club-parsed CSVs
+uv run python ./tools/process-results.py          # merge + points -> results/provisional/2026-27/2/
+uv run python ./tools/team-results.py             # season tables -> results/provisional/2026-27/teamStandings/
 ```
 
 (`make` needs GNU make; on Windows see [docs/WINDOWS.md](WINDOWS.md) — the
@@ -129,7 +130,7 @@ regenerated PDFs are byte-identical between runs.
 ## Checking your work
 
 ```bash
-make test        # or: pipenv run pytest
+make test        # or: uv run pytest
 ```
 
 The integration tests run the full pipeline against the tracked 2026-27
