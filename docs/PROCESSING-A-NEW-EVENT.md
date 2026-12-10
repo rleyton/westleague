@@ -67,8 +67,14 @@ stay git-ignored.
 
 ## 4. Run the pipeline
 
-From the repo root, in order (each tool reads `.env` and writes relative to
-the root):
+From the repo root, one command runs the whole sequence:
+
+```bash
+make
+```
+
+Under the hood that is the four tools below, in order (each reads `.env`
+and writes relative to the root):
 
 ```bash
 pipenv run python ./tools/event-to-csv.py             # workbook -> times/places/meta/volunteers CSVs
@@ -76,6 +82,9 @@ pipenv run python ./tools/club-submissions-to-csv.py  # club workbooks -> club-p
 pipenv run python ./tools/process-results.py          # merge + points -> results/provisional/2026-27/2/
 pipenv run python ./tools/team-results.py             # season tables -> results/provisional/2026-27/teamStandings/
 ```
+
+(`make` needs GNU make; on Windows see [docs/WINDOWS.md](WINDOWS.md) — the
+four commands work everywhere without it.)
 
 ## 5. Review the outputs
 
@@ -114,10 +123,13 @@ If you don't have one (eg. CI, or Windows — see
 [docs/WINDOWS.md](WINDOWS.md)), set `GENERATE_PDF=false` in `.env` to skip
 PDF outputs; everything else is unchanged.
 
+Set `PDF_FOOTER_TIMESTAMP=false` to drop the footer's updated-time stamp, so
+regenerated PDFs are byte-identical between runs.
+
 ## Checking your work
 
 ```bash
-pipenv run pytest
+make test        # or: pipenv run pytest
 ```
 
 The integration tests run the full pipeline against the tracked 2026-27

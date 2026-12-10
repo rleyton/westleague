@@ -7,8 +7,8 @@
 #   make test     # run the test suite
 #   make ingest | results | standings   # individual steps
 #
-# Windows: `make` is not built in — install it via chocolatey, msys2, or
-# Git for Windows (see docs/WINDOWS.md).
+# Windows: `make` is not built in — install GNU make via chocolatey or
+# msys2, or run the tools directly (see docs/WINDOWS.md).
 
 # Run the pipeline tools through pipenv so the project virtualenv is used.
 PY = pipenv run python

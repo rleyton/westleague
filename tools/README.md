@@ -9,6 +9,7 @@
 
 * Requires Python 3.11
 * Run: `pipenv shell`
+* Single entry point: `make` (from the repo root) runs the whole pipeline; `make test` runs the test suite; `make help` lists the targets. The manual steps below are what `make` runs
 * New to processing an event? Follow the step-by-step guide: [docs/PROCESSING-A-NEW-EVENT.md](../docs/PROCESSING-A-NEW-EVENT.md)
 * Processing steps:
   * Create [.env](../.env.example) from the template if you don't have one (`cp .env.example .env`); it is not tracked by git. Set `PROCESS_YEAR`/`PROCESS_EVENT` there
@@ -19,6 +20,7 @@
     * Add adjustments if required
     * Review initial errors, eg. Time sequence/transcription issues, correct and re-download/process
     * PDF outputs need a `wkhtmltopdf`-compatible executable (eg. PDFKiln on macOS); set `GENERATE_PDF=false` in `.env` to skip them where none exists (eg. CI, Windows)
+    * Set `PDF_FOOTER_TIMESTAMP=false` in `.env` to drop the footer's updated-time stamp, so regenerated PDFs are byte-identical between runs
 
 ## For totals across season
 
