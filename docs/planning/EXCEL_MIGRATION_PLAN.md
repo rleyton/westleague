@@ -401,7 +401,7 @@ environment, and push/open the PR.
 
 - **Added:** `tools/src/adapter_event_excel.py` — the new Excel ingestion
   adapter (openpyxl-based; only dependency is openpyxl, already in `Pipfile`).
-- **Added:** `EXCEL_MIGRATION_PLAN.md` — this plan.
+- **Added:** `docs/planning/EXCEL_MIGRATION_PLAN.md` — this plan.
 - **Untouched:** `adapter_sheets.py`, `sheets-to-csv.py`,
   `process-captured-datato-csv.py`, all downstream tools, `.env`, `Pipfile` —
   the old pipeline remains fully runnable for equivalence checking.

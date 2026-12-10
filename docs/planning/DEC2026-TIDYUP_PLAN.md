@@ -1,9 +1,9 @@
-# Task Plan: December 2027 Tidy-Up (DEC2027-TIDYUP)
+# Task Plan: December 2026 Tidy-Up (DEC2026-TIDYUP)
 
 ## Overview
 
 Bring the submissions intake, testing and documentation in line with the
-requirements in `DEC2027-TIDYUP.md`: make `club-submissions/` the single
+requirements in `docs/planning/DEC2026-TIDYUP.md`: make `club-submissions/` the single
 processing point for everything an event receives, add self-contained
 integration tests built on the real 2026-27 event 1 data, close the remaining
 test-coverage gaps, and refresh the documentation (including a simple
@@ -13,7 +13,7 @@ process-a-new-event guide).
 
 ### As Provided
 
-From `DEC2027-TIDYUP.md` (verbatim):
+From `docs/planning/DEC2026-TIDYUP.md` (verbatim):
 
 Must haves:
 
@@ -268,7 +268,7 @@ Additional owner direction given during planning (2026-12-10):
 - [x] Update `.env.example`: `EVENT_WORKBOOK` default comment; document
       `GENERATE_PDF`. *(Done during Phases 1–2.)*
 - [x] Decide the fate of the two untracked artefacts
-      (`DEC2027-TIDYUP.md`, `EXCEL_MIGRATION_REVIEW.md`): **owner decided
+      (`docs/planning/DEC2026-TIDYUP.md`, `docs/planning/EXCEL_MIGRATION_REVIEW.md`): **owner decided
       (2026-12-10) — keep all three untracked** (requirements, plan and
       review all stay local working documents; nothing added to the PR).
 - [x] Add a "Future direction" note (this plan + `tools/README.md`):
@@ -304,7 +304,7 @@ Additional owner direction given during planning (2026-12-10):
       — all 10 integration tests PASSED (not skipped) — 99.45% coverage,
       both jobs successful.)*
 - [x] Update this plan's Progress Tracking and Completion Criteria; tick
-      off `DEC2027-TIDYUP.md` items only when their verification is done.
+      off `docs/planning/DEC2026-TIDYUP.md` items only when their verification is done.
       *(Done — the requirements file is a verbatim bullet list with no
       checkboxes, so it is left as the owner's record; all criteria below
       are ticked except the merge itself, which is the owner's call.)*
@@ -355,7 +355,7 @@ Additional owner direction given during planning (2026-12-10):
 - **Risks**
   - Byte-identical regression checks depend on the locked pandas/openpyxl
     versions; if environment artefacts appear (cf. the meta.csv row-order
-    note in `EXCEL_MIGRATION_REVIEW.md`), fall back to sorted-value
+    note in `docs/planning/EXCEL_MIGRATION_REVIEW.md`), fall back to sorted-value
     comparison rather than loosening the checks silently.
   - The `fetch_clubs_from_dir()` filter must not break existing unit tests
     (they use `clubnum-…` filenames); run the suite after the change.
