@@ -5,6 +5,7 @@
 #
 #   make          # do everything: run the full processing pipeline
 #   make test     # run the test suite
+#   make lint | typecheck   # ruff linting / ty type checking
 #   make ingest | results | standings   # individual steps
 #
 # Windows: `make` is not built in — install GNU make via chocolatey or
@@ -35,6 +36,15 @@ standings: check-env
 test:
 	uv run pytest
 
+# Run the linter (ruff) and the type checker (ty). Both are configured in
+# pyproject.toml; ty's pre-existing diagnostics are baselined in
+# ty-baseline.json, so these fail only on NEW findings.
+lint:
+	uv run ruff check .
+
+typecheck:
+	uv run ty check
+
 # Fail clearly if .env is missing or the season/event are not set. The tools
 # read these from .env (see tools/src/utils_config.py).
 check-env:
@@ -52,10 +62,12 @@ help:
 	@echo "  make results    merge -> event results"
 	@echo "  make standings  aggregate -> league standings"
 	@echo "  make test       run the test suite"
+	@echo "  make lint       run ruff (linting)"
+	@echo "  make typecheck  run ty (type checking)"
 	@echo ""
 	@echo "Driven by .env (PROCESS_YEAR, PROCESS_EVENT); see .env.example."
 
-.PHONY: process ingest results standings test check-env help
+.PHONY: process ingest results standings test lint typecheck check-env help
 
 # The pipeline steps have a strict order; never run them in parallel.
 .NOTPARALLEL:

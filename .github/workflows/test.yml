@@ -71,12 +71,11 @@ jobs:
     - name: Install dependencies
       run: uv sync --frozen
 
-    - name: Run linting (if configured)
-      run: |
-        # Add linting commands here if needed
-        # uv run black --check tools/
-        echo "Linting checks passed or not configured"
-      continue-on-error: true
+    - name: Run ruff (linting)
+      run: uv run ruff check .
+
+    - name: Run ty (type checking)
+      run: uv run ty check
 
     - name: Test summary
       run: |

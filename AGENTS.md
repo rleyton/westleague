@@ -57,6 +57,8 @@ Processing is driven by `.env` (`PROCESS_YEAR`, `PROCESS_EVENT` — see `.env.ex
 ```bash
 make            # full pipeline: ingest -> results -> standings
 make test       # test suite (deliberately NOT part of the default target)
+make lint       # ruff (linting)
+make typecheck  # ty (type checking; pre-existing diagnostics are baselined)
 make help       # list targets
 ```
 
