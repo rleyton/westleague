@@ -16,6 +16,10 @@ cp .env.example .env
 # Install dependencies (Python 3.11 required)
 pipenv install --dev
 pipenv shell
+
+# Point VS Code at the project virtualenv (.vscode/settings.json references
+# .venv; it is git-ignored, so recreate it after installing):
+ln -s "$(pipenv --venv)" .venv
 ```
 
 ### Testing
@@ -23,7 +27,8 @@ pipenv shell
 # Run all tests with coverage
 pipenv run pytest
 
-# Run specific test markers
+# Run specific test markers (tests are auto-marked by directory:
+# tests/unit -> unit, tests/integration -> integration; see tests/conftest.py)
 pipenv run pytest -m unit
 pipenv run pytest -m integration
 
@@ -34,20 +39,22 @@ pipenv run pytest tests/unit/test_adapter_clubs.py
 pipenv run pytest tests/unit/test_adapter_clubs.py::test_function_name
 
 # Coverage requirement: 85% minimum (configured in pytest.ini)
+# Full testing guide: docs/TESTING.md
 ```
 
 ### Results Processing
-```bash
-# Process all events for a season
-make results
 
-# Process a single event manually
-export PROCESS_EVENT=1
+Processing is driven by `.env` (`PROCESS_YEAR`, `PROCESS_EVENT` — see `.env.example`); set the season/event there, then process a single event:
+
+```bash
 pipenv run python ./tools/event-to-csv.py
 pipenv run python ./tools/club-submissions-to-csv.py
 pipenv run python ./tools/process-results.py
+```
 
-# Generate league tables after processing events
+Generate league tables after processing events:
+
+```bash
 pipenv run python ./tools/team-results.py
 ```
 
@@ -137,11 +144,13 @@ Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) wit
 
 **Points Calculation**: Team points are calculated by summing positions of top N counters. Lower total wins. Managed in `adapter_points.py`.
 
+**Deterministic outputs**: Generated results files (HTML/PDF/CSV) are committed artefacts and must not change between runs unless the underlying data changes. Two traps have bitten us before: pandas' `Styler.to_html()` embeds a random uuid per table unless given a deterministic `table_uuid`, and `glob` ordering is filesystem-dependent, so any file listing that feeds output order must be sorted. Keep new generated-output code deterministic.
+
 ## Important Notes
 
 - Python 3.11 is required
 - The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/event.xlsx` — no external credentials or network access needed
-- The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts
+- The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts; it is no longer tracked by git, so if it goes missing (e.g. after switching branches that still tracked it) recreate it with `cp .env.example .env`
 - Results are provisional until all club submissions are received
 - Test coverage must maintain 85% minimum threshold
 - The codebase acknowledges it started with hexagonal architecture intent but evolved pragmatically for delivery speed
