@@ -333,6 +333,17 @@ class TestLoadResultMeta:
 
         assert result["Date"] == "2026-01-17"
 
+    def test_normalises_non_midnight_datetime_with_time(self):
+        """Should render a datetime with a time component as
+        'YYYY-MM-DD HH:MM:SS' (no number format -> seconds included)"""
+        sheet = meta_sheet(
+            [("Start time", datetime.datetime(2026, 1, 17, 11, 45))]
+        )
+
+        result = load_result_meta(sheet)
+
+        assert result["Start time"] == "2026-01-17 11:45:00"
+
     def test_normalises_date_cell_with_day_first_format(self):
         """Should render a Date meta cell with the league's day-first number
         format (D/M/YYYY) as D/M/YYYY, matching the pre-migration CSVs"""
@@ -380,6 +391,18 @@ class TestLoadResultTimes:
         result = load_result_times(sheet)
 
         assert result == ["0:04:08"]
+
+    def test_formats_timedelta_cells_as_h_mm_ss(self):
+        """Should render [h]:mm:ss duration cells as H:MM:SS — the real
+        workbook stores race times as timedeltas, not time objects"""
+        sheet = race_sheet(
+            times=[datetime.timedelta(hours=1, minutes=2, seconds=3)]
+        )
+        sheet.cell(row=11, column=4).number_format = "[h]:mm:ss"
+
+        result = load_result_times(sheet)
+
+        assert result == ["1:02:03"]
 
     def test_formats_zero_second_times(self):
         """Should keep seconds in the output for exact-minute times"""

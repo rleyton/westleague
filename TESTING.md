@@ -30,11 +30,20 @@ Then open `htmlcov/index.html` in your browser to view the coverage report.
 tests/
 ├── conftest.py              # Shared fixtures and test configuration
 ├── unit/                    # Unit tests for individual modules
-│   ├── test_utils_functions.py
 │   ├── test_adapter_clubs.py
-│   └── test_adapter_gender.py
-├── integration/             # Integration tests (future)
-└── fixtures/                # Test data files
+│   ├── test_adapter_event_excel.py
+│   ├── test_adapter_excel.py
+│   ├── test_adapter_format.py
+│   ├── test_adapter_gender.py
+│   ├── test_adapter_json.py
+│   ├── test_adapter_places.py
+│   ├── test_adapter_points.py
+│   ├── test_adapter_results.py
+│   ├── test_adapter_team.py
+│   ├── test_adapter_team_results.py
+│   ├── test_adapter_times.py
+│   └── test_utils_functions.py
+└── integration/             # Integration tests (future — currently empty)
 ```
 
 ## Running Tests

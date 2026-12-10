@@ -123,3 +123,15 @@ def mock_env_config(monkeypatch):
     )
 
     return test_config
+
+
+def pytest_collection_modifyitems(config, items):
+    """Auto-mark tests by their directory: tests/unit -> unit marker,
+    tests/integration -> integration marker, so that -m unit / -m
+    integration select the right tests."""
+    for item in items:
+        directories = item.path.parts
+        if "unit" in directories:
+            item.add_marker(pytest.mark.unit)
+        elif "integration" in directories:
+            item.add_marker(pytest.mark.integration)
