@@ -35,3 +35,14 @@ GENERATE_PDF = (config.get("GENERATE_PDF") or "true").strip().lower() not in (
     "0",
     "no",
 )
+
+# The PDF footer carries an "updated: <timestamp>" stamp, which makes
+# regenerated PDFs differ byte-wise on every run. Set
+# PDF_FOOTER_TIMESTAMP=false in .env to drop the stamp (the footer becomes
+# just the site link) so regeneration is byte-identical; anything else
+# (including unset) keeps the stamp.
+PDF_FOOTER_TIMESTAMP = (config.get("PDF_FOOTER_TIMESTAMP") or "true").strip().lower() not in (
+    "false",
+    "0",
+    "no",
+)

@@ -106,3 +106,54 @@ class TestGeneratePdf:
                 assert utils_config.GENERATE_PDF is expected, value
             finally:
                 _restore(monkeypatch)
+
+
+class TestPdfFooterTimestamp:
+    """Tests for the PDF_FOOTER_TIMESTAMP constant"""
+
+    def test_enabled_by_default(self, monkeypatch):
+        """The footer timestamp is on when PDF_FOOTER_TIMESTAMP is not set"""
+        _reload_with_config(
+            monkeypatch, {"PROCESS_YEAR": "2026-27", "PROCESS_EVENT": "1"}
+        )
+        try:
+            assert utils_config.PDF_FOOTER_TIMESTAMP is True
+        finally:
+            _restore(monkeypatch)
+
+    def test_false_disables(self, monkeypatch):
+        """PDF_FOOTER_TIMESTAMP=false drops the footer timestamp"""
+        _reload_with_config(
+            monkeypatch,
+            {
+                "PROCESS_YEAR": "2026-27",
+                "PROCESS_EVENT": "1",
+                "PDF_FOOTER_TIMESTAMP": "false",
+            },
+        )
+        try:
+            assert utils_config.PDF_FOOTER_TIMESTAMP is False
+        finally:
+            _restore(monkeypatch)
+
+    def test_off_variants_and_case_insensitivity(self, monkeypatch):
+        """0/no and mixed case are also treated as off; true stays on"""
+        for value, expected in [
+            ("FALSE", False),
+            ("0", False),
+            ("no", False),
+            (" true ", True),
+            ("1", True),
+        ]:
+            _reload_with_config(
+                monkeypatch,
+                {
+                    "PROCESS_YEAR": "2026-27",
+                    "PROCESS_EVENT": "1",
+                    "PDF_FOOTER_TIMESTAMP": value,
+                },
+            )
+            try:
+                assert utils_config.PDF_FOOTER_TIMESTAMP is expected, value
+            finally:
+                _restore(monkeypatch)

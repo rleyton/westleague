@@ -41,6 +41,13 @@ class TestGetOptions:
         assert options["footer-center"].startswith("updated: ")
         assert options["no-outline"] is None
 
+    def test_footer_timestamp_can_be_excluded(self, monkeypatch):
+        """With PDF_FOOTER_TIMESTAMP off, the footer carries no timestamp"""
+        monkeypatch.setattr(adapter_pdf, "PDF_FOOTER_TIMESTAMP", False)
+        options = adapter_pdf.get_options(header="Test header")
+
+        assert options["footer-center"] == "latest at: results.westleague.org.uk"
+
 
 class TestDoHtmlToPdf:
     """Tests for do_html_to_pdf function"""
