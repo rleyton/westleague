@@ -285,9 +285,10 @@ and pandas `<2` so any test delta is unambiguously attributable.
       identical to HEAD apart from the stamps) and the churn was reverted —
       the Python bump alone moves no output.
 - [x] Rewrite `.github/workflows/test.yml`:
-      - [x] pipenv steps replaced with `astral-sh/setup-uv@v10` (latest
-            release at implementation time: v10.4.2; inputs verified against
-            the action's own `action.yml`) with `enable-cache: true`.
+      - [x] pipenv steps replaced with `astral-sh/setup-uv@v10.4.2` (setup-uv
+            publishes no major-version tags, so the full version is pinned;
+            inputs verified against the action's own `action.yml`) with
+            `enable-cache: true`.
       - [x] Python matrix `['3.11']` → `['3.14']`; the `test-quality` job's
             hardcoded 3.11 likewise.
       - [x] Dependency step → `uv sync --frozen` (installs exactly the
