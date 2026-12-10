@@ -3,14 +3,14 @@
 * [club-submissions-to-csv.py](club-submissions-to-csv.py) - Converts submitted spreadsheets (Excel) into CSV, which are written to [../data/2022-23/1/club-parsed](../data/.../club-parsed). 
 * [event-to-csv.py](event-to-csv.py) - Reads the local event workbook (.xlsx) and writes tabulated timer, finish position, metadata and volunteer data into CSVs. Writes out to [../data/2022-23/1/](../data/.../event)
 * [process-results.py](process-results.py) - Uses CSVs produced by previous steps to calculate event results, with reference to adjustments stored in [../data/adjustments/2022-23/1](../data/adjustments/...)
-* [team-results.py](./team-results.pyteam-re) - Aggregates event results from the current league year, to produces league tables and summaries.
+* [team-results.py](team-results.py) - Aggregates event results from the current league year, to produces league tables and summaries.
 
 # Notes 
 
-* Requires python3.9
+* Requires Python 3.11
 * Run: `pipenv shell`
 * Processing steps:
-  * Check/review top-level [.env](../.env)
+  * Create [.env](../.env.example) from the template if you don't have one (`cp .env.example .env`); it is not tracked by git. Set `PROCESS_YEAR`/`PROCESS_EVENT` there
   * Load event workbook: Run: `tools/event-to-csv.py`
     * Reads the local workbook at `data/{year}/{event}/event.xlsx` (or the `EVENT_WORKBOOK` override); no Google credentials or network access needed
   * If staged club results available, run: `tools/club-submissions-to-csv.py`
@@ -36,9 +36,11 @@
 # Still to do
 
 * Graphs! Statistic! Prettyness
- * [@bazzargh](https://github.com/bazzargh/) suggested looking at [https://datasette.io/](Datasette), which does seem quite tasty
+ * [@bazzargh](https://github.com/bazzargh/) suggested looking at [Datasette](https://datasette.io/), which does seem quite tasty
 
 # Example run
+
+Log from a previous season (age groups used before 2026-27):
 
 ```
 (westleague) ➜  westleague git:(main) tools/process-results.py 

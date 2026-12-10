@@ -48,8 +48,9 @@
 
 - Filenames are of the form `RACE`.`AGECAT`.`GENDER`.`TYPE`.results.`FILETYPE`
 - Where:
-  - `RACE` is the race name 'on the day', eg. `U11_Boys`, `U11_Girls`, ..., `U17_Combined`, `U20-Senior-Masters_Combined`
-  - `AGECAT` is the age category taking part in a race, eg. `U11`, ... `U20`, `SENIOR`, `MASTER`
+  - `RACE` is the race name 'on the day', eg. `U12_Boys`, `U12_Girls`, ..., `U18_Combined`, `U20-Senior-Masters_Combined`
+    - Previous seasons (up to 2025-26) used `U11`/`U13`/`U15`/`U17` age groups, eg. `U11_Boys`, `U15_Combined`
+  - `AGECAT` is the age category taking part in a race, eg. `U12`, ... `U20`, `SENIOR`, `MASTER`
     - Note that `OVERALL` is a combined for all participants in the Senior race
   - `GENDER` is the gender competition the league currently runs: `male` and `female`
     - Non-binary participants are _currently_ included in the `male` competition results

@@ -7,6 +7,10 @@ This document describes how to run and write tests for the West District XC Leag
 ### Install Test Dependencies
 
 ```bash
+# The test suite imports configuration from .env at collection time;
+# create it from the template first if you don't have one
+cp .env.example .env
+
 pipenv install --dev
 ```
 
@@ -157,8 +161,8 @@ def test_with_mock():
 ### Current Coverage
 
 The project currently has:
-- **89.04% overall coverage** (642 of 721 statements)
-- **271 passing tests** across 13 test modules
+- **89.01% overall coverage** (640 of 719 statements)
+- **273 passing tests** across 13 test modules
 - 100% coverage on 11 core modules
 - 90%+ coverage on 4 additional modules
 
@@ -221,13 +225,18 @@ View test results in the "Actions" tab on GitHub.
 
 ## Test Markers
 
-Tests can be marked with custom markers:
+Tests under `tests/unit/` and `tests/integration/` are **automatically marked** by
+`tests/conftest.py` (a `pytest_collection_modifyitems` hook), so you don't need to
+add markers by hand:
+
+```bash
+pipenv run pytest -m unit          # selects all unit tests
+pipenv run pytest -m integration   # selects integration tests (currently none)
+```
+
+Additional markers (`slow`, `requires_api`) can still be applied manually:
 
 ```python
-@pytest.mark.unit
-def test_something():
-    pass
-
 @pytest.mark.slow
 def test_long_running():
     pass
@@ -244,6 +253,16 @@ pipenv run pytest -m "not slow"
 ```
 
 ## Troubleshooting
+
+### Missing `.env` (`KeyError: 'PROCESS_YEAR'`)
+
+`tools/src/utils_config.py` reads `.env` at import time, so test collection fails
+with `KeyError: 'PROCESS_YEAR'` if the file is absent (e.g. after switching to a
+branch that still tracked it, or on a fresh clone). Recreate it from the template:
+
+```bash
+cp .env.example .env
+```
 
 ### Import Errors
 
@@ -273,20 +292,14 @@ pipenv run pip install --force-reinstall --no-cache-dir pandas
 
 To expand test coverage, consider adding tests for:
 
-1. **Phase 1 - High Priority**
-   - `adapter_times.py` - Time parsing and formatting
-   - `adapter_places.py` - Place calculations
-   - `adapter_points.py` - Points calculation
+1. **High Priority**
+   - `adapter_pdf.py` - 0% coverage (PDF generation; needs a `wkhtmltopdf`-compatible
+     executable such as PDFKiln, or mock `pdfkit` for unit tests)
+   - `adapter_results.py` - 77% (results merging and runner data management)
 
-2. **Phase 2 - Medium Priority**
-   - `adapter_results.py` - Results processing
-   - `adapter_team_results.py` - Team results aggregation
-   - `adapter_format.py` - Output formatting
-
-3. **Phase 3 - Integration Tests**
+2. **Integration Tests** (`tests/integration/` is currently empty)
    - End-to-end result processing workflows
    - Multi-event team standings calculation
-   - PDF/HTML generation
 
 ## Additional Resources
 
