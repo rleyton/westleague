@@ -2,9 +2,6 @@ from dotenv import dotenv_values
 
 BASE_RESULTS = "results/provisional"
 BASE_DATA_DIR = "data"
-BASE_ADJUSTMENTS = f"{BASE_DATA_DIR}/adjustments"
-DEFAULT_START_YEAR = 2022
-DEFAULT_EVENT = 2
 
 
 config = dotenv_values(".env")

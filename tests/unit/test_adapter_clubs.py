@@ -3,7 +3,7 @@ Unit tests for tools/src/adapter_clubs.py
 """
 import pytest
 import pandas as pd
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from tools.src.adapter_clubs import load_clubs
 
 
@@ -37,7 +37,7 @@ class TestLoadClubs:
         }).set_index("Number")
         mock_read_csv.return_value = mock_df
 
-        result = load_clubs()
+        load_clubs()
 
         # Verify index_col parameter was used
         mock_read_csv.assert_called_once()

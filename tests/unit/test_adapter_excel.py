@@ -1,9 +1,8 @@
 """
 Unit tests for tools/src/adapter_excel.py
 """
-import pytest
 import pandas as pd
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from tools.src.adapter_excel import fetch_clubs_from_dir, extract_range
 
 
@@ -94,7 +93,6 @@ class TestExtractRange:
     @patch('tools.src.adapter_excel.SheetType', {"U12": 1})
     @patch('tools.src.adapter_excel.SheetColumns', {"U12": 1})
     @patch('tools.src.adapter_excel.DataStart', 2)
-    @patch('tools.src.adapter_excel.NAMES', 1)
     def test_extracts_names_column(self):
         """Should extract names column from sheet"""
         sheet = pd.DataFrame({

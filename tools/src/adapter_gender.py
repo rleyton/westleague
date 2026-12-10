@@ -1,5 +1,3 @@
-import pandas
-import numpy
 
 
 def gender_process(df, genderdf):

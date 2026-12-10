@@ -1,4 +1,3 @@
-import pandas as pd
 import numpy as np
 import logging
 from .utils_consts import SeniorAgeCats
@@ -107,7 +106,7 @@ def normalise_agecat_record(agecat, event):
         return "SENIOR"
 
 
-def merge_runners(results=None, clubSubmissions=None, event: str = None):
+def merge_runners(results=None, clubSubmissions=None, event: str | None = None):
     reset_club_positions()
 
     if results is not None and clubSubmissions is not None and len(clubSubmissions) > 0:
@@ -160,7 +159,7 @@ def merge_runners(results=None, clubSubmissions=None, event: str = None):
 
                             results.at[i, col] = newValue
 
-                except KeyError as e:
+                except KeyError:
                     logging.error(
                         f"Insufficient names for club {clubnum} in event {event}"
                     )

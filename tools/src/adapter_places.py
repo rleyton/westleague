@@ -1,7 +1,5 @@
-import pandas as pd
 import logging
 import re
-import numpy as np
 import datetime
 
 
@@ -25,9 +23,9 @@ def adjust_places(places, adjustments):
                         f"Changing recorded club for place {recordNum} from {curTeam} to {newVal}"
                     )
                 elif row["action"] == "remove":
-                    logging.info(f"Remove record?")
+                    logging.info("Remove record?")
                 elif row["action"] in ["insert", "add"]:
-                    logging.info(f"add record?")
+                    logging.info("add record?")
                 else:
                     logging.debug(f"Adjustment of {row['adjustment']} ignored")
 

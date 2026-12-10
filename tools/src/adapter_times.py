@@ -1,11 +1,9 @@
-import pandas as pd
 import logging
 
 
 # merge with other adjustment?
 def adjust_times(times, adjustments):
     if times is not None and adjustments is not None:
-        newtimes = times["times"]
         for index, row in adjustments.iterrows():
             # most commonly we're going to be inserting a time, based on another
             # logging.debug(f"Processing adjustment {index}")

@@ -4,7 +4,7 @@ from .utils_functions import fetch_results_filenames
 import logging
 
 
-def load_team_results(dir: str = None):
+def load_team_results(dir: str | None = None):
     teamResults = fetch_results_filenames(dir)
     eventResults = {}
     for race in teamResults:
@@ -18,24 +18,24 @@ def load_team_results(dir: str = None):
 
 
 def extract_race_results(
-    allEvents: dict = None, requiredCompetition: str = None, requiredGender: str = None
+    allEvents: dict | None = None, requiredCompetition: str | None = None, requiredGender: str | None = None
 ):
     """Fetch ALL of the relevant races from the structure, return as list"""
     results = {}
     for event in allEvents:
         try:
             results[event] = allEvents[event][requiredCompetition][requiredGender]
-        except KeyError as e:
+        except KeyError:
             logging.error(f"No results found for {requiredCompetition}:{requiredGender}")
             
     return results
 
 
 def calculate_team_standings(
-    raceResults: dict = None,
-    eventMeta: dict = None,
-    competition: str = None,
-    gender: str = None,
+    raceResults: dict | None = None,
+    eventMeta: dict | None = None,
+    competition: str | None = None,
+    gender: str | None = None,
 ):
     """For the results we have, roll up the results"""
     table = {}
@@ -43,7 +43,6 @@ def calculate_team_standings(
         for index, teamResult in raceResults[race].iterrows():
             team = teamResult["team"]
             teamPoints = int(teamResult["totalPoints"])
-            clubName = teamResult["Club name"]
             if race not in table:
                 table[race] = {}
 

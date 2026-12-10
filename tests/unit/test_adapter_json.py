@@ -3,7 +3,6 @@ Unit tests for tools/src/adapter_json.py
 """
 import pytest
 import json
-from pathlib import Path
 from tools.src.adapter_json import json_write, json_load
 
 
@@ -177,6 +176,6 @@ class TestJsonRoundTrip:
         loaded_data = json_load(filename=str(test_file))
 
         assert loaded_data == original_data
-        assert type(loaded_data["number"]) == int
-        assert type(loaded_data["float"]) == float
-        assert type(loaded_data["bool"]) == bool
+        assert type(loaded_data["number"]) is int
+        assert type(loaded_data["float"]) is float
+        assert type(loaded_data["bool"]) is bool

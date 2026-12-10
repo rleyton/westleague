@@ -3,7 +3,6 @@ Unit tests for tools/src/adapter_gender.py
 """
 import pytest
 import pandas as pd
-import numpy as np
 from tools.src.adapter_gender import gender_process
 
 

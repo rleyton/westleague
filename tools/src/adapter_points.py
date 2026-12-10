@@ -2,11 +2,9 @@ import pandas as pd
 import numpy as np
 import logging
 from .utils_consts import (
-    SeniorAgeCats,
     PENALTY_POINTS,
     AgeCatCounterOverrides,
     DEFAULT_COUNTERS,
-    CompetitionsBreakouts,
     GENDER_COMPETITIONS,
     NONBINARY,
     OVERALL,
@@ -18,13 +16,6 @@ def get_team_counters(ageCat):
         return AgeCatCounterOverrides[ageCat]
     else:
         return DEFAULT_COUNTERS
-
-
-def get_competition_breakout(event):
-    if event in CompetitionsBreakouts:
-        return CompetitionsBreakouts[event]
-    else:
-        return CompetitionsBreakouts["default"]
 
 
 def get_competition_agecats(event):
@@ -119,11 +110,6 @@ def calculate_team_points(team, teamResults, maxCounters, penaltyPoints):
 
 
 def calculate_competition_points(results, teams, event):
-    totalRunners = len(event)
-
-    # What competitions are in these results
-    competitionBreakout = get_competition_breakout(event)
-
     competitionAgeCats = get_competition_agecats(event)
 
     competitionPoints = {}

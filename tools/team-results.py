@@ -1,19 +1,14 @@
 #!env python
 
-from dotenv import dotenv_values
 import logging
 from src.adapter_json import json_load
 from src.adapter_format import export_results, get_html
 from src.utils_consts import (
     GENDER_COMPETITION_MAP,
-    HTML_DIR,
 )
 from src.utils_config import (
-    TEAMS,
     GENDERS,
-    BASE_RESULTS,
     YEAR_RESULTS,
-    RESULTS_DIR,
     YEAR_RESULTS_OUTPUT,
 )
 from src.utils_functions import fetch_events
@@ -48,7 +43,6 @@ baseEvent = list(events.keys())[0]
 
 theFiles = []
 the_team_standings = {}
-clubParticipantsColumns = ["club", "participants"]
 totalClubParticipations = None
 for competition in dict(sorted(events[baseEvent].items())):
     if competition not in the_team_standings:
@@ -114,7 +108,7 @@ def lookup_team_position(
                 club_position = int(
                     standings.loc[[club_number]]["position"].astype(int) + 1
                 )
-            except KeyError as e:
+            except KeyError:
                 club_position = None
 
             return club_position

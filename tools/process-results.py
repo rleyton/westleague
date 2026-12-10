@@ -33,7 +33,6 @@ import pathlib
 from src.utils_config import (
     DATA_DIR,
     ADJUSTMENTS_DIR,
-    TEAMS,
     GENDERS,
     RESULTS_DIR,
     GENERATE_PDF,
@@ -42,9 +41,6 @@ from src.utils_config import (
 )
 
 logging.basicConfig(level=logging.DEBUG)
-
-# hard-coded to same location for now
-SOURCE_DATA = DATA_DIR
 
 pathlib.Path(RESULTS_DIR).mkdir(parents=True, exist_ok=True)
 pathlib.Path(RESULTS_DIR + MARKDOWN_DIR).mkdir(parents=True, exist_ok=True)
@@ -57,7 +53,6 @@ genders = pd.read_csv(GENDERS, index_col="shortcode")
 
 results = {}
 resultsHTML = {}
-leagueResults = {}
 teamResults = {}
 ageCatResults = {}
 missingTeams = set()
@@ -82,7 +77,7 @@ for event in sorted(fetch_events_from_dir(DATA_DIR)):
         record["adjustments"] = pd.read_csv(
             ADJUSTMENTS_DIR + "/" + event + EXT_ADJUSTMENTS + EXT_CSV
         )
-    except FileNotFoundError as e:
+    except FileNotFoundError:
         record["adjustments"] = None
         logging.debug(f"No adjustments for {event}")
 

@@ -460,7 +460,7 @@ class TestMergeRunners:
             result = merge_runners(results=results, clubSubmissions=club_submissions, event="U12_Boys")
             # If successful, result should have merged data
             assert result is None or isinstance(result, pd.DataFrame)
-        except:
+        except Exception:
             # May fail due to complex merging logic
             pass
 

@@ -27,12 +27,6 @@ SheetColumns = {
     "U20-Senior-Masters_Combined": 15,
 }
 
-# grouping criteria for competitions
-CompetitionsBreakouts = {
-    "default": ["team", "gender"],
-    "U20-Senior-Masters_Combined": ["team", "gender", "AgeCat"],
-}
-
 SeniorAgeCats = ["senior", "u20", "master"]
 
 DEFAULT_COUNTERS = 3

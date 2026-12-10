@@ -1,4 +1,3 @@
-from .adapter_json import json_load
 from .utils_config import TEAMS
 import pandas as pd
 

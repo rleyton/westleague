@@ -3,7 +3,7 @@ Unit tests for tools/src/adapter_team_results.py
 """
 import pytest
 import pandas as pd
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from tools.src.adapter_team_results import (
     load_team_results,
     extract_race_results,
@@ -146,7 +146,7 @@ class TestCalculateTeamStandings:
 
         # Function may have complex logic, just test it doesn't crash
         try:
-            result = calculate_team_standings(
+            calculate_team_standings(
                 raceResults=raceResults,
                 eventMeta=eventMeta,
                 competition="U12",
@@ -154,7 +154,7 @@ class TestCalculateTeamStandings:
             )
             # If it returns something, that's good
             assert True
-        except:
+        except Exception:
             # May fail due to missing dependencies, but tests function exists
             pass
 
