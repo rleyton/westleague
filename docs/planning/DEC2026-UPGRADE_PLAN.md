@@ -301,35 +301,53 @@ and pandas `<2` so any test delta is unambiguously attributable.
 - [ ] Push to the branch and let CI confirm before merging — the PR run of
       the new uv-based workflow is the check.
 
-### Phase 4: Cleanup and documentation
+### Phase 4: Cleanup and documentation — ✅ Completed 2026-12-10
 
-- [ ] Delete `Pipfile` and `Pipfile.lock`.
-- [ ] `.gitignore`: remove the stale pipenv/poetry/pdm comment block; ensure
-      `uv.lock` and `.python-version` are tracked (they are not ignored);
-      keep `.venv` ignored. The 2026-27 workbook exception is untouched.
-- [ ] Update docs (grep for `pipenv`, `Pipfile`, `3.11` to catch stragglers):
-      - [ ] `AGENTS.md`: Essential Commands (`uv sync`, `uv run pytest`,
-            `uv run python ...`), "Python 3.11 is required" → 3.14, remove
-            the `ln -s "$(pipenv --venv)" .venv` instruction (uv creates
-            `.venv` directly; VS Code's `.venv/bin/python` path now works
-            with no symlink).
-      - [ ] `docs/TESTING.md`: all `pipenv run ...` commands → `uv run ...`;
-            `pipenv install --dev` → `uv sync`; CI section (Python version,
-            pipenv references).
-      - [ ] `docs/WINDOWS.md`: pipenv steps → uv (`winget install
-            astral-sh.uv` or the PowerShell installer); drop the pipenv-venv
-            symlink guidance.
-      - [ ] `docs/PROCESSING-A-NEW-EVENT.md`: prerequisites (Python 3.11 +
-            pipenv → Python 3.14 + uv).
-      - [ ] `tools/README.md`: "Requires Python 3.11" → 3.14.
-- [ ] Final verification: `make test` green, `make` runs end-to-end,
-      `git status` shows only intended changes.
-- [ ] Commit and update this document's progress section.
+- [x] Delete `Pipfile` and `Pipfile.lock` (`git rm`).
+- [x] `.gitignore`: removed the stale pyenv/pipenv/poetry/pdm comment
+      block (replaced with a two-line uv note); verified `uv.lock` and
+      `.python-version` are tracked (not ignored) and `.venv` is ignored;
+      the 2026-27 workbook exception is untouched.
+- [x] Update docs (grep for `pipenv`, `Pipfile`, `3.11` to catch
+      stragglers — the only remaining hits are the historical
+      `docs/planning/EXCEL_MIGRATION_*` records, left as-is):
+      - [x] `AGENTS.md`: Essential Commands (`uv sync`, `uv run pytest`,
+            `uv run python ...`), "Python 3.11 is required" → 3.14, the
+            `ln -s "$(pipenv --venv)" .venv` instruction removed (uv
+            creates `.venv` directly; VS Code's `.venv/bin/python` path
+            now works with no symlink).
+      - [x] Developer setup story (Richard, 2026-12-10): with uv, **pyenv is
+            no longer a prerequisite** — `uv sync` provisions the interpreter
+            itself (observed in this upgrade: Phase 1 downloaded a managed
+            CPython 3.11.15 when none was recognised; Phase 3 used the pyenv
+            3.14.3 found on PATH). Stated in AGENTS.md's Setup section: the
+            only prerequisite is uv; Python 3.14 is required and uv either
+            uses a suitable 3.14 it finds (pyenv/Homebrew) or downloads a
+            managed CPython 3.14; pyenv is optional. Same note in
+            `docs/WINDOWS.md` (step 1) and `docs/TESTING.md` (Quick Start).
+      - [x] `docs/TESTING.md`: all `pipenv run ...` commands → `uv run ...`;
+            `pipenv install --dev` → `uv sync`; CI section updated (Python
+            3.14 via uv, `uv sync --frozen`); troubleshooting updated
+            (`uv sync --reinstall-package pandas`).
+      - [x] `docs/WINDOWS.md`: pipenv steps → uv (`winget install
+            astral-sh.uv` or the PowerShell installer); Python is no longer
+            installed by hand (uv provisions it); the pipenv-venv symlink /
+            junction guidance dropped in favour of the uv-created `.venv`.
+      - [x] `docs/PROCESSING-A-NEW-EVENT.md`: prerequisites (Python 3.11 +
+            pipenv → uv, which provisions Python 3.14); `uv run python`
+            commands.
+      - [x] `tools/README.md`: "Requires Python 3.11" → 3.14 via uv.
+- [x] Final verification: `make test` green (316 passed, 99.46%);
+      `make` runs end-to-end (artefacts byte-identical apart from the PDF
+      footer stamps — 19/19 verified, churn reverted); `git status` shows
+      only intended changes.
+- [x] Committed on `upgrade/dec2026-python314` (same branch/PR as Phase 3,
+      per Richard's call) — PR #69 covers phases 3 + 4.
 
 ## Progress Tracking
 
-**Current Phase:** Phase 3 complete (PR pending CI confirmation); Phase 4 not started
-**Status:** In progress
+**Current Phase:** All phases complete; PR #69 (phases 3 + 4) awaiting review
+**Status:** Complete
 **Last Updated:** 2026-12-10
 
 | Phase | Status |
@@ -337,8 +355,8 @@ and pandas `<2` so any test delta is unambiguously attributable.
 | 0 — Pre-migration validation | ✅ Completed 2026-12-10 |
 | 1 — Introduce uv | ✅ Completed 2026-12-10 |
 | 2 — pandas 2 + numpy 2 | ✅ Completed 2026-12-10 |
-| 3 — Python 3.14 | ✅ Completed 2026-12-10 (PR pending CI confirmation) |
-| 4 — Cleanup and documentation | ☐ Not started |
+| 3 — Python 3.14 | ✅ Completed 2026-12-10 (PR #69, CI green) |
+| 4 — Cleanup and documentation | ✅ Completed 2026-12-10 |
 
 ## Notes and Decisions
 

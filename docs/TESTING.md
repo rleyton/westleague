@@ -11,19 +11,22 @@ This document describes how to run and write tests for the West District XC Leag
 # create it from the template first if you don't have one
 cp .env.example .env
 
-pipenv install --dev
+# Install dependencies — uv provisions Python 3.14 itself (it uses a
+# suitable 3.14 it finds, or downloads a managed CPython 3.14), so the
+# only prerequisite is uv: https://docs.astral.sh/uv/
+uv sync
 ```
 
 ### Run All Tests
 
 ```bash
-pipenv run pytest
+uv run pytest
 ```
 
 ### Run Tests with Coverage
 
 ```bash
-pipenv run pytest --cov=tools/src --cov-report=html
+uv run pytest --cov=tools/src --cov-report=html
 ```
 
 Then open `htmlcov/index.html` in your browser to view the coverage report.
@@ -82,25 +85,25 @@ against the tracked 2026-27 event 1 submissions:
 
 ```bash
 # Run all tests
-pipenv run pytest
+uv run pytest
 
 # Run with verbose output
-pipenv run pytest -v
+uv run pytest -v
 
 # Run specific test file
-pipenv run pytest tests/unit/test_utils_functions.py
+uv run pytest tests/unit/test_utils_functions.py
 
 # Run specific test class
-pipenv run pytest tests/unit/test_utils_functions.py::TestFetchEventsFromDir
+uv run pytest tests/unit/test_utils_functions.py::TestFetchEventsFromDir
 
 # Run specific test function
-pipenv run pytest tests/unit/test_utils_functions.py::TestFetchEventsFromDir::test_returns_none_when_dir_is_none
+uv run pytest tests/unit/test_utils_functions.py::TestFetchEventsFromDir::test_returns_none_when_dir_is_none
 
 # Run tests matching a pattern
-pipenv run pytest -k "gender"
+uv run pytest -k "gender"
 
 # Run with coverage report
-pipenv run pytest --cov=tools/src --cov-report=term-missing
+uv run pytest --cov=tools/src --cov-report=term-missing
 ```
 
 ### VS Code Debugging
@@ -231,14 +234,14 @@ After running tests with coverage:
 
 ```bash
 # Terminal report (shows missing lines)
-pipenv run pytest --cov=tools/src --cov-report=term-missing
+uv run pytest --cov=tools/src --cov-report=term-missing
 
 # HTML report (interactive)
-pipenv run pytest --cov=tools/src --cov-report=html
+uv run pytest --cov=tools/src --cov-report=html
 open htmlcov/index.html
 
 # XML report (for CI systems)
-pipenv run pytest --cov=tools/src --cov-report=xml
+uv run pytest --cov=tools/src --cov-report=xml
 ```
 
 ## Continuous Integration
@@ -248,7 +251,8 @@ Tests run automatically on GitHub Actions for:
 - Every pull request to `main` branch
 
 The CI pipeline:
-1. Runs tests on Python 3.11
+1. Runs tests on Python 3.14 via uv (`astral-sh/setup-uv`, deps installed
+   with `uv sync --frozen` from the committed lockfile)
 2. Generates coverage reports
 3. Uploads coverage to Codecov
 4. Fails if tests fail or coverage drops below threshold (85%) — the gate
@@ -264,8 +268,8 @@ Tests under `tests/unit/` and `tests/integration/` are **automatically marked** 
 add markers by hand:
 
 ```bash
-pipenv run pytest -m unit          # selects all unit tests
-pipenv run pytest -m integration   # selects the integration tests
+uv run pytest -m unit          # selects all unit tests
+uv run pytest -m integration   # selects the integration tests
 ```
 
 Additional markers (`slow`, `requires_api`) can still be applied manually:
@@ -282,8 +286,8 @@ def test_with_external_api():
 
 Run specific markers:
 ```bash
-pipenv run pytest -m unit
-pipenv run pytest -m "not slow"
+uv run pytest -m unit
+uv run pytest -m "not slow"
 ```
 
 ## Troubleshooting
@@ -308,15 +312,15 @@ are unaffected.
 ### Import Errors
 
 If you get import errors, ensure:
-1. You're running tests via `pipenv run pytest` (not just `pytest`)
-2. All dependencies are installed: `pipenv install --dev`
+1. You're running tests via `uv run pytest` (not just `pytest`)
+2. All dependencies are installed: `uv sync`
 3. You're in the project root directory
 
 ### Pandas/NumPy Version Conflicts
 
 If you see numpy dtype size errors:
 ```bash
-pipenv run pip install --force-reinstall --no-cache-dir pandas
+uv sync --reinstall-package pandas
 ```
 
 ## Best Practices

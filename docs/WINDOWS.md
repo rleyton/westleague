@@ -20,9 +20,17 @@ Two things need attention:
 
 ## Setup (PowerShell)
 
-1. **Python 3.11** — install from [python.org](https://www.python.org/downloads/)
-   and tick *Add python.exe to PATH* in the installer. (3.11 is required;
-   other versions are not tested.)
+1. **uv** — the only prerequisite; it provisions Python itself:
+
+   ```powershell
+   winget install astral-sh.uv
+   ```
+
+   (or the PowerShell installer:
+   `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`).
+   Python 3.14 is required, but you do not install it by hand: `uv sync`
+   (step 3) downloads a managed CPython 3.14 if the machine has no
+   suitable one.
 
 2. **Git line endings** — the repo's CSV/HTML artefacts must keep LF
    endings in the working tree, or the integration tests' byte-identical
@@ -36,11 +44,10 @@ Two things need attention:
    have already cloned with the default settings, re-checkout the working
    tree after changing it.)
 
-3. **pipenv and dependencies**:
+3. **Dependencies**:
 
    ```powershell
-   pip install pipenv
-   pipenv install --dev
+   uv sync
    ```
 
 4. **Configuration**:
@@ -62,16 +69,16 @@ make (eg. via MSYS2 or Chocolatey) if you want to use it. Everything works
 without it, using the same commands as elsewhere (from the repo root):
 
 ```powershell
-pipenv run python ./tools/event-to-csv.py
-pipenv run python ./tools/club-submissions-to-csv.py
-pipenv run python ./tools/process-results.py
-pipenv run python ./tools/team-results.py
+uv run python ./tools/event-to-csv.py
+uv run python ./tools/club-submissions-to-csv.py
+uv run python ./tools/process-results.py
+uv run python ./tools/team-results.py
 ```
 
 and the test suite:
 
 ```powershell
-pipenv run pytest
+uv run pytest
 ```
 
 The integration tests work as-is: they copy the tracked 2026-27 event 1
@@ -99,22 +106,15 @@ On Windows you have two options:
 ## VS Code
 
 `.vscode/settings.json` points the interpreter at
-`${workspaceFolder}/.venv/bin/python`, and the setup docs suggest symlinking
-pipenv's virtualenv to `.venv` (`ln -s "$(pipenv --venv)" .venv`) — both
-are POSIX-shaped. On Windows:
+`${workspaceFolder}/.venv/bin/python` — a POSIX-shaped path. `uv sync`
+creates `.venv` as a real directory (no symlink dance), but on Windows the
+interpreter lives at `.venv\Scripts\python.exe`, so:
 
 - The quick way: open the command palette (`Ctrl+Shift+P`) → *Python:
-  Select Interpreter* → choose the pipenv virtualenv (find its path with
-  `pipenv --venv`).
-- Or edit `python.defaultInterpreterPath` per machine, e.g.
-  `${workspaceFolder}/.venv/Scripts/python.exe` after creating a junction:
-
-  ```powershell
-  cmd /c mklink /J .venv (pipenv --venv)
-  ```
-
-  (Note the interpreter is then `.venv\Scripts\python.exe`, not
-  `.venv/bin/python`, so the committed setting still needs adjusting.)
+  Select Interpreter* → choose `.venv\Scripts\python.exe` (created by
+  `uv sync`).
+- Or edit `python.defaultInterpreterPath` per machine to
+  `${workspaceFolder}/.venv/Scripts/python.exe`.
 
 ## What full support would require
 

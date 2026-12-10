@@ -7,8 +7,8 @@
 
 # Notes 
 
-* Requires Python 3.11
-* Run: `pipenv shell`
+* Requires Python 3.14 — the only prerequisite is [uv](https://docs.astral.sh/uv/); `uv sync` provisions the interpreter and installs the dependencies
+* Run: `uv run python ./tools/<script>.py`
 * Single entry point: `make` (from the repo root) runs the whole pipeline; `make test` runs the test suite; `make help` lists the targets. The manual steps below are what `make` runs
 * New to processing an event? Follow the step-by-step guide: [docs/PROCESSING-A-NEW-EVENT.md](../docs/PROCESSING-A-NEW-EVENT.md)
 * Processing steps:

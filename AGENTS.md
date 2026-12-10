@@ -10,33 +10,36 @@ This repository contains tooling for processing results for the [West District X
 
 ### Setup
 ```bash
+# The only prerequisite is uv (https://docs.astral.sh/uv/):
+#   macOS/Linux: curl -LsSf https://astral.sh/uv/install.sh | sh
+#   Windows:     winget install astral-sh.uv (see docs/WINDOWS.md)
+
 # Create local configuration from the template (then adjust as needed)
 cp .env.example .env
 
-# Install dependencies (Python 3.11 required)
-pipenv install --dev
-pipenv shell
-
-# Point VS Code at the project virtualenv (.vscode/settings.json references
-# .venv; it is git-ignored, so recreate it after installing):
-ln -s "$(pipenv --venv)" .venv
+# Install dependencies — this also provisions Python 3.14: uv uses a
+# suitable 3.14 it finds (pyenv/Homebrew) or downloads a managed CPython
+# 3.14. pyenv is optional, not required.
+uv sync
 ```
+
+`uv sync` creates `.venv` directly (git-ignored) — exactly what `.vscode/settings.json` points at, so no symlink step is needed.
 
 ### Testing
 ```bash
 # Run all tests with coverage
-pipenv run pytest
+uv run pytest
 
 # Run specific test markers (tests are auto-marked by directory:
 # tests/unit -> unit, tests/integration -> integration; see tests/conftest.py)
-pipenv run pytest -m unit
-pipenv run pytest -m integration
+uv run pytest -m unit
+uv run pytest -m integration
 
 # Run tests for a specific file
-pipenv run pytest tests/unit/test_adapter_clubs.py
+uv run pytest tests/unit/test_adapter_clubs.py
 
 # Run a single test
-pipenv run pytest tests/unit/test_adapter_clubs.py::test_function_name
+uv run pytest tests/unit/test_adapter_clubs.py::test_function_name
 
 # Coverage requirement: 85% minimum (configured in pytest.ini)
 # Full testing guide: docs/TESTING.md
@@ -60,10 +63,10 @@ make help       # list targets
 The individual steps (what `make` runs, in order):
 
 ```bash
-pipenv run python ./tools/event-to-csv.py
-pipenv run python ./tools/club-submissions-to-csv.py
-pipenv run python ./tools/process-results.py
-pipenv run python ./tools/team-results.py
+uv run python ./tools/event-to-csv.py
+uv run python ./tools/club-submissions-to-csv.py
+uv run python ./tools/process-results.py
+uv run python ./tools/team-results.py
 ```
 
 ## Architecture
@@ -177,7 +180,7 @@ When a new season starts (eg. 2027-28):
 ## Important Notes
 
 - Never commit directly to `main` — all work (including agent work) goes on a feature branch (e.g. `tidy/dec2027-entry-point`, `upgrade/dec2026-toolchain`) and reaches `main` via a pull request
-- Python 3.11 is required
+- Python 3.14 is required — provisioned by uv: `uv sync` uses a suitable 3.14 it finds (pyenv/Homebrew) or downloads a managed CPython 3.14; pyenv is optional
 - The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/club-submissions/event.xlsx`, alongside the club submission workbooks — no external credentials or network access needed
 - Submission workbooks (event.xlsx + club `<club number>.….xlsx` files under `club-submissions/`) are tracked in git for the **2026-27 season only** (narrow `.gitignore` exception — revisit the pattern when 2027-28 starts); non-workbook clutter (`.numbers`, large PDFs, `.DS_Store`) stays ignored
 - The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts; it is no longer tracked by git, so if it goes missing (e.g. after switching branches that still tracked it) recreate it with `cp .env.example .env`
