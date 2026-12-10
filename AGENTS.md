@@ -80,6 +80,7 @@ The codebase uses an adapter-based architecture where each `adapter_*.py` module
 
 Configuration is managed through:
 - `.env` file: Defines `PROCESS_YEAR`, `PROCESS_EVENT`, and the event workbook location (`EVENT_WORKBOOK`, optional)
+- `.env.example`: Template documenting all configuration keys — copy to `.env`
 - `utils_config.py`: Reads `.env` and constructs data directory paths
 - `utils_consts.py`: Constants for competition structure, scoring rules, file naming conventions
 
@@ -114,10 +115,12 @@ results/
 
 ### Race Types and Competition Structure
 
-- **Age-specific races**: U11, U13 (separate by gender)
-- **Combined races**: U15, U17, U20-Senior-Masters (mixed gender, separated in results)
+- **Age-specific races**: U12, U14 (separate by gender)
+- **Combined races**: U16, U18, U20-Senior-Masters (mixed gender, separated in results)
 - **Gender competitions**: Male (M) and Female (F) - non-binary participants compete in male category
-- **Age categories**: U11, U13, U15, U17, U20, SENIOR, MASTER, OVERALL
+- **Age categories**: U12, U14, U16, U18, U20, SENIOR, MASTER, OVERALL
+
+Age groups changed from 2026-27: previous seasons used U11/U13 (age-specific) and U15/U17/U20-Senior-Masters (combined).
 
 Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) with lowest total winning. Missing runners incur 10-point penalty per missing counter.
 
