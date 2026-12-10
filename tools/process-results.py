@@ -36,6 +36,7 @@ from src.utils_config import (
     TEAMS,
     GENDERS,
     RESULTS_DIR,
+    GENERATE_PDF,
     year as event_year,
     event as event_number,
 )
@@ -222,15 +223,16 @@ for event in sorted(fetch_events_from_dir(DATA_DIR)):
                     suffix=".team.results",
                 )
 
-                pdfs.append(
-                    generate_pdf(
-                        competition=competition,
-                        gender=gender,
-                        resultshtml=resultsHTML[gender][competition],
-                        teamhtml=RESULTS_DIR + "/html/" + get_html(resultPages),
-                        prefix=f"{event_year}, Event #{event_number} ",
+                if GENERATE_PDF:
+                    pdfs.append(
+                        generate_pdf(
+                            competition=competition,
+                            gender=gender,
+                            resultshtml=resultsHTML[gender][competition],
+                            teamhtml=RESULTS_DIR + "/html/" + get_html(resultPages),
+                            prefix=f"{event_year}, Event #{event_number} ",
+                        )
                     )
-                )
 
                 index.append(
                     {
@@ -296,22 +298,24 @@ if volunteersFile:
             "results": get_html(vols),
         }
     )
-    pdfs.append(
-        generate_single_pdf(
-            html=RESULTS_DIR + HTML_DIR + "/" + get_html(vols),
-            filename="volunteers",
-            summary="Volunteers",
+    if GENERATE_PDF:
+        pdfs.append(
+            generate_single_pdf(
+                html=RESULTS_DIR + HTML_DIR + "/" + get_html(vols),
+                filename="volunteers",
+                summary="Volunteers",
+            )
         )
-    )
 
-pdfs.insert(
-    0,
-    generate_single_pdf(
-        html=RESULTS_DIR + HTML_DIR + "/" + get_html(missing_teams),
-        filename="missingTeams",
-        summary="Team submissions still pending",
-    ),
-)
+if GENERATE_PDF:
+    pdfs.insert(
+        0,
+        generate_single_pdf(
+            html=RESULTS_DIR + HTML_DIR + "/" + get_html(missing_teams),
+            filename="missingTeams",
+            summary="Team submissions still pending",
+        ),
+    )
 
 # Render a basic HTML index
 
@@ -358,9 +362,10 @@ summary = f"""
 <h1>Last updated</h1>
 <p>This file was last updated at: {datestamp}</p>
 """
-combined_pdf(
-    pdf_list=pdfs, target=RESULTS_DIR + PDF_DIR + "/RESULTS.pdf", summary=summary
-)
+if GENERATE_PDF:
+    combined_pdf(
+        pdf_list=pdfs, target=RESULTS_DIR + PDF_DIR + "/RESULTS.pdf", summary=summary
+    )
 
 
 logging.info("Finished")

@@ -55,3 +55,54 @@ class TestEventWorkbook:
             assert utils_config.EVENT_WORKBOOK == "somewhere/else.xlsx"
         finally:
             _restore(monkeypatch)
+
+
+class TestGeneratePdf:
+    """Tests for the GENERATE_PDF constant"""
+
+    def test_enabled_by_default(self, monkeypatch):
+        """PDF generation is on when GENERATE_PDF is not set"""
+        _reload_with_config(
+            monkeypatch, {"PROCESS_YEAR": "2026-27", "PROCESS_EVENT": "1"}
+        )
+        try:
+            assert utils_config.GENERATE_PDF is True
+        finally:
+            _restore(monkeypatch)
+
+    def test_false_disables(self, monkeypatch):
+        """GENERATE_PDF=false turns PDF generation off"""
+        _reload_with_config(
+            monkeypatch,
+            {
+                "PROCESS_YEAR": "2026-27",
+                "PROCESS_EVENT": "1",
+                "GENERATE_PDF": "false",
+            },
+        )
+        try:
+            assert utils_config.GENERATE_PDF is False
+        finally:
+            _restore(monkeypatch)
+
+    def test_off_variants_and_case_insensitivity(self, monkeypatch):
+        """0/no and mixed case are also treated as off; true stays on"""
+        for value, expected in [
+            ("FALSE", False),
+            ("0", False),
+            ("no", False),
+            (" true ", True),
+            ("1", True),
+        ]:
+            _reload_with_config(
+                monkeypatch,
+                {
+                    "PROCESS_YEAR": "2026-27",
+                    "PROCESS_EVENT": "1",
+                    "GENERATE_PDF": value,
+                },
+            )
+            try:
+                assert utils_config.GENERATE_PDF is expected, value
+            finally:
+                _restore(monkeypatch)
