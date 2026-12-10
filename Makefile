@@ -10,8 +10,8 @@
 # Windows: `make` is not built in — install GNU make via chocolatey or
 # msys2, or run the tools directly (see docs/WINDOWS.md).
 
-# Run the pipeline tools through pipenv so the project virtualenv is used.
-PY = pipenv run python
+# Run the pipeline tools through uv so the project virtualenv is used.
+PY = uv run python
 
 # Do everything: run the full processing pipeline (ingest, results, standings).
 # This is the default target, so `make` on its own runs it. The test suite is
@@ -33,7 +33,7 @@ standings: check-env
 
 # Run the test suite.
 test:
-	pipenv run pytest
+	uv run pytest
 
 # Fail clearly if .env is missing or the season/event are not set. The tools
 # read these from .env (see tools/src/utils_config.py).
