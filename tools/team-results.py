@@ -178,6 +178,7 @@ club_table_DF.to_html(
     index_names=False,
     render_links=True,
     escape=False,
+    table_uuid="club_position_summary",
 )
 
 
@@ -206,7 +207,8 @@ breakouts = {
 }
 for breakout in breakouts:
     breakouts[breakout].style.format({"results": make_clickable}).to_html(
-        f"{YEAR_RESULTS_OUTPUT}/html/{breakout}.html"
+        f"{YEAR_RESULTS_OUTPUT}/html/{breakout}.html",
+        table_uuid=breakout,
     )
 
 
@@ -219,6 +221,7 @@ filesDF.hide(axis="index").to_html(
     index_names=False,
     render_links=True,
     escape=False,
+    table_uuid="index",
 )
 
 

@@ -139,3 +139,4 @@ Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) wit
 - Results are provisional until all club submissions are received
 - Test coverage must maintain 85% minimum threshold
 - The codebase acknowledges it started with hexagonal architecture intent but evolved pragmatically for delivery speed
+- PDF generation (`adapter_pdf.py` via `pdfkit`) requires a `wkhtmltopdf` executable. The original is discontinued and no longer installable from Homebrew; this machine provides a compatible shim via PDFKiln (`brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln`), which puts a `wkhtmltopdf`-compatible binary on the PATH

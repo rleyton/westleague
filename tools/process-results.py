@@ -328,6 +328,7 @@ indexDF.hide(axis="index").to_html(
     index=False,
     render_links=True,
     escape=False,
+    table_uuid="index",
 )
 
 datestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
