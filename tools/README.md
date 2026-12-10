@@ -1,7 +1,7 @@
 # Tools
 
 * [club-submissions-to-csv.py](club-submissions-to-csv.py) - Converts submitted spreadsheets (Excel) into CSV, which are written to [../data/2022-23/1/club-parsed](../data/.../club-parsed). 
-* [sheets-to-csv.py](sheets-to-csv.py) - Pulls tabulated timer and finish position data into a CSV. Requires Google API credentials. Writes out to [../data/2022-23/1/](../data/.../event)
+* [event-to-csv.py](event-to-csv.py) - Reads the local event workbook (.xlsx) and writes tabulated timer, finish position, metadata and volunteer data into CSVs. Writes out to [../data/2022-23/1/](../data/.../event)
 * [process-results.py](process-results.py) - Uses CSVs produced by previous steps to calculate event results, with reference to adjustments stored in [../data/adjustments/2022-23/1](../data/adjustments/...)
 * [team-results.py](./team-results.pyteam-re) - Aggregates event results from the current league year, to produces league tables and summaries.
 
@@ -11,8 +11,8 @@
 * Run: `pipenv shell`
 * Processing steps:
   * Check/review top-level [.env](../.env)
-  * Load Google Sheets transcripts: Run: `tools/sheets-to-csv.py`
-    * Note needs to be shared with service account: `west-district-xc-league@west-district-league.iam.gserviceaccount.com`
+  * Load event workbook: Run: `tools/event-to-csv.py`
+    * Reads the local workbook at `data/{year}/{event}/event.xlsx` (or the `EVENT_WORKBOOK` override); no Google credentials or network access needed
   * If staged club results available, run: `tools/club-submissions-to-csv.py`
   * Run: `tools/process-results.py` and review initial output
     * Add adjustments if required

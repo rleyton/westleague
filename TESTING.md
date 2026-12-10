@@ -148,20 +148,22 @@ def test_with_mock():
 ### Current Coverage
 
 The project currently has:
-- **86.13% overall coverage** (565 of 656 statements)
-- **231 passing tests** across 13 test modules
-- 100% coverage on 12 core modules
-- 90%+ coverage on 5 additional modules
+- **89.04% overall coverage** (642 of 721 statements)
+- **271 passing tests** across 13 test modules
+- 100% coverage on 11 core modules
+- 90%+ coverage on 4 additional modules
 
 ### Coverage Breakdown by Module
 
 **Perfect Coverage (100%):**
 - adapter_clubs.py
+- adapter_event_excel.py
 - adapter_format.py
 - adapter_gender.py
 - adapter_json.py
 - adapter_pretty_html.py
 - adapter_team.py
+- adapter_team_results.py
 - utils_config.py
 - utils_consts.py
 - utils_functions.py
@@ -170,12 +172,13 @@ The project currently has:
 - adapter_points.py - 99.15%
 - adapter_excel.py - 96.55%
 - adapter_places.py - 96.00%
-- adapter_sheets.py - 95.89%
 - adapter_times.py - 95.00%
 
 **Good Coverage (70-89%):**
 - adapter_results.py - 77.06%
-- adapter_team_results.py - 70.00%
+
+**Not Yet Covered:**
+- adapter_pdf.py - 0.00% (no tests yet)
 
 ### Viewing Coverage Reports
 
@@ -203,7 +206,7 @@ The CI pipeline:
 1. Runs tests on Python 3.9, 3.10, and 3.11
 2. Generates coverage reports
 3. Uploads coverage to Codecov
-4. Fails if tests fail or coverage drops below threshold (9%)
+4. Fails if tests fail or coverage drops below threshold (85%)
 
 View test results in the "Actions" tab on GitHub.
 
