@@ -148,6 +148,8 @@ class TestFetchResultsFilenames:
         (tmp_path / "U14.F.team.results.csv").touch()
 
         result = fetch_results_filenames(str(tmp_path))
+        # glob ordering is filesystem-dependent; sort before asserting
+        result.sort(key=lambda race: race["filename"])
 
         assert len(result) == 2
 

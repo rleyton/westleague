@@ -35,7 +35,7 @@ def fetch_results_filenames(dir: str = None):
     results = None
     if dir is not None:
         results = []
-        for result in glob.glob(dir + "/*.team.results.csv"):
+        for result in sorted(glob.glob(dir + "/*.team.results.csv")):
             filename = os.path.basename(result)
             (eventname, agecat, gender) = filename.split(".")[:3]
 
