@@ -61,7 +61,7 @@ def calculate_team_standings(
             raceMeta["clubparticipation"].items(), columns=clubParticipationColumns
         )
         # cast to int
-        participantMeta["club"] = participantMeta["club"].astype(np.integer)
+        participantMeta["club"] = participantMeta["club"].astype("int64")
         participantMeta.set_index("club")
 
         if clubParticipations is None:

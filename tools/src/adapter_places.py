@@ -18,7 +18,7 @@ def adjust_places(places, adjustments):
                     recordNum = int(row["recordno"]) - 1
                     curTeam = places.at[recordNum, "team"]
                     places.at[recordNum, "team"] = re.sub(
-                        "\d+", str(row["adjustment"]), curTeam
+                        r"\d+", str(row["adjustment"]), curTeam
                     )
                     newVal = places.at[recordNum, "team"]
                     logging.info(

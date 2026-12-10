@@ -189,15 +189,20 @@ def make_clickable(val):
 
 # summaries
 
+# numeric_only=True is explicit because pandas 2 changed the default for
+# groupby aggregations on mixed-dtype frames: 1.x summed numeric columns only
+# (dropping strings, with a FutureWarning), 2.x concatenates the string
+# columns instead. The breakouts below carry string columns (competition,
+# gender) alongside the numeric ones, so the flag preserves the 1.5.3 output.
 breakouts = {
     "by_club": totalClubParticipations.groupby(["club"], as_index=True)
-    .sum()
+    .sum(numeric_only=True)
     .join(other=teams),
     "by_gender": totalClubParticipations.groupby(["gender"], as_index=False)
-    .sum()
+    .sum(numeric_only=True)
     .drop(columns="club"),
     "by_competition": totalClubParticipations.groupby(["competition"], as_index=False)
-    .sum()
+    .sum(numeric_only=True)
     .drop(columns="club"),
     "by_competition_gender": totalClubParticipations.groupby(
         ["competition", "gender"], as_index=False

@@ -61,7 +61,11 @@ for race in race_results:
     places = pd.DataFrame({"team": team})
     places.to_csv(DATA_DIR + "/" + event + ".places.csv", index=True)
 
-    meta = pd.DataFrame({"meta": meta})
+    # pandas 1.x sorted the index when a DataFrame column was built from a
+    # dict; pandas 2 preserves the dict's insertion order instead. The
+    # committed meta CSVs were generated with the sorted order, so make the
+    # sort explicit to keep regenerated output byte-identical.
+    meta = pd.DataFrame({"meta": meta}).sort_index()
     meta.to_csv(DATA_DIR + "/" + event + ".meta.csv", index=True)
 
 

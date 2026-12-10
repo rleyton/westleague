@@ -187,7 +187,9 @@ Notes:
 | 6 | The existing `.venv` is a *symlink* to the pipenv virtualenv; uv expects a real directory. | Certain | Low | Remove the symlink before the first `uv sync` (Phase 1 step). |
 | 7 | Python 3.14 stdlib removals break a tool. | Verified absent | — | Audit above: no removed-stdlib usage; no `utcnow`. |
 | 8 | PDF output changes (pdfkit + wkhtmltopdf shim). | Medium | Low | PDFs are regenerated artefacts; footer stamp is controlled by `PDF_FOOTER_TIMESTAMP`. Review in the Phase 2 diff; no code change expected. |
-| 9 | **`groupby().sum()` semantics change** (found during Phase 1): pandas 1.5.3 excludes string columns from a mixed-dtype groupby `.sum()` (`numeric_only` defaults to True, with a FutureWarning); pandas 2.x silently concatenates them instead (`numeric_only` defaults to False, no warning). Affects the three mixed-dtype breakouts in `team-results.py` (lines 194, 197, 200) — the rendered breakout HTML tables would gain concatenated garbage columns (or join-suffixed columns via `.join(other=teams)`). | **Certain** | Medium (silent output change; the warning that flagged it in 1.5.3 disappears in 2.x) | Phase 2 must add explicit `numeric_only=True` to those three `.sum()` calls to preserve the committed output, then verify via the regeneration diff. `team-results.py:205` and `adapter_team_results.py:80` are unaffected (group keys / purely numeric frames). |
+| 9 | **`groupby().sum()` semantics change** (found during Phase 1): pandas 1.5.3 excludes string columns from a mixed-dtype groupby `.sum()` (`numeric_only` defaults to True, with a FutureWarning); pandas 2.x silently concatenates them instead (`numeric_only` defaults to False, no warning). Affects the three mixed-dtype breakouts in `team-results.py` (lines 194, 197, 200) — the rendered breakout HTML tables would gain concatenated garbage columns (or join-suffixed columns via `.join(other=teams)`). | Certain (occurred as predicted) | Medium (silent output change; the warning that flagged it in 1.5.3 disappears in 2.x) | **Addressed in Phase 2:** explicit `numeric_only=True` on the three `.sum()` calls; regenerated breakout HTML verified byte-identical. `team-results.py:205` and `adapter_team_results.py:80` were unaffected (group keys / purely numeric frames), as predicted. |
+| 10 | **`astype(np.integer)` rejection** (found in Phase 2): numpy 2 refuses to convert the abstract scalar type `np.integer` to a dtype (`TypeError: Converting 'np.integer' ... is not allowed`); pandas 1.5.3 + numpy 1.26 accepted it. Crashed `calculate_team_standings`, taking out the unit test and every integration fixture. | Certain (occurred) | High until fixed (pipeline crash) | **Addressed in Phase 2:** `adapter_team_results.py` now casts to `"int64"` (the concrete default integer type the abstract request resolved to). |
+| 11 | **Dict-constructor index ordering** (found in Phase 2): `pd.DataFrame({"meta": dict})` sorted the index in pandas 1.x but preserves the dict's insertion order in 2.x — the committed `*.meta.csv` files (workbook rows are not alphabetical) would have been rewritten in a new row order. | Certain (occurred) | Medium (committed CSVs would drift) | **Addressed in Phase 2:** `event-to-csv.py` now calls `.sort_index()` explicitly, with a comment; all meta CSVs regenerate byte-identical. List-of-dicts and nested-dict constructors were verified order-identical across versions, so no other call site is affected. |
 
 ## Phases of Work
 
@@ -230,32 +232,43 @@ and pandas `<2` so any test delta is unambiguously attributable.
 - [x] Commit: pyproject.toml, uv.lock, .python-version, Makefile.
       Pipfile/Pipfile.lock and CI deliberately untouched.
 
-### Phase 2: pandas 2 + numpy 2 (still Python 3.11)
+### Phase 2: pandas 2 + numpy 2 (still Python 3.11) — ✅ Completed 2026-12-10
 
-- [ ] Edit `pyproject.toml`: `pandas>=2.3,<3`, drop the `numpy<2` pin
-      (`numpy>=2.1`; resolver picks 2.5.5).
-- [ ] `uv lock --upgrade-package pandas --upgrade-package numpy` then
+- [x] Edit `pyproject.toml`: `pandas>=2.3,<3`, drop the `numpy<2` pin
+      (`numpy>=2.1`). Resolver picked **pandas 2.3.3 + numpy 2.4.6** — not
+      2.5.5 as the plan parenthetical guessed, because numpy 2.5.x requires
+      Python ≥3.12 and this phase is still on 3.11 (2.5.5 arrives in
+      Phase 3, as validated in Phase 0).
+- [x] `uv lock --upgrade-package pandas --upgrade-package numpy` then
       `uv sync`.
-- [ ] Fix the `groupby().sum()` semantics change (risk #9): add explicit
+- [x] Fix the `groupby().sum()` semantics change (risk #9): added explicit
       `numeric_only=True` to the three mixed-dtype breakouts in
-      `team-results.py` (lines ~194, ~197, ~200) so the 1.5.3 output is
-      preserved. Verify each fix by diffing the regenerated breakout HTML
-      against the committed version.
-- [ ] `make test` — expect 316 passed; the 73 `np.find_common_type`
-      warnings should disappear. Investigate any new warning rather than
-      suppressing it.
-- [ ] Regenerate artefacts: run the full pipeline (`make`, driven by the
-      current `.env` season/event).
-- [ ] Review `git diff` over `data/` and `results/`:
-      - CSVs: expect little or no change (round-trip verified in smoke test).
-      - HTML: Styler markup may differ from pandas 1.5.3 — inspect and decide
-        per diff whether to accept.
-      - PDFs: check whether regeneration is stable; remember
-        `PDF_FOOTER_TIMESTAMP=false` makes them byte-identical.
-      - Determinism check: run `make` a second time and confirm the second
-        regeneration produces no further diff (guards against the old
-        uuid/glob traps re-emerging).
-- [ ] Commit the reviewed artefact diffs together with uv.lock changes.
+      `team-results.py` (by_club, by_gender, by_competition), with a comment
+      explaining the 1.x/2.x default difference. Verified: regenerated
+      breakout HTML byte-identical to the committed version.
+- [x] `make test` — **316 passed, 0 warnings** (down from 73: the
+      `np.find_common_type` warnings were pandas-1.5.3-internal). Three
+      further pandas-2/numpy-2 incompatibilities surfaced and were fixed
+      (see Notes): the abstract `astype(np.integer)` rejection, the
+      string-into-float-column FutureWarning, and the dict-constructor index
+      ordering change. The pre-existing `'\d+'` invalid-escape warning in
+      `adapter_places.py` was fixed too (raw string; zero behaviour change).
+- [x] Regenerate artefacts: full pipeline (`make`) run twice.
+- [x] `git diff` review:
+      - `data/`: **zero changes** — every committed CSV reproduced
+        byte-identical (the integration regression gate proves this too).
+      - HTML/markdown/CSV results + meta.json: **zero changes** — pandas
+        2.3.3 reproduces the pandas 1.5.3 Styler output byte-for-byte.
+      - PDFs: 14 of 19 differ only by the footer timestamp; the other 5
+        (U16-M, U18-M, MASTER-F, OVERALL-F, RESULTS) carry the
+        deterministic tie-break ordering from PR #65, which had regenerated
+        the CSV/HTML/markdown but not the PDFs — the PDFs were stale and are
+        now in sync. Verified by text comparison with the stamps stripped.
+      - Determinism check: `test_pipeline_is_deterministic` (full pipeline
+        twice in the workbench) passes; run-to-run PDF comparison confirmed
+        both stamp formats (`updated: …` footer and `This file was last
+        updated at: …` header) are the only run-to-run variation.
+- [x] Commit the reviewed artefact diffs together with the uv.lock changes.
 
 ### Phase 3: Python 3.14
 
@@ -311,7 +324,7 @@ and pandas `<2` so any test delta is unambiguously attributable.
 
 ## Progress Tracking
 
-**Current Phase:** Phase 1 complete; Phase 2 not started
+**Current Phase:** Phase 2 complete; Phase 3 not started
 **Status:** In progress
 **Last Updated:** 2026-12-10
 
@@ -319,7 +332,7 @@ and pandas `<2` so any test delta is unambiguously attributable.
 | --- | --- |
 | 0 — Pre-migration validation | ✅ Completed 2026-12-10 |
 | 1 — Introduce uv | ✅ Completed 2026-12-10 |
-| 2 — pandas 2 + numpy 2 | ☐ Not started |
+| 2 — pandas 2 + numpy 2 | ✅ Completed 2026-12-10 |
 | 3 — Python 3.14 | ☐ Not started |
 | 4 — Cleanup and documentation | ☐ Not started |
 
@@ -345,7 +358,16 @@ and pandas `<2` so any test delta is unambiguously attributable.
 - **Determinism contract preserved:** the deterministic `table_uuid` pattern
   is already in place and confirmed working on pandas 2.3.3; the plan adds an
   explicit "run twice, diff once" check so any new nondeterminism is caught
-  before committing artefacts.
+  before committing artefacts. Phase 2 delivered on this: `data/` and every
+  HTML/markdown/CSV artefact regenerated byte-identical; the only PDF changes
+  are the timestamp stamp plus the PR #65 tie-break ordering finally reaching
+  the (previously stale) PDFs.
+- **pandas 3 head-start:** two Phase 2 fixes also remove pandas-3 time
+  bombs — the string-into-float-column assignment in `adapter_results.py`
+  (FutureWarning now; a hard error in pandas 3) is fixed by casting the
+  Name/Gender/AgeCat columns to object up front, and the explicit
+  `numeric_only=True` keeps the groupby aggregations stable when the
+  pandas-3 defaults land.
 - **Out of scope:** pandas 3 migration; migrating `pytest.ini` into
   `pyproject.toml`; enabling `black --check` in CI as a real gate (the
   `test-quality` job is currently a stub — worth doing separately); any
