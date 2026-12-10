@@ -15,10 +15,10 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -27,8 +27,11 @@ jobs:
         python -m pip install --upgrade pip
         pip install pipenv
 
+    - name: Create .env from example
+      run: cp .env.example .env
+
     - name: Cache pipenv dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v6
       with:
         path: ~/.local/share/virtualenvs
         key: ${{ runner.os }}-pipenv-${{ hashFiles('Pipfile.lock') }}
@@ -48,16 +51,16 @@ jobs:
         pipenv run coverage report --fail-under=85
 
     - name: Upload coverage reports to Codecov
-      uses: codecov/codecov-action@v3
+      uses: codecov/codecov-action@v7
       if: matrix.python-version == '3.11'
       with:
-        file: ./coverage.xml
+        files: ./coverage.xml
         flags: unittests
         name: codecov-umbrella
         fail_ci_if_error: false
 
     - name: Upload coverage as artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       if: matrix.python-version == '3.11'
       with:
         name: coverage-report
@@ -71,10 +74,10 @@ jobs:
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Set up Python 3.11
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: '3.11'
 

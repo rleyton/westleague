@@ -10,6 +10,9 @@ This repository contains tooling for processing results for the [West District X
 
 ### Setup
 ```bash
+# Create local configuration from the template (then adjust as needed)
+cp .env.example .env
+
 # Install dependencies (Python 3.11 required)
 pipenv install --dev
 pipenv shell
