@@ -141,8 +141,13 @@ class TestRegressionVsCommittedBaseline:
 
     def test_results_csvs_markdown_html(self, workbench):
         """results CSVs/markdown/HTML match the committed ones (PDFs excepted:
-        they were disabled in the workbench)"""
-        committed = sorted(p for p in RESULTS_EVENT_DIR.rglob("*") if p.is_file())
+        they were disabled in the workbench; .DS_Store excepted: macOS Finder
+        junk that is git-ignored and not pipeline output)"""
+        committed = sorted(
+            p
+            for p in RESULTS_EVENT_DIR.rglob("*")
+            if p.is_file() and p.name != ".DS_Store"
+        )
         assert committed, "committed baseline results not found"
         for path in committed:
             rel = path.relative_to(RESULTS_EVENT_DIR)
