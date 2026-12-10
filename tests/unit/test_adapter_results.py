@@ -325,6 +325,21 @@ class TestNormaliseGenderRecord:
         assert result_m == "M"
         assert result_f == "F"
 
+    def test_returns_none_for_nan(self):
+        """A NaN gender falls through to None
+
+        NOTE: the `elif np.isnan(gender) is True: return ""` branch is dead
+        code — np.isnan() returns a numpy bool_, and `np.True_ is True` is
+        False, so a NaN never reaches the empty-string return. This pins the
+        current behaviour; if that branch is ever fixed, update this test
+        deliberately.
+        """
+        from tools.src.adapter_results import normalise_gender_record
+
+        result = normalise_gender_record(np.nan)
+
+        assert result is None
+
 
 class TestNormaliseAgecatRecord:
     """Tests for normalise_agecat_record function"""
@@ -448,3 +463,123 @@ class TestMergeRunners:
         except:
             # May fail due to complex merging logic
             pass
+
+    def test_merges_submission_and_flags_gender_mismatch(self):
+        """Should merge names/gender/agecat and flag a gender mismatch
+
+        The mismatch is logged, not raised: the submitted values are written
+        through to the results.
+        """
+        from tools.src.adapter_results import merge_runners
+
+        results = pd.DataFrame({
+            "clubnumber": [1],
+            "position": [1],
+            "team": ["1M"],
+            "gender": ["M"],
+            "Name": [np.nan],
+            "Club name": ["Club A"],
+        })
+        club_submissions = {
+            1: pd.DataFrame({
+                "names": ["Runner A"],
+                "gender": ["F"],  # submission disagrees with the results
+                "agecat": ["U12"],
+            })
+        }
+
+        result = merge_runners(
+            results=results, clubSubmissions=club_submissions, event="U12_Boys"
+        )
+
+        assert result is not None
+        assert result.at[0, "Name"] == "Runner A"
+        assert result.at[0, "Gender"] == "F"
+        assert result.at[0, "AgeCat"] == "U12"
+
+    def test_flags_surplus_submissions_for_a_club(self, caplog):
+        """Should log an error when a club submitted more runners than raced"""
+        import logging
+
+        from tools.src.adapter_results import merge_runners
+
+        results = pd.DataFrame({
+            "clubnumber": [1],
+            "position": [1],
+            "team": ["1M"],
+            "gender": ["M"],
+            "Name": [np.nan],
+            "Club name": ["Club A"],
+        })
+        club_submissions = {
+            1: pd.DataFrame({
+                "names": ["Runner A", "Runner B"],  # two submitted...
+                "gender": ["M", "M"],
+                "agecat": ["U12", "U12"],
+            })
+        }
+
+        with caplog.at_level(logging.ERROR):
+            result = merge_runners(
+                results=results,
+                clubSubmissions=club_submissions,
+                event="U12_Boys",
+            )
+
+        assert result.at[0, "Name"] == "Runner A"
+        assert any(
+            "too many submissions" in record.getMessage()
+            for record in caplog.records
+        )
+
+
+class TestGetMissingTeams:
+    """Tests for get_missing_teams function"""
+
+    def test_finds_clubs_with_unmatched_blank_names(self):
+        """Should return club numbers with blank names that did not submit"""
+        from tools.src.adapter_results import get_missing_teams
+
+        results = pd.DataFrame({
+            "Name": [np.nan, "Runner B", np.nan],
+            "clubnumber": [7, 2, 9],
+        })
+        submissions = {2: pd.DataFrame({"names": ["Runner B"]})}
+
+        missing = get_missing_teams(results=results, submissions=submissions)
+
+        assert missing == {7, 9}
+
+    def test_excludes_clubs_that_submitted(self):
+        """Should not flag a blank-name result whose club did submit"""
+        from tools.src.adapter_results import get_missing_teams
+
+        results = pd.DataFrame({
+            "Name": [np.nan],
+            "clubnumber": [2],
+        })
+        submissions = {2: pd.DataFrame({"names": ["Runner B"]})}
+
+        missing = get_missing_teams(results=results, submissions=submissions)
+
+        assert missing == set()
+
+    def test_returns_empty_list_when_name_column_missing(self):
+        """Should return [] when results have no Name column"""
+        from tools.src.adapter_results import get_missing_teams
+
+        results = pd.DataFrame({"clubnumber": [1]})
+
+        missing = get_missing_teams(results=results, submissions={})
+
+        assert missing == []
+
+    def test_returns_none_when_inputs_are_missing(self):
+        """Should return None when results or submissions are None"""
+        from tools.src.adapter_results import get_missing_teams
+
+        results = pd.DataFrame({"Name": ["Runner A"], "clubnumber": [1]})
+
+        assert get_missing_teams() is None
+        assert get_missing_teams(results=results) is None
+        assert get_missing_teams(submissions={1: pd.DataFrame()}) is None

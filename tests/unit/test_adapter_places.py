@@ -132,6 +132,21 @@ class TestAdjustPlaces:
         assert result.at[0, "team"] == "10M"
         assert result.at[2, "team"] == "20M"
 
+    def test_ignores_unrecognised_action(self):
+        """Should leave places unchanged for an action it does not know"""
+        places = pd.DataFrame({"position": [1, 2], "team": ["1M", "2F"]})
+        adjustments = pd.DataFrame({
+            "dataset": ["places"],
+            "action": ["reorder"],  # not change/remove/insert/add
+            "recordno": [1],
+            "adjustment": ["whatever"]
+        })
+
+        result = adjust_places(places, adjustments)
+
+        # Unrecognised actions are logged and ignored
+        assert result["team"].tolist() == ["1M", "2F"]
+
 
 class TestCheckTimeSequence:
     """Tests for check_time_sequence function"""
@@ -339,3 +354,23 @@ class TestProcessFinalResults:
 
         # Should be unchanged (except for validation)
         assert len(result) == 2
+
+    def test_ignores_non_dnf_adjustment(self):
+        """Should ignore non-dnf results adjustments but still validate"""
+        results = pd.DataFrame({
+            "position": [1, 2],
+            "times": ["00:12:30", "00:12:45"],
+            "team": ["1M", "2M"],
+            "gender": ["M", "M"]
+        })
+        adjustments = pd.DataFrame({
+            "dataset": ["results"],
+            "action": ["change"],  # not dnf
+            "recordno": [1],
+            "adjustment": ["1F"]
+        })
+
+        result = process_final_results(results, adjustments)
+
+        # Unrecognised actions are logged and ignored; results still validated
+        assert result["position"].tolist() == [1, 2]

@@ -46,9 +46,8 @@ jobs:
       run: |
         pipenv run pytest -v --tb=short --cov=tools/src --cov-report=xml --cov-report=term-missing
 
-    - name: Check coverage threshold
-      run: |
-        pipenv run coverage report --fail-under=85
+    # The coverage gate (--cov-fail-under=85) lives in pytest.ini addopts, so
+    # the step above already fails when coverage drops below 85.
 
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@v7

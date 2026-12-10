@@ -50,6 +50,27 @@ class TestAdjustTimes:
             # Expected to fail with current pandas version
             pass
 
+    def test_copies_time_for_equals_adjustment(self):
+        """Should copy the referenced time into the target record
+
+        Mirrors the real times DataFrame shape (an index column plus the
+        times column, as written by event-to-csv.py), so the row assignment
+        in adjust_times succeeds.
+        """
+        times = pd.DataFrame({
+            "position": [0, 1, 2],
+            "times": ["00:12:30", "00:13:00", "00:14:00"]
+        })
+        adjustments = pd.DataFrame({
+            "dataset": ["times"],
+            "refrecord": [3],   # record 3 -> zero-indexed row 2
+            "adjustment": ["=1"]  # copy the time from record 1
+        })
+
+        result = adjust_times(times, adjustments)
+
+        assert result["times"].tolist() == ["00:12:30", "00:13:00", "00:12:30"]
+
     def test_removes_record_with_remove_adjustment(self):
         """Should remove record when adjustment is 'remove'"""
         times = pd.DataFrame({"times": ["12:30", "12:45", "13:00"]})

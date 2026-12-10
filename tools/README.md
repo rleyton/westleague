@@ -9,18 +9,24 @@
 
 * Requires Python 3.11
 * Run: `pipenv shell`
+* New to processing an event? Follow the step-by-step guide: [docs/PROCESSING-A-NEW-EVENT.md](../docs/PROCESSING-A-NEW-EVENT.md)
 * Processing steps:
   * Create [.env](../.env.example) from the template if you don't have one (`cp .env.example .env`); it is not tracked by git. Set `PROCESS_YEAR`/`PROCESS_EVENT` there
   * Load event workbook: Run: `tools/event-to-csv.py`
-    * Reads the local workbook at `data/{year}/{event}/event.xlsx` (or the `EVENT_WORKBOOK` override); no Google credentials or network access needed
+    * Reads the event workbook at `data/{year}/{event}/club-submissions/event.xlsx` (or the `EVENT_WORKBOOK` override); no Google credentials or network access needed. Submission workbooks (`.xlsx`) live in the same `club-submissions/` directory and are tracked in git (2026-27 season; see `.gitignore`)
   * If staged club results available, run: `tools/club-submissions-to-csv.py`
   * Run: `tools/process-results.py` and review initial output
     * Add adjustments if required
     * Review initial errors, eg. Time sequence/transcription issues, correct and re-download/process
+    * PDF outputs need a `wkhtmltopdf`-compatible executable (eg. PDFKiln on macOS); set `GENERATE_PDF=false` in `.env` to skip them where none exists (eg. CI, Windows)
 
 ## For totals across season
 
 * Run: `tools/team-results.py`
+
+## Future direction
+
+* Submission workbooks are now tracked, so a future initiative could run events incrementally on GitHub as club submissions arrive (a workflow triggered on changes under `data/*/*/club-submissions/`). Deliberately out of scope for now; today's layout is its prerequisite.
 
 # Outline intent
 

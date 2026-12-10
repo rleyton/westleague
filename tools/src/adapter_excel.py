@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import os
 import glob
+import re
 from .utils_consts import (
     SheetColumns,
     SheetType,
@@ -11,6 +12,12 @@ from .utils_consts import (
     NAMES,
 )
 
+# Club submissions are named "<clubnumber>.<anything>.xlsx" (eg. 3.brr.xlsx,
+# 42.newton.xlsx); the leading club number is the only stable naming
+# convention. This pattern keeps the event workbook (event.xlsx) and other
+# stray files in the submissions directory out of club processing.
+CLUB_FILE_RE = re.compile(r"^\d+\.")
+
 
 def fetch_clubs_from_dir(dir: str = None):
     clubs = None
@@ -18,6 +25,8 @@ def fetch_clubs_from_dir(dir: str = None):
         clubs = []
         for event in glob.glob(dir + "/*.xlsx"):
             filename = os.path.basename(event)
+            if not CLUB_FILE_RE.match(filename):
+                continue
             club = filename.split(".")[0]
             clubs.append((club, filename))
     return clubs

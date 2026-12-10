@@ -40,15 +40,41 @@ tests/
 │   ├── test_adapter_format.py
 │   ├── test_adapter_gender.py
 │   ├── test_adapter_json.py
+│   ├── test_adapter_pdf.py
 │   ├── test_adapter_places.py
 │   ├── test_adapter_points.py
 │   ├── test_adapter_results.py
 │   ├── test_adapter_team.py
 │   ├── test_adapter_team_results.py
 │   ├── test_adapter_times.py
+│   ├── test_utils_config.py
 │   └── test_utils_functions.py
-└── integration/             # Integration tests (future — currently empty)
+└── integration/             # Integration tests: full pipeline in a scratch workbench
+    ├── conftest.py          # Session-scoped workbench fixture
+    ├── workbench.py         # Workbench builder / pipeline runner helpers
+    └── test_pipeline.py     # End-to-end pipeline assertions
 ```
+
+## Integration Tests
+
+The integration suite runs the **full pipeline** (all four tools, in order)
+against the tracked 2026-27 event 1 submissions:
+
+- A session-scoped fixture builds a scratch **workbench** under `tmp_path` —
+  a `.env` (with `GENERATE_PDF=false`, since CI has no
+  wkhtmltopdf-compatible binary), `data/reference/` and
+  `data/{year}/{event}/club-submissions/` copied from the repo — then runs
+  the tools as subprocesses with `cwd=<workbench>`.
+- The real `data/` and `results/` trees are checksummed before the run and
+  verified unchanged after: the tests demonstrably never write to them.
+- Assertions cover ingestion, club parsing, results, team standings,
+  **byte-identical regression** vs the committed 2026-27 event 1 baseline,
+  and determinism of a second run.
+- If the submissions directory is absent (eg. a checkout without the
+  tracked 2026-27 data), the suite **skips** with a clear message rather
+  than failing.
+- Expected run time: a few seconds locally (the full pipeline runs twice
+  per session — once for the tests, once for the determinism check).
 
 ## Running Tests
 
@@ -140,7 +166,13 @@ Available fixtures:
 - `temp_data_dir` - Temporary data directory structure
 - `temp_results_dir` - Temporary results directory
 - `sample_meta_csv` - Sample event meta files
+- `sample_team_results_csv` - Sample team results CSV
+- `sample_volunteers_csv` - Sample volunteers CSV
+- `mock_env_config` - Mocked `.env` configuration values
 - `tmp_path` - Pytest built-in temporary directory
+- `workbench` (integration only, session-scoped) - Scratch copy of the
+  2026-27 event 1 environment with the full pipeline already run in it
+  (see `tests/integration/conftest.py`)
 
 ### Mocking
 
@@ -161,37 +193,37 @@ def test_with_mock():
 ### Current Coverage
 
 The project currently has:
-- **89.01% overall coverage** (640 of 719 statements)
-- **273 passing tests** across 13 test modules
-- 100% coverage on 11 core modules
-- 90%+ coverage on 4 additional modules
+- **99.45% overall coverage** (720 of 724 statements)
+- **310 passing tests** across 16 test modules (15 unit + 1 integration)
+- 100% coverage on every module except `adapter_results.py`
+- The 4 remaining lines in `adapter_results.py` are unreachable dead code
+  (a numpy bool identity check and an always-truthy `str.find` result);
+  the current behaviour is pinned by tests, and fixing the dead branches
+  would change behaviour for real submissions, so it is left as a
+  deliberate owner decision
 
 ### Coverage Breakdown by Module
 
 **Perfect Coverage (100%):**
 - adapter_clubs.py
 - adapter_event_excel.py
+- adapter_excel.py
 - adapter_format.py
 - adapter_gender.py
 - adapter_json.py
+- adapter_pdf.py (pdfkit mocked — no wkhtmltopdf binary needed)
+- adapter_places.py
+- adapter_points.py
 - adapter_pretty_html.py
 - adapter_team.py
 - adapter_team_results.py
+- adapter_times.py
 - utils_config.py
 - utils_consts.py
 - utils_functions.py
 
-**Excellent Coverage (90-99%):**
-- adapter_points.py - 99.15%
-- adapter_excel.py - 96.55%
-- adapter_places.py - 96.00%
-- adapter_times.py - 95.00%
-
-**Good Coverage (70-89%):**
-- adapter_results.py - 77.06%
-
-**Not Yet Covered:**
-- adapter_pdf.py - 0.00% (no tests yet)
+**Near-Perfect Coverage (96%):**
+- adapter_results.py - 96.33% (only the 4 dead lines above)
 
 ### Viewing Coverage Reports
 
@@ -219,7 +251,9 @@ The CI pipeline:
 1. Runs tests on Python 3.11
 2. Generates coverage reports
 3. Uploads coverage to Codecov
-4. Fails if tests fail or coverage drops below threshold (85%)
+4. Fails if tests fail or coverage drops below threshold (85%) — the gate
+   lives in `pytest.ini` `addopts` (`--cov-fail-under=85`), so the pytest
+   step itself enforces it
 
 View test results in the "Actions" tab on GitHub.
 
@@ -231,7 +265,7 @@ add markers by hand:
 
 ```bash
 pipenv run pytest -m unit          # selects all unit tests
-pipenv run pytest -m integration   # selects integration tests (currently none)
+pipenv run pytest -m integration   # selects the integration tests
 ```
 
 Additional markers (`slow`, `requires_api`) can still be applied manually:
@@ -264,6 +298,13 @@ branch that still tracked it, or on a fresh clone). Recreate it from the templat
 cp .env.example .env
 ```
 
+### Integration tests skipped
+
+If the integration tests report as *skipped*, the tracked 2026-27 event 1
+submissions are not present (`data/2026-27/1/club-submissions/`) — e.g. a
+checkout without the tracked season data. The skip message says so; unit tests
+are unaffected.
+
 ### Import Errors
 
 If you get import errors, ensure:
@@ -290,16 +331,15 @@ pipenv run pip install --force-reinstall --no-cache-dir pandas
 
 ## Next Steps
 
-To expand test coverage, consider adding tests for:
+The known coverage gaps are closed (see [Coverage](#coverage) above). What
+remains is optional:
 
-1. **High Priority**
-   - `adapter_pdf.py` - 0% coverage (PDF generation; needs a `wkhtmltopdf`-compatible
-     executable such as PDFKiln, or mock `pdfkit` for unit tests)
-   - `adapter_results.py` - 77% (results merging and runner data management)
-
-2. **Integration Tests** (`tests/integration/` is currently empty)
-   - End-to-end result processing workflows
-   - Multi-event team standings calculation
+1. **Dead-code decisions** — the 4 unreachable lines in
+   `adapter_results.py` (documented above) could be fixed, which would
+   change behaviour for real submissions; that needs an owner decision, not
+   a coverage tweak.
+2. **More integration scenarios** — e.g. multi-event team standings from
+   several events, once more 2026-27 events have submissions to use.
 
 ## Additional Resources
 

@@ -565,3 +565,35 @@ class TestCalculateCompetitionPoints:
                 assert "gender" in reference["totals"]
         except:
             pass
+
+    @patch('tools.src.adapter_points.GENDER_COMPETITIONS', ['M'])
+    def test_processes_overall_competition_for_senior_events(self):
+        """Should score the OVERALL competition without filtering on ageCat"""
+        from tools.src.adapter_points import calculate_competition_points
+
+        results = pd.DataFrame({
+            "position": [1, 2, 3, 4, 5, 6, 7, 8],
+            "clubnumber": [1, 2, 1, 2, 1, 2, 1, 2],
+            "AgeCat": ["U20", "U20", "SENIOR", "SENIOR",
+                       "SENIOR", "SENIOR", "MASTER", "MASTER"],
+            "gender": ["M"] * 8,
+        })
+
+        teams = pd.DataFrame({"Club name": ["Club A", "Club B"]}, index=[1, 2])
+        teams.index.name = "clubnumber"
+
+        reference, competition_points, competition_results = calculate_competition_points(
+            results=results,
+            teams=teams,
+            event="U20-Senior-Masters_Combined",
+        )
+
+        # The senior event adds the OVERALL competition alongside the
+        # age-category competitions
+        assert "OVERALL" in competition_points["M"]
+        assert "OVERALL" in competition_results["M"]
+
+        # OVERALL scores every male runner, not just one age category
+        overall = competition_points["M"]["OVERALL"]
+        assert set(overall["team"]) == {1, 2}
+        assert overall["totalFinishers"].sum() == len(results)

@@ -23,5 +23,15 @@ YEAR_RESULTS = f"{BASE_RESULTS}/{year}/"
 YEAR_RESULTS_OUTPUT = f"{YEAR_RESULTS}/teamStandings"
 
 # Event workbook (.xlsx) for ingestion; optional EVENT_WORKBOOK override in
-# .env, otherwise derived from the event data directory
-EVENT_WORKBOOK = config.get("EVENT_WORKBOOK") or f"{DATA_DIR}/event.xlsx"
+# .env, otherwise derived from the event data directory. The workbook lives
+# with the club submissions (owner decision, 2026-12-10).
+EVENT_WORKBOOK = config.get("EVENT_WORKBOOK") or f"{DATA_DIR}/{CLUB_SUBMISSIONS}/event.xlsx"
+
+# PDF generation needs a wkhtmltopdf-compatible executable (locally via
+# PDFKiln; absent in CI). Set GENERATE_PDF=false in .env to skip PDF
+# outputs entirely; anything else (including unset) means "generate".
+GENERATE_PDF = (config.get("GENERATE_PDF") or "true").strip().lower() not in (
+    "false",
+    "0",
+    "no",
+)

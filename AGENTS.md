@@ -42,6 +42,11 @@ pipenv run pytest tests/unit/test_adapter_clubs.py::test_function_name
 # Full testing guide: docs/TESTING.md
 ```
 
+Integration tests (`tests/integration/`) run the full pipeline against the
+tracked 2026-27 event 1 submissions in a scratch workbench under
+`tmp_path` — they never write to the real `data/` or `results/` trees, and
+skip with a clear message if the submissions directory is absent.
+
 ### Results Processing
 
 Processing is driven by `.env` (`PROCESS_YEAR`, `PROCESS_EVENT` — see `.env.example`); set the season/event there, then process a single event:
@@ -89,7 +94,7 @@ The codebase uses an adapter-based architecture where each `adapter_*.py` module
 ### Configuration System
 
 Configuration is managed through:
-- `.env` file: Defines `PROCESS_YEAR`, `PROCESS_EVENT`, and the event workbook location (`EVENT_WORKBOOK`, optional)
+- `.env` file: Defines `PROCESS_YEAR`, `PROCESS_EVENT`, worksheet names (`IGNORE_SHEETS`, `VOLUNTEER_SHEETS`), the event workbook location (`EVENT_WORKBOOK`, optional — defaults to `data/{year}/{event}/club-submissions/event.xlsx`) and the PDF switch (`GENERATE_PDF`, optional — enabled unless set to `false`/`0`/`no`)
 - `.env.example`: Template documenting all configuration keys — copy to `.env`
 - `utils_config.py`: Reads `.env` and constructs data directory paths
 - `utils_consts.py`: Constants for competition structure, scoring rules, file naming conventions
@@ -100,7 +105,9 @@ Configuration is managed through:
 data/
   {YEAR}/
     {EVENT}/
-      event.xlsx              # Source event workbook (ingestion input)
+      club-submissions/       # Everything the event receives (tracked in git, 2026-27 season)
+        event.xlsx            # Source event workbook (ingestion input)
+        {CLUB_ID}.xlsx        # Club submission workbooks (<club number>.<anything>.xlsx)
       {RACE}.times.csv        # Timing data
       {RACE}.places.csv       # Finish positions
       {RACE}.meta.csv         # Event metadata
@@ -149,9 +156,10 @@ Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) wit
 ## Important Notes
 
 - Python 3.11 is required
-- The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/event.xlsx` — no external credentials or network access needed
+- The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/club-submissions/event.xlsx`, alongside the club submission workbooks — no external credentials or network access needed
+- Submission workbooks (event.xlsx + club `<club number>.….xlsx` files under `club-submissions/`) are tracked in git for the **2026-27 season only** (narrow `.gitignore` exception — revisit the pattern when 2027-28 starts); non-workbook clutter (`.numbers`, large PDFs, `.DS_Store`) stays ignored
 - The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts; it is no longer tracked by git, so if it goes missing (e.g. after switching branches that still tracked it) recreate it with `cp .env.example .env`
 - Results are provisional until all club submissions are received
 - Test coverage must maintain 85% minimum threshold
 - The codebase acknowledges it started with hexagonal architecture intent but evolved pragmatically for delivery speed
-- PDF generation (`adapter_pdf.py` via `pdfkit`) requires a `wkhtmltopdf` executable. The original is discontinued and no longer installable from Homebrew; this machine provides a compatible shim via PDFKiln (`brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln`), which puts a `wkhtmltopdf`-compatible binary on the PATH
+- PDF generation (`adapter_pdf.py` via `pdfkit`) requires a `wkhtmltopdf` executable. The original is discontinued and no longer installable from Homebrew; this machine provides a compatible shim via PDFKiln (`brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln`), which puts a `wkhtmltopdf`-compatible binary on the PATH. Set `GENERATE_PDF=false` in `.env` to skip PDF generation entirely (CI and Windows have no such binary; see `docs/WINDOWS.md`)
