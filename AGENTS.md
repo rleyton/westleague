@@ -176,6 +176,7 @@ When a new season starts (eg. 2027-28):
 
 ## Important Notes
 
+- Never commit directly to `main` — all work (including agent work) goes on a feature branch (e.g. `tidy/dec2027-entry-point`, `upgrade/dec2026-toolchain`) and reaches `main` via a pull request
 - Python 3.11 is required
 - The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/club-submissions/event.xlsx`, alongside the club submission workbooks — no external credentials or network access needed
 - Submission workbooks (event.xlsx + club `<club number>.….xlsx` files under `club-submissions/`) are tracked in git for the **2026-27 season only** (narrow `.gitignore` exception — revisit the pattern when 2027-28 starts); non-workbook clutter (`.numbers`, large PDFs, `.DS_Store`) stays ignored
