@@ -82,4 +82,15 @@ def calculate_team_standings(
         competition,
         gender,
     ]
-    return (results.sort_values(by=["Total"]), totalParticipations)
+    # Sort by total, breaking ties on club number (the index) so the row order
+    # is a pure function of the data. Same unstable-quicksort tie problem as the
+    # event team results (adapter_points); club number ascending is a PROVISIONAL
+    # tie-break that NEEDS PROPER REVIEW (the league publishes no tie rule — see
+    # the note in adapter_points). The temporary "_club" column is dropped again
+    # so the output frame (columns and club-number index) is unchanged.
+    results = (
+        results.assign(_club=results.index)
+        .sort_values(by=["Total", "_club"])
+        .drop(columns="_club")
+    )
+    return (results, totalParticipations)

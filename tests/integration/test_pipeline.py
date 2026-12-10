@@ -11,6 +11,7 @@ this repo are known-good outputs for these submissions. If the submissions
 or the committed baseline legitimately change, refresh these tests
 deliberately — do not loosen the comparisons silently.
 """
+import csv
 import json
 import re
 
@@ -154,6 +155,48 @@ class TestRegressionVsCommittedBaseline:
             assert regenerated.read_bytes() == path.read_bytes(), (
                 f"{rel} differs from the committed baseline"
             )
+
+
+class TestTieBreakOrder:
+    """Clubs that tie on points must be ordered by club number ascending.
+
+    This pins the (provisional) tie-break rule itself, independently of the
+    byte-identical regression anchor above: the league publishes no rule for
+    ties, so club number ascending was chosen purely to make the output a
+    deterministic function of the data. If the rule is ever revised, this test
+    and the sort in adapter_points/adapter_team_results must change together —
+    deliberately, not as a side-effect of an unstable sort.
+    """
+
+    def test_tied_clubs_ordered_by_club_number(self, workbench):
+        results_dir = workbench["path"] / "results" / "provisional" / YEAR / EVENT
+        files = sorted(results_dir.rglob("*.team.results.csv"))
+        assert files, "no team results found in the workbench"
+
+        tied_groups = 0
+        for path in files:
+            with path.open(newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            i = 0
+            while i < len(rows):
+                j = i
+                while (
+                    j + 1 < len(rows)
+                    and rows[j + 1]["totalPoints"] == rows[i]["totalPoints"]
+                ):
+                    j += 1
+                if j > i:  # a run of clubs tied on totalPoints
+                    tied_groups += 1
+                    clubs = [int(rows[k]["team"]) for k in range(i, j + 1)]
+                    assert clubs == sorted(clubs) and len(set(clubs)) == len(clubs), (
+                        f"{path.name}: tied clubs are not in ascending club-number "
+                        f"order: {clubs}"
+                    )
+                i = j + 1
+
+        # Guard against the check passing vacuously if the data ever changes
+        # shape and no longer contains ties.
+        assert tied_groups > 0, "no tied groups found - the tie-break check is vacuous"
 
 
 class TestSelfContainment:
