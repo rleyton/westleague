@@ -3,7 +3,6 @@ Unit tests for tools/src/adapter_places.py
 """
 import pytest
 import pandas as pd
-import datetime
 from tools.src.adapter_places import (
     adjust_places,
     check_time_sequence,

@@ -6,7 +6,6 @@ import pandas as pd
 from unittest.mock import patch
 from tools.src.adapter_points import (
     get_team_counters,
-    get_competition_breakout,
     get_competition_agecats,
     extract_team_results,
     extract_filtered_results,
@@ -32,30 +31,6 @@ class TestGetTeamCounters:
         result = get_team_counters("SENIOR")
 
         assert result == 5
-
-
-class TestGetCompetitionBreakout:
-    """Tests for get_competition_breakout function"""
-
-    @patch('tools.src.adapter_points.CompetitionsBreakouts', {
-        "U12_Boys": ["U12"],
-        "default": ["SENIOR", "MASTER"]
-    })
-    def test_returns_specific_breakout_when_exists(self):
-        """Should return specific breakout for known event"""
-        result = get_competition_breakout("U12_Boys")
-
-        assert result == ["U12"]
-
-    @patch('tools.src.adapter_points.CompetitionsBreakouts', {
-        "U12_Boys": ["U12"],
-        "default": ["SENIOR", "MASTER"]
-    })
-    def test_returns_default_breakout_when_event_not_found(self):
-        """Should return default breakout for unknown event"""
-        result = get_competition_breakout("Unknown_Event")
-
-        assert result == ["SENIOR", "MASTER"]
 
 
 class TestGetCompetitionAgecats:
@@ -513,7 +488,7 @@ class TestCalculateCompetitionPoints:
             assert isinstance(reference, dict)
             assert isinstance(competition_points, dict)
             assert isinstance(competition_results, dict)
-        except Exception as e:
+        except Exception:
             # Function may fail due to complex dependencies
             # At least it attempted to process
             pass
@@ -534,7 +509,7 @@ class TestCalculateCompetitionPoints:
                 event="U12_Boys"
             )
             assert isinstance(reference, dict)
-        except:
+        except Exception:
             pass
 
     @patch('tools.src.adapter_points.GENDER_COMPETITIONS', ['M', 'F'])
@@ -563,7 +538,7 @@ class TestCalculateCompetitionPoints:
             if "totals" in reference:
                 assert "participants" in reference["totals"]
                 assert "gender" in reference["totals"]
-        except:
+        except Exception:
             pass
 
     @patch('tools.src.adapter_points.GENDER_COMPETITIONS', ['M'])

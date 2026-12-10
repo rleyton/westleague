@@ -1,6 +1,5 @@
 #!env python
 
-from dotenv import dotenv_values
 import logging
 from src.utils_config import DATA_DIR, CLUB_SUBMISSIONS, CLUB_PARSED
 from src.adapter_excel import fetch_clubs_from_dir, extract_range

@@ -45,7 +45,7 @@ race_results = load_results(results)
 # Process the event volunteers
 volunteers = pd.DataFrame({"volunteers": volunteers})
 volunteers.to_csv(DATA_DIR + "/" + "volunteers.csv", index=True)
-logging.info(f"Processing volunteers")
+logging.info("Processing volunteers")
 
 # Wrangle each of the race data sets
 for race in race_results:

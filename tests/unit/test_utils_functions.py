@@ -1,8 +1,6 @@
 """
 Unit tests for tools/src/utils_functions.py
 """
-import pytest
-from pathlib import Path
 from tools.src.utils_functions import (
     fetch_events_from_dir,
     fetch_volunteers_from_dir,
@@ -103,7 +101,6 @@ class TestFetchEvents:
         """Should return sorted list matching glob pattern dir?"""
         # Create directories/files that match pattern "base_path?"
         # The function appends "?" to the path, so we need files/dirs like "path1", "path2"
-        base = tmp_path / "event"
         (tmp_path / "event1").mkdir()
         (tmp_path / "event3").mkdir()
         (tmp_path / "event2").mkdir()

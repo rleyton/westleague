@@ -11,7 +11,6 @@ dependencies = [
     "tabulate",
     "pretty-html-table",
     "jinja2",
-    "markdown",
     "pdfkit",
     "pypdf",
 ]
@@ -23,6 +22,8 @@ dev = [
     "pytest",
     "pytest-cov",
     "pytest-mock",
+    "ruff>=0.17.7",
+    "ty>=1.3.0",
 ]
 
 # The repo is a scripts-and-adapters project, not an installable package:
@@ -30,3 +31,29 @@ dev = [
 # on sys.path. This stops uv from trying to build/install the project itself.
 [tool.uv]
 package = false
+
+[tool.ruff]
+# The project runs on Python 3.14 (see requires-python / .python-version).
+target-version = "py314"
+
+[tool.ruff.lint]
+# Curated rule set for this legacy codebase — rationale recorded in
+# docs/planning/DEC2026-TIDYUP3_PLAN.md:
+#   F  — pyflakes: unused imports/variables (the dead-code net)
+#   E4 — import-related pycodestyle errors
+#   E7 — statement-related pycodestyle errors (incl. E722 bare-except)
+#   E9 — syntax/IO errors
+#   W6 — deprecation warnings
+# Deliberately NOT selected yet (per-family future decisions, recorded in
+# the plan): I (isort), LOG (logging), TRY/S/BLE (error handling),
+# SIM/PLC/PLR/PLW (refactor hints), RUF013 (implicit optionals), B (bugbear).
+select = ["F", "E4", "E7", "E9", "W6"]
+
+[tool.ty]
+# Gradual adoption for this untyped legacy codebase: the pre-existing
+# diagnostics (pandas inference limits, `= None` defaults whose bodies
+# require real values) are recorded in the baseline, so `ty check` fails
+# only on NEW diagnostics. The baseline is a preview feature — regenerate
+# it deliberately with `uv run ty check --update-baseline` and review the
+# diff; see docs/planning/DEC2026-TIDYUP3_PLAN.md.
+baseline = "ty-baseline.json"

@@ -2,7 +2,7 @@ import glob
 import os
 
 
-def fetch_events_from_dir(dir: str = None):
+def fetch_events_from_dir(dir: str | None = None):
     events = None
     if dir is not None:
         events = []
@@ -13,7 +13,7 @@ def fetch_events_from_dir(dir: str = None):
     return events
 
 
-def fetch_volunteers_from_dir(dir: str = None):
+def fetch_volunteers_from_dir(dir: str | None = None):
     if dir is not None:
         volunteers = glob.glob(dir + "/volunteers.csv")
 
@@ -23,7 +23,7 @@ def fetch_volunteers_from_dir(dir: str = None):
         return None
 
 
-def fetch_events(dir: str = None):
+def fetch_events(dir: str | None = None):
     if dir is not None:
         events = glob.glob(dir + "?")
         return sorted(events)
@@ -31,7 +31,7 @@ def fetch_events(dir: str = None):
         return None
 
 
-def fetch_results_filenames(dir: str = None):
+def fetch_results_filenames(dir: str | None = None):
     results = None
     if dir is not None:
         results = []

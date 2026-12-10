@@ -50,7 +50,7 @@ from .utils_consts import (
 )
 
 
-def _format_includes_seconds(numberFormat: str = None):
+def _format_includes_seconds(numberFormat: str | None = None):
     """Whether a time number format displays seconds.
 
     None (no format information available) defaults to including seconds,
@@ -67,7 +67,7 @@ def _format_time(hours, minutes, seconds, includeSeconds):
     return f"{hours}:{minutes:02d}"
 
 
-def _format_date(value, numberFormat: str = None):
+def _format_date(value, numberFormat: str | None = None):
     """Render a date according to its Excel number format.
 
     The Google Sheets API served date cells using the sheet's display format;
@@ -88,7 +88,7 @@ def _format_date(value, numberFormat: str = None):
     return value.isoformat()
 
 
-def normalise_cell(value, numberFormat: str = None):
+def normalise_cell(value, numberFormat: str | None = None):
     """Normalise an Excel cell value to the string form gspread used to serve.
 
     numberFormat is the cell's Excel number format, used to decide how time
@@ -157,7 +157,7 @@ def load_volunteers(sheets):
     return returnVolunteers
 
 
-def load_result_meta(sheet: Worksheet = None):
+def load_result_meta(sheet: Worksheet | None = None):
     returnMeta = None
     if sheet is not None:
         returnMeta = {}
@@ -175,7 +175,7 @@ def load_result_meta(sheet: Worksheet = None):
     return returnMeta
 
 
-def load_result_times(sheet: Worksheet = None):
+def load_result_times(sheet: Worksheet | None = None):
     returnTimes = None
     if sheet is not None:
         returnTimes = []
@@ -195,7 +195,7 @@ def load_result_times(sheet: Worksheet = None):
     return returnTimes
 
 
-def load_result_finishers(sheet: Worksheet = None, implicitGender: str = None):
+def load_result_finishers(sheet: Worksheet | None = None, implicitGender: str | None = None):
     returnTimes = None
     if sheet is not None:
         returnTimes = []

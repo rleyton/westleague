@@ -1,87 +1,12 @@
 """
 Unit tests for tools/src/adapter_format.py
 """
-import pytest
 import pandas as pd
-from pathlib import Path
-from unittest.mock import patch, MagicMock, call
 from tools.src.adapter_format import (
-    unmark_element,
-    unmark,
     check_dirs_exist,
     export_results,
     get_html
 )
-
-
-class TestUnmarkElement:
-    """Tests for unmark_element function"""
-
-    def test_returns_text_from_element(self):
-        """Should extract text from HTML element"""
-        from xml.etree import ElementTree as ET
-        element = ET.fromstring('<p>Hello World</p>')
-
-        result = unmark_element(element)
-
-        assert result == "Hello World"
-
-    def test_handles_nested_elements(self):
-        """Should extract text from nested elements"""
-        from xml.etree import ElementTree as ET
-        html = '<div>Hello <span>World</span>!</div>'
-        element = ET.fromstring(html)
-
-        result = unmark_element(element)
-
-        assert "Hello" in result
-        assert "World" in result
-        assert "!" in result
-
-    def test_handles_element_with_tail(self):
-        """Should include tail text from element"""
-        from xml.etree import ElementTree as ET
-        # In ElementTree, tail is text after the closing tag
-        parent = ET.fromstring('<div><span>Text</span> Tail</div>')
-        span = parent.find('span')
-
-        # The span has tail " Tail"
-        result = unmark_element(parent)
-
-        assert "Text" in result
-        assert "Tail" in result
-
-
-class TestUnmark:
-    """Tests for unmark function"""
-
-    def test_converts_markdown_to_plain_text(self):
-        """Should convert markdown to plain text"""
-        markdown_text = "# Header\n\nThis is **bold** text."
-
-        result = unmark(markdown_text)
-
-        assert "Header" in result
-        assert "bold" in result
-        # Should not contain markdown syntax
-        assert "**" not in result
-        assert "#" not in result or result.count("#") < markdown_text.count("#")
-
-    def test_handles_empty_string(self):
-        """Should handle empty string"""
-        result = unmark("")
-
-        assert result == ""
-
-    def test_strips_markdown_formatting(self):
-        """Should remove markdown formatting characters"""
-        markdown_text = "**Bold** and *italic* and `code`"
-
-        result = unmark(markdown_text)
-
-        # Should contain the words but not the formatting
-        assert "Bold" in result or "bold" in result
-        assert "italic" in result
 
 
 class TestCheckDirsExist:
@@ -137,7 +62,7 @@ class TestExportResults:
             assert "csv" in files
             assert "markdown" in files
             assert "html" in files
-        except:
+        except Exception:
             # Expected to fail due to render function dependency
             # But we've tested that it tries to create the files
             pass
@@ -169,7 +94,7 @@ class TestGetHtml:
         assert result == "results.html"
 
     def test_handles_relative_path(self):
-        """Should handle relative paths"""
+        """Should handle relative path"""
         data = {"html": "results/html/file.html"}
 
         result = get_html(data)

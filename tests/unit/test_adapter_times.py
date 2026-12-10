@@ -1,7 +1,6 @@
 """
 Unit tests for tools/src/adapter_times.py
 """
-import pytest
 import pandas as pd
 from tools.src.adapter_times import adjust_times
 

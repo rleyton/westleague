@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 import os
 import glob
 import re
@@ -9,7 +8,6 @@ from .utils_consts import (
     DataStart,
     NAMES_GENDER_AGECAT,
     NAMES_GENDER,
-    NAMES,
 )
 
 # Club submissions are named "<clubnumber>.<anything>.xlsx" (eg. 3.brr.xlsx,
@@ -19,7 +17,7 @@ from .utils_consts import (
 CLUB_FILE_RE = re.compile(r"^\d+\.")
 
 
-def fetch_clubs_from_dir(dir: str = None):
+def fetch_clubs_from_dir(dir: str | None = None):
     clubs = None
     if dir is not None:
         clubs = []

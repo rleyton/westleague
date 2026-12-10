@@ -3,7 +3,7 @@ Unit tests for tools/src/adapter_team.py
 """
 import pytest
 import pandas as pd
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from tools.src.adapter_team import process_teams, load_team_submissions
 
 

@@ -88,6 +88,9 @@ ipython_config.py
 # uv: .python-version and uv.lock are tracked; the .venv below is the
 # uv-managed virtualenv and stays ignored.
 
+# Tool caches
+.ruff_cache/
+
 # PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
 __pypackages__/
 

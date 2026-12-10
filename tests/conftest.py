@@ -3,9 +3,6 @@ Shared pytest fixtures for West League XC Results tests
 """
 import pytest
 import pandas as pd
-from pathlib import Path
-import tempfile
-import shutil
 
 
 @pytest.fixture
