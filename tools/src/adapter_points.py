@@ -204,9 +204,19 @@ def calculate_competition_points(results, teams, event):
                         [competitionPoints[gender][ageCat], teamResult], ignore_index=0
                     )
 
+            # Sort by total points, breaking ties on club number ("team") so the
+            # row order is a pure function of the data. Previously this sorted on
+            # "totalPoints" alone with pandas' unstable quicksort, so tied clubs
+            # came out in an arbitrary, environment-dependent order (this made the
+            # committed results non-reproducible and broke the regression test in
+            # CI). PROVISIONAL tie-break — the league publishes no rule for ties,
+            # so club number ascending is a deterministic placeholder that NEEDS
+            # PROPER REVIEW: agree the real rule (e.g. a countback, head-to-head,
+            # or tied clubs sharing a position), document it, and regenerate the
+            # affected results if it differs.
             points = tidy_points(
                 competitionPoints[gender][ageCat]
-                .sort_values(by="totalPoints")
+                .sort_values(by=["totalPoints", "team"])
                 .join(other=teams, on="team")
             )
 
