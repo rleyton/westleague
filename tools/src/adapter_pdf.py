@@ -2,12 +2,15 @@ import datetime
 import pdfkit
 import tempfile
 from pypdf import PdfWriter, PdfReader
-from .utils_config import RESULTS_DIR
+from .utils_config import RESULTS_DIR, PDF_FOOTER_TIMESTAMP
 from .utils_consts import PDF_DIR, GENDER_COMPETITION_MAP
 
 
 def get_options(header):
-    dt = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    footer = "latest at: results.westleague.org.uk"
+    if PDF_FOOTER_TIMESTAMP:
+        dt = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+        footer = f"updated: {dt}, {footer}"
     return {
         "page-size": "A4",
         "margin-top": "0.9in",
@@ -16,7 +19,7 @@ def get_options(header):
         "margin-left": "0.9in",
         "encoding": "UTF-8",
         "header-center": f"{header}",
-        "footer-center": f"updated: {dt}, latest at: results.westleague.org.uk",
+        "footer-center": footer,
         "custom-header": [("Accept-Encoding", "gzip")],
         "no-outline": None,
     }
@@ -69,7 +72,20 @@ def generate_pdf(competition, gender, resultshtml, teamhtml, prefix=None):
 def generate_single_pdf(filename, html, summary=None):
     output_file = RESULTS_DIR + PDF_DIR + "/" + filename + ".pdf"
 
-    do_html_to_pdf(file=output_file, html=html, summary=summary)
+    # wkhtmltopdf stamps its own time-varying /CreationDate//ModDate into
+    # the file it writes, which breaks byte-identical regeneration; re-merge
+    # the pages through pypdf (as generate_pdf does) so the output carries no
+    # document metadata.
+    rendered_file = tempfile.NamedTemporaryFile(suffix=".pdf")
+    do_html_to_pdf(file=rendered_file, html=html, summary=summary)
+
+    writer = PdfWriter()
+    reader = PdfReader(rendered_file.name)
+    for page in reader.pages:
+        writer.add_page(page)
+
+    with open(output_file, "wb") as f:
+        writer.write(f)
 
     return output_file
 

@@ -56,7 +56,10 @@ Two things need attention:
 
 ## Running
 
-Same commands as elsewhere (from the repo root):
+The `Makefile` gives a single entry point (`make` = the full pipeline;
+`make test` = the suite), but Windows has no built-in `make` — install GNU
+make (eg. via MSYS2 or Chocolatey) if you want to use it. Everything works
+without it, using the same commands as elsewhere (from the repo root):
 
 ```powershell
 pipenv run python ./tools/event-to-csv.py

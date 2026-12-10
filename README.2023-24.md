@@ -7,7 +7,7 @@
 - Apologies for delay in getting these final standings and summaries together.
 - Provisionally, evening of March 11th (TBC, see [news page](https://westleague.org.uk/2024/03/02/2023-24-season-wrapup-results/)) for league wrapup, finances.
 
-#### Event #3, Erskine (10th February, 2024)
+### Event #3, Erskine (10th February, 2024)
 
 - [Event #3, Erskine (10th February, 2024)](https://results.westleague.org.uk/results/confirmed/2023-24/3/html/)
   - **Awaiting multiple team results** - [List of teams here](https://github.com/rleyton/westleague/blob/main/results/confirmed/2023-24/3/markdown/missingTeamSubmissions.md), [please submit via website here](https://westleague.org.uk/results/submission/)
@@ -74,12 +74,12 @@
 
 ### Known results issues
 
-## Event #3
+#### Event #3
 
 - Results notes/updates
   - U11 Girls placing recording issue. Additional time+place inserted after video check.
 
-## Event #2
+#### Event #2
 
 - Result notes/updates
   - Fixed U13 Boys race times
@@ -87,15 +87,10 @@
   - Some gender competition mismatches due to team results in gender/age grade, rather than finish, order
 - Please direct queries/issues to contact@westleague.org.uk
 
-## Event #1
+#### Event #1
 
 - [2 teams still to submit results, list here](https://github.com/rleyton/westleague/blob/main/results/confirmed/2023-24/1/markdown/missingTeamSubmissions.md)
 - Known time/results mismatch in the following events:
   - U11 Boys
   - U15 Combined
 - Please direct queries/issues to contact@westleague.org.uk
-
-## Future events
-
-- Event #3, Erskine (10th February, 2024)
-  - Please check back after the event

@@ -1,0 +1,61 @@
+# Makefile — single entry point for processing a West District XC League event.
+#
+# Everything is driven by .env (PROCESS_YEAR, PROCESS_EVENT); see
+# .env.example for the template. Run the targets from the repo root:
+#
+#   make          # do everything: run the full processing pipeline
+#   make test     # run the test suite
+#   make ingest | results | standings   # individual steps
+#
+# Windows: `make` is not built in — install GNU make via chocolatey or
+# msys2, or run the tools directly (see docs/WINDOWS.md).
+
+# Run the pipeline tools through pipenv so the project virtualenv is used.
+PY = pipenv run python
+
+# Do everything: run the full processing pipeline (ingest, results, standings).
+# This is the default target, so `make` on its own runs it. The test suite is
+# a separate target (`make test`) and is deliberately NOT part of the default.
+process: ingest results standings
+
+# Ingest the event workbook and the club submissions into CSVs.
+ingest: check-env
+	$(PY) ./tools/event-to-csv.py
+	$(PY) ./tools/club-submissions-to-csv.py
+
+# Merge timing data, finish places and club submissions into event results.
+results: check-env
+	$(PY) ./tools/process-results.py
+
+# Aggregate the season's events into the league standings.
+standings: check-env
+	$(PY) ./tools/team-results.py
+
+# Run the test suite.
+test:
+	pipenv run pytest
+
+# Fail clearly if .env is missing or the season/event are not set. The tools
+# read these from .env (see tools/src/utils_config.py).
+check-env:
+	@test -f .env || { echo "error: no .env file - create it with: cp .env.example .env"; exit 1; }
+	@grep -Eq '^[[:space:]]*(export[[:space:]]+)?PROCESS_YEAR[[:space:]]*=' .env || { echo "error: PROCESS_YEAR is not set in .env"; exit 1; }
+	@grep -Eq '^[[:space:]]*(export[[:space:]]+)?PROCESS_EVENT[[:space:]]*=' .env || { echo "error: PROCESS_EVENT is not set in .env"; exit 1; }
+
+# Show the available targets.
+help:
+	@echo "West District XC League - results pipeline"
+	@echo ""
+	@echo "Targets (run from the repo root):"
+	@echo "  make            do everything: run the full processing pipeline"
+	@echo "  make ingest     event workbook + club submissions -> CSVs"
+	@echo "  make results    merge -> event results"
+	@echo "  make standings  aggregate -> league standings"
+	@echo "  make test       run the test suite"
+	@echo ""
+	@echo "Driven by .env (PROCESS_YEAR, PROCESS_EVENT); see .env.example."
+
+.PHONY: process ingest results standings test check-env help
+
+# The pipeline steps have a strict order; never run them in parallel.
+.NOTPARALLEL:
