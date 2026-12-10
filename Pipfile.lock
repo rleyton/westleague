@@ -192,31 +192,6 @@
             "markers": "python_version >= '3.8'",
             "version": "==2.0.0"
         },
-        "google-auth": {
-            "hashes": [
-                "sha256:833229070a9dfee1a353ae9877dcd2dec069a8281a4e72e72f77d4a70ff945da",
-                "sha256:c516d68336bfde7cf0da26aab674a36fedcf04b37ac4edd59c597178760c3498"
-            ],
-            "markers": "python_version >= '3.8'",
-            "version": "==2.47.0"
-        },
-        "google-auth-oauthlib": {
-            "hashes": [
-                "sha256:0e922eea5f2baacaf8867febb782e46e7b153236c21592ed76ab3ddb77ffd772",
-                "sha256:3ca93859c6cc9003c8e12b2a0868915209d7953f05a70f4880ab57d57e56ee3e"
-            ],
-            "markers": "python_version >= '3.7'",
-            "version": "==1.2.4"
-        },
-        "gspread": {
-            "hashes": [
-                "sha256:2c7c99f7c32ebea6ec0d36f2d5cbe8a2be5e8f2a48bde87ad1ea203eff32bd03",
-                "sha256:6d4ec9f1c23ae3c704a9219026dac01f2b328ac70b96f1495055d453c4c184db"
-            ],
-            "index": "pypi",
-            "markers": "python_version >= '3.8'",
-            "version": "==6.2.1"
-        },
         "idna": {
             "hashes": [
                 "sha256:771a87f49d9defaf64091e6e6fe9c18d4833f140bd19464795bc32d966ca37ea",

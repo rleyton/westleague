@@ -6,7 +6,6 @@ name = "pypi"
 [packages]
 numpy = "<2"
 pandas = "<2"
-gspread = "*"
 python-dotenv = "*"
 black = "*"
 openpyxl = "*"

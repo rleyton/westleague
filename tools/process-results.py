@@ -1,7 +1,6 @@
 #!env python
 import logging
 import datetime
-from src.adapter_sheets import load_volunteers, load_results
 from src.utils_consts import (
     EXT_TIMES,
     EXT_PLACES,
