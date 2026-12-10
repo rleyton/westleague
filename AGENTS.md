@@ -49,17 +49,20 @@ skip with a clear message if the submissions directory is absent.
 
 ### Results Processing
 
-Processing is driven by `.env` (`PROCESS_YEAR`, `PROCESS_EVENT` — see `.env.example`); set the season/event there, then process a single event:
+Processing is driven by `.env` (`PROCESS_YEAR`, `PROCESS_EVENT` — see `.env.example`); set the season/event there. A single entry point (`Makefile`) then runs the whole pipeline:
+
+```bash
+make            # full pipeline: ingest -> results -> standings
+make test       # test suite (deliberately NOT part of the default target)
+make help       # list targets
+```
+
+The individual steps (what `make` runs, in order):
 
 ```bash
 pipenv run python ./tools/event-to-csv.py
 pipenv run python ./tools/club-submissions-to-csv.py
 pipenv run python ./tools/process-results.py
-```
-
-Generate league tables after processing events:
-
-```bash
 pipenv run python ./tools/team-results.py
 ```
 
@@ -94,7 +97,7 @@ The codebase uses an adapter-based architecture where each `adapter_*.py` module
 ### Configuration System
 
 Configuration is managed through:
-- `.env` file: Defines `PROCESS_YEAR`, `PROCESS_EVENT`, worksheet names (`IGNORE_SHEETS`, `VOLUNTEER_SHEETS`), the event workbook location (`EVENT_WORKBOOK`, optional — defaults to `data/{year}/{event}/club-submissions/event.xlsx`) and the PDF switch (`GENERATE_PDF`, optional — enabled unless set to `false`/`0`/`no`)
+- `.env` file: Defines `PROCESS_YEAR`, `PROCESS_EVENT`, worksheet names (`IGNORE_SHEETS`, `VOLUNTEER_SHEETS`), the event workbook location (`EVENT_WORKBOOK`, optional — defaults to `data/{year}/{event}/club-submissions/event.xlsx`), the PDF switch (`GENERATE_PDF`, optional — enabled unless set to `false`/`0`/`no`) and the PDF footer-stamp switch (`PDF_FOOTER_TIMESTAMP`, optional — the footer's "updated: <time>" stamp is on unless set to `false`/`0`/`no`; off makes regenerated PDFs byte-identical)
 - `.env.example`: Template documenting all configuration keys — copy to `.env`
 - `utils_config.py`: Reads `.env` and constructs data directory paths
 - `utils_consts.py`: Constants for competition structure, scoring rules, file naming conventions
@@ -152,6 +155,24 @@ Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) wit
 **Points Calculation**: Team points are calculated by summing positions of top N counters. Lower total wins. Managed in `adapter_points.py`.
 
 **Deterministic outputs**: Generated results files (HTML/PDF/CSV) are committed artefacts and must not change between runs unless the underlying data changes. Two traps have bitten us before: pandas' `Styler.to_html()` embeds a random uuid per table unless given a deterministic `table_uuid`, and `glob` ordering is filesystem-dependent, so any file listing that feeds output order must be sorted. Keep new generated-output code deterministic.
+
+## Season documentation
+
+### Adding a new event block
+
+When a new event is processed, add a `#### Event #N` block to the current-season section of `README.md` (under `### {YEAR}`), following the existing Event #1 pattern:
+
+- Title line: `* [Event #N, {venue}, {town}](https://results.westleague.org.uk/results/provisional/{YEAR}/{N}/html/): {date}`
+- Sub-bullets: the submission cut-off used ("Processed all team submissions that have been received by: ..."), any known fixes, the missing-teams list link, the host club, attendance, the volunteers link, and data-variation links (CSV/markdown on GitHub).
+- Take the attendance figure from `results/provisional/{YEAR}/{N}/meta.json` (`attendance.total`) once the event is processed — do not leave it TBC.
+
+### Archiving a season
+
+When a new season starts (eg. 2027-28):
+
+1. Move the finished season's section (eg. `### 2026-27`) out of `README.md` into a new `README.{year}.md`, following the structure of `README.2025-26.md` (season overview, per-event blocks, processing notes).
+2. Point `README.md` at the new season and add the archived season to `PREVIOUS_SEASONS.md` — a `## {year}` heading whose link text names the right season (a copy-paste trap we have hit before).
+3. Revisit the `.gitignore` workbook-tracking exception (currently `!data/2026-27/*/club-submissions/**/*.xlsx`, 2026-27 only): extend it to the new season or drop it, per the owner's decision.
 
 ## Important Notes
 

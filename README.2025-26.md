@@ -5,7 +5,7 @@
 - There was one event this season
 
 * [Event #1, Strathaven](https://results.westleague.org.uk/results/confirmed/2025-26/1/html/)
-  * [Race results](https://results.westleague.org.uk/results/confirmed/2025-26/1/html/) - Processed to team submissions received to 6pm, 20th Jan 2025.
+  * [Race results](https://results.westleague.org.uk/results/confirmed/2025-26/1/html/) - Processed to team submissions received to 6pm, 20th Jan 2026.
     * **Still some team results missing for this event** - [See list of teams missing](./results/confirmed/2025-26/1/missingTeamSubmissions.csv)
     * Giffnock North - missing Seniors
   * Hosted by [East Kilbride AC](http://www.ekac.org.uk/)

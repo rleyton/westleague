@@ -56,4 +56,4 @@
 
 ## See also
 
-* See [main page](./README.md) for results summary/links from 2023-24 season
+* See the [main page](./README.md) for the current season, and [Previous Seasons](./PREVIOUS_SEASONS.md) for links to the other archived seasons

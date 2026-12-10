@@ -19,9 +19,8 @@
      * Seniors P80 fixed (43->42)
    * [See list of teams missing](./results/provisional/2026-27/1/missingTeamSubmissions.csv) as of that time
   * Hosted by [Kilbarchan AAC](https://kilbarchanaac.org.uk/)
-  * [Attendance: TBC](./results/provisional/2026-27/1/meta.json)
+  * [Attendance: 358](./results/provisional/2026-27/1/meta.json)
   * [Thanks to the volunteers](./results/provisional/2026-27/1/html/volunteers.html)
-    * [Attendance](./results/provisional/2025-26/1/meta.json)
   * Data variations: [CSV](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/1), [markdown](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/1/markdown/)
 
 #### Event #2 (Future event)
