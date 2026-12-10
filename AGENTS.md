@@ -50,6 +50,32 @@ tracked 2026-27 event 1 submissions in a scratch workbench under
 `tmp_path` — they never write to the real `data/` or `results/` trees, and
 skip with a clear message if the submissions directory is absent.
 
+### Code quality
+
+```bash
+make lint       # ruff — curated F/E4/E7/E9/W6 rule set (configured in pyproject.toml)
+make typecheck  # ty — pre-existing diagnostics are baselined in ty-baseline.json
+```
+
+Both run in CI (`test-quality` job) as hard gates, and both must be run
+before committing. The bar is **at least as good as it is now — new code is
+clean from day one**:
+
+- **ruff: zero findings is the bar.** Do not silence a finding with `# noqa`
+  and do not narrow the `select` list without an owner decision. Enabling a
+  further rule family (isort, logging, …) is a deliberate, recorded decision —
+  the candidates are listed in the `pyproject.toml` comment.
+- **ty: the baseline is a ceiling, not a floor.** `ty-baseline.json` records
+  the 60 pre-existing diagnostics (pandas-inference limits and `= None`
+  defaults whose bodies require real values); `ty check` fails on any NEW
+  diagnostic. Never regenerate the baseline to absorb new findings — that is
+  a regression. Regenerate only when a diagnostic has genuinely been fixed (so
+  the baseline shrinks — do it in the same commit) or ty changes its output
+  format (review the diff).
+- **New code carries no legacy debt:** proper `X | None = None` annotations
+  (never a lying `x: str = None`), no unused imports or variables, no bare
+  `except:`.
+
 ### Results Processing
 
 Processing is driven by `.env` (`PROCESS_YEAR`, `PROCESS_EVENT` — see `.env.example`); set the season/event there. A single entry point (`Makefile`) then runs the whole pipeline:
@@ -188,6 +214,7 @@ When a new season starts (eg. 2027-28):
 - The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts; it is no longer tracked by git, so if it goes missing (e.g. after switching branches that still tracked it) recreate it with `cp .env.example .env`
 - Results are provisional until all club submissions are received
 - Test coverage must maintain 85% minimum threshold
+- Code quality is enforced and must not regress: `make lint` (ruff) stays at zero findings, `make typecheck` (ty) never grows the baseline, and all new code is clean from day one — see "Code quality" above; neither gate may be weakened without an owner decision
 - The codebase acknowledges it started with hexagonal architecture intent but evolved pragmatically for delivery speed
 - PDF generation (`adapter_pdf.py` via `pdfkit`) requires a `wkhtmltopdf` executable. The original is discontinued and no longer installable from Homebrew; this machine provides a compatible shim via PDFKiln (`brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln`), which puts a `wkhtmltopdf`-compatible binary on the PATH. Set `GENERATE_PDF=false` in `.env` to skip PDF generation entirely (CI and Windows have no such binary; see `docs/WINDOWS.md`)
 - Planning documents (task plans, migration plans and their reviews, options docs) live in `docs/planning/` — not the repo root and not elsewhere under `docs/`. Name them after the month/year of the round they cover (e.g. `DEC2026-TIDYUP.md`, `DEC2026-TIDYUP2_PLAN.md`), and keep cross-references between them pointing at `docs/planning/`.

@@ -258,8 +258,36 @@ The CI pipeline:
 4. Fails if tests fail or coverage drops below threshold (85%) — the gate
    lives in `pytest.ini` `addopts` (`--cov-fail-under=85`), so the pytest
    step itself enforces it
+5. Runs ruff (linting) and ty (type checking) as hard gates in the
+   `test-quality` job — see [Linting and type checking](#linting-and-type-checking)
 
 View test results in the "Actions" tab on GitHub.
+
+## Linting and Type Checking
+
+```bash
+make lint       # ruff check — configured in pyproject.toml
+make typecheck  # ty check — baselined in ty-baseline.json
+```
+
+Both are hard gates in CI (`test-quality` job) and must be run before
+committing. The bar is **at least as good as it is now — new code is clean
+from day one**:
+
+- **ruff** runs a curated rule set (`F`, `E4`, `E7`, `E9`, `W6`): zero
+  findings is the bar. Do not add `# noqa` suppressions or narrow the
+  selection without an owner decision; enabling further rule families
+  (isort, logging, error-handling, refactor hints) is a deliberate, recorded
+  decision — candidates are listed in the `pyproject.toml` comment.
+- **ty** checks against a baseline of 60 pre-existing diagnostics (pandas
+  inference limits and `= None` defaults whose bodies require real values);
+  `ty check` fails on any NEW diagnostic. The baseline is a ceiling: never
+  regenerate it to absorb new findings — that is a regression. Regenerate
+  only when a diagnostic has genuinely been fixed (the baseline then shrinks —
+  do it in the same commit) or ty changes its output format (review the diff).
+- **New code carries no legacy debt:** proper `X | None = None` annotations
+  (never a lying `x: str = None`), no unused imports or variables, no bare
+  `except:`.
 
 ## Test Markers
 

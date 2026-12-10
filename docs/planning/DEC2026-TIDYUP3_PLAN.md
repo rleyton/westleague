@@ -130,13 +130,31 @@ queries + def-usage sweep). Everything lands on one branch and one PR.
 ### Phase 7: Commit, push, PR — ✅ Completed 2026-12-10
 
 - [x] Three logical commits: code changes, toolchain setup, plan doc
-- [x] Branch pushed; PR opened with a solid summary
-- [ ] CI green on the new ruff/ty workflow steps — confirmed by the PR run
+- [x] Branch pushed; PR opened with a solid summary (#70)
+- [x] CI green on the new ruff/ty workflow steps — confirmed: run
+      48633586772 (`test (3.14)`, `test-quality` with the new ruff+ty gates,
+      codecov 100% of diff) all pass
+
+### Phase 8: Documentation guidance — ✅ Completed 2026-12-10
+
+Richard's directive (2026-12-10): the documentation must ensure ruff/ty are
+run and must stay **at least as good as now — all new code should be clean**.
+
+- [x] Enforcement verified empirically before documenting: a probe file with
+      an unused import + a lying `x: str = None` annotation was caught by
+      both tools (ruff: 2 findings; ty: 1 NEW diagnostic — the baseline
+      correctly did not cover it); both suites green again after removal.
+- [x] `AGENTS.md`: new "Code quality" section under Essential Commands (the
+      bar, the no-`# noqa`/no-narrowing rule, the baseline-is-a-ceiling rule,
+      the new-code-clean rule) + an Important Notes bullet.
+- [x] `docs/TESTING.md`: new "Linting and Type Checking" section + the CI
+      pipeline list now names the `test-quality` gates.
+- [x] Committed and pushed to the same branch/PR.
 
 ## Progress Tracking
 
-**Current Phase:** All phases complete; PR awaiting CI confirmation
-**Status:** In progress (CI check pending)
+**Current Phase:** All phases complete
+**Status:** Completed
 **Last Updated:** 2026-12-10
 
 | Phase | Status |
@@ -147,7 +165,8 @@ queries + def-usage sweep). Everything lands on one branch and one PR.
 | 4 — Ruff triage and fixes | ✅ |
 | 5 — ty triage and fixes | ✅ |
 | 6 — Verification | ✅ |
-| 7 — Commit, push, PR | ✅ (CI confirmation pending) |
+| 7 — Commit, push, PR | ✅ |
+| 8 — Documentation guidance | ✅ |
 
 ## Notes
 
@@ -161,6 +180,11 @@ queries + def-usage sweep). Everything lands on one branch and one PR.
   diagnostics are pandas-inference limits and `= None` defaults whose bodies
   require real values; fixing them properly means contract changes, which is
   future work, not tidy-up.
+- **The gates are one-way ratchets.** ruff must stay at zero findings and the
+  ty baseline must only shrink (each fixed diagnostic regenerated in the same
+  commit); new code is clean from day one. Codified in AGENTS.md and
+  TESTING.md so neither agents nor humans can weaken them without an owner
+  decision.
 - **Category C remains parked**: the 4 unreachable lines in
   `adapter_results.py` (documented in `docs/TESTING.md`) change behaviour for
   real submissions if "fixed" — owner decision, untouched.
@@ -174,4 +198,6 @@ queries + def-usage sweep). Everything lands on one branch and one PR.
 - [x] ruff and ty installed, configured, and green
 - [x] Dead code removed; pipeline output unchanged
 - [x] Test suite green with coverage ≥ 85% (99.43%)
-- [x] PR open with a solid summary; CI green — pending the PR run
+- [x] PR open with a solid summary; CI green (run 48633586772)
+- [x] Documentation guidance codifies the gates: ruff/ty must be run and must
+      stay at least as good as now; all new code is clean
