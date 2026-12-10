@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to AI coding agents when working with code in this repository.
 
 ## Project Overview
 
@@ -10,7 +10,10 @@ This repository contains tooling for processing results for the [West District X
 
 ### Setup
 ```bash
-# Install dependencies (Python 3.9 required)
+# Create local configuration from the template (then adjust as needed)
+cp .env.example .env
+
+# Install dependencies (Python 3.11 required)
 pipenv install --dev
 pipenv shell
 ```
@@ -30,7 +33,7 @@ pipenv run pytest tests/unit/test_adapter_clubs.py
 # Run a single test
 pipenv run pytest tests/unit/test_adapter_clubs.py::test_function_name
 
-# Coverage requirement: 62% minimum (configured in pytest.ini)
+# Coverage requirement: 85% minimum (configured in pytest.ini)
 ```
 
 ### Results Processing
@@ -40,7 +43,7 @@ make results
 
 # Process a single event manually
 export PROCESS_EVENT=1
-pipenv run python ./tools/sheets-to-csv.py
+pipenv run python ./tools/event-to-csv.py
 pipenv run python ./tools/club-submissions-to-csv.py
 pipenv run python ./tools/process-results.py
 
@@ -54,7 +57,7 @@ pipenv run python ./tools/team-results.py
 
 The results processing follows a sequential pipeline:
 
-1. **Data Ingestion**: `sheets-to-csv.py` pulls timing and finish position data from Google Sheets into CSV files
+1. **Data Ingestion**: `event-to-csv.py` reads the local event workbook (`.xlsx`) and writes timing, finish position, metadata and volunteer data into CSV files
 2. **Club Submissions**: `club-submissions-to-csv.py` converts Excel spreadsheets submitted by clubs into normalized CSV format
 3. **Results Processing**: `process-results.py` merges timing data with finish positions, applies adjustments, and calculates competition points
 4. **League Aggregation**: `team-results.py` aggregates event results across the season to produce league standings
@@ -63,7 +66,7 @@ The results processing follows a sequential pipeline:
 
 The codebase uses an adapter-based architecture where each `adapter_*.py` module handles a specific concern:
 
-- **adapter_sheets.py**: Google Sheets API integration
+- **adapter_event_excel.py**: Excel workbook ingestion (event data)
 - **adapter_excel.py**: Excel file parsing for club submissions
 - **adapter_gender.py**: Gender classification and competition assignment
 - **adapter_team.py**: Team/club data management
@@ -79,7 +82,8 @@ The codebase uses an adapter-based architecture where each `adapter_*.py` module
 ### Configuration System
 
 Configuration is managed through:
-- `.env` file: Defines `PROCESS_YEAR`, `PROCESS_EVENT`, and Google Sheets URL
+- `.env` file: Defines `PROCESS_YEAR`, `PROCESS_EVENT`, and the event workbook location (`EVENT_WORKBOOK`, optional)
+- `.env.example`: Template documenting all configuration keys — copy to `.env`
 - `utils_config.py`: Reads `.env` and constructs data directory paths
 - `utils_consts.py`: Constants for competition structure, scoring rules, file naming conventions
 
@@ -89,6 +93,7 @@ Configuration is managed through:
 data/
   {YEAR}/
     {EVENT}/
+      event.xlsx              # Source event workbook (ingestion input)
       {RACE}.times.csv        # Timing data
       {RACE}.places.csv       # Finish positions
       {RACE}.meta.csv         # Event metadata
@@ -113,10 +118,12 @@ results/
 
 ### Race Types and Competition Structure
 
-- **Age-specific races**: U11, U13 (separate by gender)
-- **Combined races**: U15, U17, U20-Senior-Masters (mixed gender, separated in results)
+- **Age-specific races**: U12, U14 (separate by gender)
+- **Combined races**: U16, U18, U20-Senior-Masters (mixed gender, separated in results)
 - **Gender competitions**: Male (M) and Female (F) - non-binary participants compete in male category
-- **Age categories**: U11, U13, U15, U17, U20, SENIOR, MASTER, OVERALL
+- **Age categories**: U12, U14, U16, U18, U20, SENIOR, MASTER, OVERALL
+
+Age groups changed from 2026-27: previous seasons used U11/U13 (age-specific) and U15/U17/U20-Senior-Masters (combined).
 
 Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) with lowest total winning. Missing runners incur 10-point penalty per missing counter.
 
@@ -132,9 +139,10 @@ Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) wit
 
 ## Important Notes
 
-- Python 3.9 is required
-- Google Sheets API credentials needed for `sheets-to-csv.py`
+- Python 3.11 is required
+- The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/event.xlsx` — no external credentials or network access needed
 - The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts
 - Results are provisional until all club submissions are received
-- Test coverage must maintain 62% minimum threshold
+- Test coverage must maintain 85% minimum threshold
 - The codebase acknowledges it started with hexagonal architecture intent but evolved pragmatically for delivery speed
+- PDF generation (`adapter_pdf.py` via `pdfkit`) requires a `wkhtmltopdf` executable. The original is discontinued and no longer installable from Homebrew; this machine provides a compatible shim via PDFKiln (`brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln`), which puts a `wkhtmltopdf`-compatible binary on the PATH

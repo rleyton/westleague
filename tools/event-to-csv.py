@@ -1,20 +1,21 @@
 #!env python
 
 from dotenv import dotenv_values
-from google.oauth2.service_account import Credentials
 import logging
-import gspread
-from src.adapter_sheets import load_volunteers, load_results
+from src.adapter_event_excel import (
+    load_event_workbook,
+    load_volunteers,
+    load_results,
+)
 from src.utils_consts import META_EVENT
-from src.utils_config import DATA_DIR
+from src.utils_config import DATA_DIR, EVENT_WORKBOOK
 import pandas as pd
 import pathlib
 
 logging.basicConfig(level=logging.INFO)
 config = dotenv_values(".env")
-gc = gspread.service_account()
 
-sheet = gc.open_by_url(config["EVENTSHEET"])
+workbook = load_event_workbook(EVENT_WORKBOOK)
 
 results = []
 volunteers = []
@@ -23,22 +24,22 @@ volunteers = []
 pathlib.Path(DATA_DIR).mkdir(parents=True, exist_ok=True)
 
 # Load the worksheets
-for worksheet in sheet.worksheets():
-    logging.info(f"Processing worksheet: {worksheet}")
+for worksheet in workbook.worksheets:
+    logging.info(f"Processing worksheet: {worksheet.title}")
     if worksheet.title in config["IGNORE_SHEETS"].split(","):
         logging.debug("Ignoring as in IGNORE_SHEETS")
-        next
+        continue
+    if worksheet.title in config["VOLUNTEER_SHEETS"]:
+        logging.debug("Volunteer sheet")
+        volunteers.append(worksheet)
     else:
-        if worksheet.title in config["VOLUNTEER_SHEETS"]:
-            logging.debug("Volunteer sheet")
-            volunteers.append(worksheet)
-        else:
-            logging.debug("Results sheet")
-            results.append(worksheet)
+        logging.debug("Results sheet")
+        results.append(worksheet)
 
-
+logging.info("Loading volunteers")
 # Wrangle the worksheets
 volunteers = load_volunteers(volunteers)
+logging.info("Loading results")
 race_results = load_results(results)
 
 # Process the event volunteers
