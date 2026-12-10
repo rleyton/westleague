@@ -170,6 +170,16 @@ cython_debug/
 *.numbers
 *.odt
 
+# Exception: event workbooks under the current season's club-submissions
+# directories are tracked, so events can be processed on GitHub (owner
+# decision, 2026-12-10). Narrow to 2026-27 for now — REVISIT this pattern
+# when the next season starts (2027-28). The directory itself must be
+# un-excluded before files inside it can be re-included, and these
+# negations must follow the rules above (git uses last-match-wins).
+!data/2026-27/*/club-submissions/
+data/2026-27/*/club-submissions/**
+!data/2026-27/*/club-submissions/**/*.xlsx
+
 # results, for now
 # results/**
 
