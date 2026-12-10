@@ -270,32 +270,35 @@ and pandas `<2` so any test delta is unambiguously attributable.
         updated at: …` header) are the only run-to-run variation.
 - [x] Commit the reviewed artefact diffs together with the uv.lock changes.
 
-### Phase 3: Python 3.14
+### Phase 3: Python 3.14 — ✅ Completed 2026-12-10
 
-- [ ] `uv python pin 3.14` (system has 3.14.3 via pyenv and 3.14.11 via
-      Homebrew; uv may also fetch its own managed 3.14 — any is fine, the
-      lockfile is what makes installs reproducible).
-- [ ] `pyproject.toml`: `requires-python = ">=3.14"`.
-- [ ] `uv sync` (re-locks against 3.14; the resolution was already validated
-      in Phase 0 — expect pandas 2.3.3, numpy 2.5.5).
-- [ ] `make test` — expect 316 passed, ≥85% coverage.
-- [ ] Regenerate artefacts once more and confirm the diff versus Phase 2 is
-      empty (Python version alone should not move output).
-- [ ] Rewrite `.github/workflows/test.yml`:
-      - [ ] Replace the pipenv install/cache steps with
-            `astral-sh/setup-uv` (check the current major-version tag at
-            implementation time) with caching enabled.
-      - [ ] Python matrix `['3.11']` → `['3.14']`; the `test-quality` job's
+- [x] `uv python pin 3.14` — uv selected the pyenv **3.14.3** interpreter
+      (the system default `python3`); the lockfile makes installs
+      reproducible regardless.
+- [x] `pyproject.toml`: `requires-python = ">=3.14"`.
+- [x] `uv sync` — re-locked against 3.14 exactly as Phase 0 predicted:
+      **pandas 2.3.3, numpy 2.5.5**.
+- [x] `make test` — **316 passed, 0 warnings, 99.46% coverage** on Python
+      3.14.3.
+- [x] Regenerated artefacts: every CSV/HTML/markdown file byte-identical;
+      the 19 PDFs differed only by the footer timestamp (19/19 verified
+      identical to HEAD apart from the stamps) and the churn was reverted —
+      the Python bump alone moves no output.
+- [x] Rewrite `.github/workflows/test.yml`:
+      - [x] pipenv steps replaced with `astral-sh/setup-uv@v10` (latest
+            release at implementation time: v10.4.2; inputs verified against
+            the action's own `action.yml`) with `enable-cache: true`.
+      - [x] Python matrix `['3.11']` → `['3.14']`; the `test-quality` job's
             hardcoded 3.11 likewise.
-      - [ ] Dependency step → `uv sync --frozen` (installs exactly the
+      - [x] Dependency step → `uv sync --frozen` (installs exactly the
             lockfile; no re-resolution in CI).
-      - [ ] Test step → `uv run pytest -v --tb=short --cov=tools/src
+      - [x] Test step → `uv run pytest -v --tb=short --cov=tools/src
             --cov-report=xml --cov-report=term-missing`.
-      - [ ] Update the codecov/upload-artifact `if:` conditions from
-            `matrix.python-version == '3.11'` to `'3.14'`.
-      - [ ] Cache key reference `Pipfile.lock` → `uv.lock` (or drop it —
-            setup-uv caches natively).
-- [ ] Push to a branch and let CI confirm before merging.
+      - [x] codecov/upload-artifact `if:` conditions `'3.11'` → `'3.14'`.
+      - [x] The pipenv `actions/cache` step was dropped — setup-uv caches
+            natively (its default cache glob already keys on `uv.lock`).
+- [ ] Push to the branch and let CI confirm before merging — the PR run of
+      the new uv-based workflow is the check.
 
 ### Phase 4: Cleanup and documentation
 
@@ -324,7 +327,7 @@ and pandas `<2` so any test delta is unambiguously attributable.
 
 ## Progress Tracking
 
-**Current Phase:** Phase 2 complete; Phase 3 not started
+**Current Phase:** Phase 3 complete (PR pending CI confirmation); Phase 4 not started
 **Status:** In progress
 **Last Updated:** 2026-12-10
 
@@ -333,7 +336,7 @@ and pandas `<2` so any test delta is unambiguously attributable.
 | 0 — Pre-migration validation | ✅ Completed 2026-12-10 |
 | 1 — Introduce uv | ✅ Completed 2026-12-10 |
 | 2 — pandas 2 + numpy 2 | ✅ Completed 2026-12-10 |
-| 3 — Python 3.14 | ☐ Not started |
+| 3 — Python 3.14 | ✅ Completed 2026-12-10 (PR pending CI confirmation) |
 | 4 — Cleanup and documentation | ☐ Not started |
 
 ## Notes and Decisions
