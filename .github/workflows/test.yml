@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.9']
+        python-version: ['3.11']
 
     steps:
     - name: Checkout code
@@ -49,7 +49,7 @@ jobs:
 
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@v3
-      if: matrix.python-version == '3.9'
+      if: matrix.python-version == '3.11'
       with:
         file: ./coverage.xml
         flags: unittests
@@ -58,7 +58,7 @@ jobs:
 
     - name: Upload coverage as artifact
       uses: actions/upload-artifact@v4
-      if: matrix.python-version == '3.9'
+      if: matrix.python-version == '3.11'
       with:
         name: coverage-report
         path: |
@@ -73,10 +73,10 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Set up Python 3.9
+    - name: Set up Python 3.11
       uses: actions/setup-python@v4
       with:
-        python-version: '3.9'
+        python-version: '3.11'
 
     - name: Install pipenv
       run: |

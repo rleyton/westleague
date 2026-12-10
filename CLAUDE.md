@@ -10,7 +10,7 @@ This repository contains tooling for processing results for the [West District X
 
 ### Setup
 ```bash
-# Install dependencies (Python 3.9 required)
+# Install dependencies (Python 3.11 required)
 pipenv install --dev
 pipenv shell
 ```
@@ -133,7 +133,7 @@ Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) wit
 
 ## Important Notes
 
-- Python 3.9 is required
+- Python 3.11 is required
 - The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/event.xlsx` — no external credentials or network access needed
 - The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts
 - Results are provisional until all club submissions are received

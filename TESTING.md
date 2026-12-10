@@ -203,7 +203,7 @@ Tests run automatically on GitHub Actions for:
 - Every pull request to `main` branch
 
 The CI pipeline:
-1. Runs tests on Python 3.9, 3.10, and 3.11
+1. Runs tests on Python 3.11
 2. Generates coverage reports
 3. Uploads coverage to Codecov
 4. Fails if tests fail or coverage drops below threshold (85%)
