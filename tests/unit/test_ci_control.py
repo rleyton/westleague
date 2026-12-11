@@ -6,12 +6,14 @@ workflow.
 
 import json
 import logging
+import subprocess
 
 import pytest
 
 from tools.src.ci_control import (
     CiControlError,
     EventTarget,
+    _changed_files_from_git,
     github_output_lines,
     is_excluded,
     load_exclusions,
@@ -62,6 +64,45 @@ class TestLoadExclusions:
             tmp_path, '[[exclude]]\nseason = "2022-23"\nnote = "archived"\n'
         )
         assert load_exclusions(control) == {"2022-23": None}
+
+    def test_exclude_must_be_an_array(self, tmp_path):
+        control = _write_control(tmp_path, 'exclude = "not-an-array"\n')
+        with pytest.raises(CiControlError, match="array"):
+            load_exclusions(control)
+
+    def test_events_must_be_a_list(self, tmp_path):
+        control = _write_control(tmp_path, '[[exclude]]\nseason = "2025-26"\nevents = 5\n')
+        with pytest.raises(CiControlError, match="list"):
+            load_exclusions(control)
+
+
+class TestChangedFilesFromGit:
+    """The --before/--after push-diff path. git itself is monkeypatched."""
+
+    def _fake_git(self, monkeypatch, returncode, stdout="", stderr=""):
+        def _run(cmd, **kwargs):
+            assert cmd[:3] == ["git", "diff", "--name-only"]
+            return subprocess.CompletedProcess(
+                args=cmd, returncode=returncode, stdout=stdout, stderr=stderr
+            )
+
+        monkeypatch.setattr(subprocess, "run", _run)
+
+    def test_diff_output_parsed(self, monkeypatch):
+        self._fake_git(
+            monkeypatch,
+            0,
+            stdout="data/2026-27/2/club-submissions/3.brr.xlsx\nREADME.md\n",
+        )
+        assert _changed_files_from_git("abc123", "def456") == [
+            "data/2026-27/2/club-submissions/3.brr.xlsx",
+            "README.md",
+        ]
+
+    def test_git_failure_raises(self, monkeypatch):
+        self._fake_git(monkeypatch, 128, stderr="fatal: bad revision 'nope'")
+        with pytest.raises(CiControlError, match="git diff"):
+            _changed_files_from_git("abc123", "nope")
 
 
 class TestIsExcluded:
@@ -207,6 +248,54 @@ class TestMain:
         control = _write_control(tmp_path, "# nothing excluded\n")
         assert main(["--season", "2026-27", "--control", str(control)]) == 1
         assert "together" in caplog.text
+
+    def test_before_without_after_is_an_error(self, tmp_path, caplog):
+        control = _write_control(tmp_path, "# nothing excluded\n")
+        assert main(["--before", "abc123", "--control", str(control)]) == 1
+        assert "requires" in caplog.text
+
+    def test_no_input_source_is_an_error(self, tmp_path, caplog):
+        control = _write_control(tmp_path, "# nothing excluded\n")
+        assert main(["--control", str(control)]) == 1
+        assert "no input source" in caplog.text
+
+    def test_unreadable_changed_files_is_an_error(self, tmp_path, caplog):
+        control = _write_control(tmp_path, "# nothing excluded\n")
+        result = main(
+            [
+                "--changed-files",
+                str(tmp_path / "absent.txt"),
+                "--control",
+                str(control),
+            ]
+        )
+        assert result == 1
+        assert "could not read inputs" in caplog.text
+
+    def test_before_after_end_to_end(self, tmp_path, monkeypatch, caplog):
+        caplog.set_level(logging.INFO)
+        control = _write_control(
+            tmp_path,
+            '[[exclude]]\nseason = "2022-23"\n',
+        )
+
+        def _fake_git(cmd, **kwargs):
+            return subprocess.CompletedProcess(
+                args=cmd,
+                returncode=0,
+                stdout=(
+                    "data/2026-27/2/club-submissions/17.calderglen.xlsx\n"
+                    "data/adjustments/2022-23/1/U11_Boys.adjustments.csv\n"
+                ),
+                stderr="",
+            )
+
+        monkeypatch.setattr(subprocess, "run", _fake_git)
+        result = main(["--before", "a", "--after", "b", "--control", str(control)])
+        assert result == 0
+        # The excluded Season's Adjustment dropped; the current one remains
+        assert "season=2026-27 event=2" in caplog.text
+        assert "2022-23" not in caplog.text
 
     def test_github_output_written_when_env_set(self, tmp_path, monkeypatch):
         control = _write_control(tmp_path, '[[exclude]]\nseason = "2022-23"\n')
