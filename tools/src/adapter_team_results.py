@@ -9,7 +9,7 @@ def load_club_results(dir: str | None = None):
     clubResultFiles = fetch_results_filenames(dir)
     eventResults = {}
     for race in clubResultFiles:
-        logging.info(f"Loading {race['filename']}")
+        logging.debug(f"Loading {race['filename']}")
         clubResult = pd.read_csv(race["filename"])
         if race["agecat"] not in eventResults:
             eventResults[race["agecat"]] = {}
@@ -27,7 +27,7 @@ def extract_race_results(
         try:
             results[event] = allEvents[event][requiredAgeCat][requiredGender]
         except KeyError:
-            logging.error(f"No results found for {requiredAgeCat}:{requiredGender}")
+            logging.warning(f"No results found for {requiredAgeCat}:{requiredGender}")
             
     return results
 

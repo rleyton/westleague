@@ -24,9 +24,9 @@ def adjust_positions(positions, adjustments):
                         f"Changing recorded club code for position {recordNum} from {curTeam} to {newVal}"
                     )
                 elif row["action"] == "remove":
-                    logging.info("Remove record?")
+                    logging.debug("Adjustment 'remove' for places is ignored")
                 elif row["action"] in ["insert", "add"]:
-                    logging.info("add record?")
+                    logging.debug("Adjustment 'add' for places is ignored")
                 else:
                     logging.debug(f"Adjustment of {row['adjustment']} ignored")
 

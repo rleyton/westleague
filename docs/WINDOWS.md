@@ -85,6 +85,13 @@ The integration tests work as-is: they copy the tracked 2026-27 event 1
 submissions into a scratch workbench under the user temp directory and run
 the pipeline there with `GENERATE_PDF=false`.
 
+The tools print a compact log as they run: step banners with timings,
+per-file counts, and any problems found. `WARNING` lines are data issues to
+chase (usually clubs that haven't submitted yet); `ERROR` means the tool
+itself failed and it exits non-zero. Set `LOG_LEVEL=DEBUG` (PowerShell:
+`$env:LOG_LEVEL = "DEBUG"; uv run python ./tools/process-results.py`) for
+per-record/per-file detail.
+
 ## PDFs
 
 `process-results.py` generates PDFs via `pdfkit`, which shells out to a

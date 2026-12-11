@@ -131,7 +131,7 @@ def calculate_competition_points(results, teams, race):
         # reference['participants'][gender] = {}
         # for each age category in each set of results
         for ageCat in competitionAgeCats:
-            logging.info(f"Processing {gender}:{ageCat} in {race}")
+            logging.debug(f"Processing {gender}:{ageCat} in {race}")
 
             if ageCat not in reference:
                 reference[ageCat] = {}

@@ -10,6 +10,7 @@ def fetch_races_from_dir(dir: str | None = None):
             filename = os.path.basename(race)
             racename = filename.split(".")[0]
             races.append(racename)
+        races = sorted(races)
     return races
 
 

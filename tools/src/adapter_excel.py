@@ -27,6 +27,9 @@ def fetch_clubs_from_dir(dir: str | None = None):
                 continue
             club = filename.split(".")[0]
             clubs.append((club, filename))
+        # deterministic processing order: ascending club number (the leading
+        # digits of the filename), then filename for a stable tie-break
+        clubs.sort(key=lambda item: (int(item[0]), item[1]))
     return clubs
 
 

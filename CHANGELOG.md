@@ -16,6 +16,15 @@ the per-season READMEs (`README.*.md`).
 
 ### Added
 - `AGENTS.md` documents how to maintain this changelog: update it in the same change as user- or maintainer-visible work, and how to cut a new dated era section.
+- `make clean` removes the generated results for the configured event/season (`results/provisional/<year>/<event>/` and `teamStandings/`), refusing to delete anything with uncommitted changes.
+- `LOG_LEVEL` setting for console output detail (`DEBUG` for per-record/per-file chatter; `INFO` default).
+
+### Changed
+- Pipeline output is now brief and structured: `==>` step banners with elapsed time, per-step file counts and end-of-step summaries. Data findings (missing, insufficient or mismatched club submissions) are `WARNING`s that don't stop the run; `ERROR` means the tool itself failed and now exits non-zero, halting `make`.
+- `RESULTS.pdf` no longer embeds a "last updated" stamp when `PDF_FOOTER_TIMESTAMP=false`; the whole PDF set then regenerates byte-identically.
+
+### Fixed
+- `RESULTS.pdf` now honours `PDF_FOOTER_TIMESTAMP`; club submissions are processed in deterministic (numeric) order; a debug message printed a missing f-string literally; errors in the pipeline no longer exit 0.
 
 ## [2026-12] - Toolchain and quality gates
 
