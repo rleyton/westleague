@@ -315,7 +315,13 @@ actionlint-clean)
     rolling tag moved to a newer Ubuntu) — the job pins
     `container: ubuntu:24.04` rather than inheriting the runner's distro;
     (c) GitHub Pages Liquid-processes every Markdown file — expression
-    syntax stays out of docs (hotfix PR #75).
+    syntax stays out of docs (hotfix PR #75);
+    (d) job-container git commands see the host-owned workspace as
+    "dubious ownership" and fail confusingly
+    ("error: Could not access '<sha>'") — fixed with a
+    `safe.directory` entry for $GITHUB_WORKSPACE (root cause reproduced in
+    a container to prove it); (e) job containers default run steps to
+    sh (dash) — bash pinned at job level.
 - **Follow-ups (not in scope)**
   - Tie-break rule league review (carried from round 1) — gates any future
     auto-merge.
