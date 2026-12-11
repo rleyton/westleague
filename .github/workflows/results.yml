@@ -12,16 +12,16 @@
 # quietly before anything heavy is installed.
 # Plan: docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
 #
-# PDFs in CI: the job runs in an ubuntu:24.04 (noble) container — a pinned
-# distro, because ubuntu-latest moved to a newer Ubuntu ("resolute") whose
-# archive no longer carries wkhtmltopdf at all (dry-run, 2026-12-11).
-# Noble's wkhtmltopdf 0.12.6 was verified (2026-12-11, ubuntu:24.04
-# container) to run headless, exit 0, and render the text header/footer
-# options adapter_pdf.get_options() uses — no xvfb wrapper is needed (a
-# commented fallback is inline). git/jq/gh/ca-certificates are installed in
-# the image's first step (checkout needs git; the PR step needs gh). The
-# resolver runs under the container's system python3 (stdlib only) so an
-# excluded target exits before uv sync.
+# PDFs in CI: the job runs in an ubuntu:22.04 (jammy) container with the
+# archived patched-Qt wkhtmltox 0.12.6.1 deb (SHA-256-verified at install).
+# Evidence (dry-run, 2026-12-11): noble's distro wkhtmltopdf 0.12.6-2build2
+# is nondeterministic RUN-TO-RUN (per-run font-subset stream flips, on both
+# arm64 and amd64), and newer Ubuntu dropped the package entirely; the
+# patched-Qt jammy build rendered the full PDF set byte-identically across
+# double runs. No xvfb wrapper needed (headless verified). git/jq/make/curl
+# install from apt; gh is a SHA-256-pinned CLI tarball (jammy's apt gh is
+# 2.4.0, 2021 — too old). The resolver runs after setup-uv because jammy's
+# system python is 3.10, which lacks stdlib tomllib (ci-control.toml).
 
 name: Generate results
 
@@ -54,9 +54,10 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    # Pinned distro image: noble carries wkhtmltopdf and gh in universe;
-    # newer Ubuntu (ubuntu-latest) dropped wkhtmltopdf entirely.
-    container: ubuntu:24.04
+    # Pinned distro image: jammy is the newest Ubuntu the patched-Qt
+    # wkhtmltox deb installs on natively (byte-stable PDFs; noble's stock
+    # build is nondeterministic and newer releases drop the package).
+    container: ubuntu:22.04
     timeout-minutes: 20
     # The job container's default shell for run steps is sh (dash): set bash
     # explicitly — the scripts use pipefail, arrays and process substitution.
@@ -94,6 +95,15 @@ jobs:
           fetch-depth: 0
           ref: ${{ inputs.branch || github.ref }}
 
+      - name: Set up uv (Python 3.14)
+        # Before the resolver: jammy's system python is 3.10, which lacks
+        # stdlib tomllib (ci-control.toml is TOML). setup-uv puts 3.14 on
+        # PATH; cheap enough to run before the exclusion check.
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
       - name: Resolve processing target(s)
         id: resolve
         env:
@@ -104,8 +114,8 @@ jobs:
           PUSH_AFTER: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # Bare python3 (runner image): the resolver is stdlib-only, so an
-          # excluded target exits before the heavier setup below.
+          # Bare python3 (= 3.14 via setup-uv): the resolver is stdlib-only,
+          # so an excluded target exits before the heavier setup below.
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             python3 ./tools/ci-resolve-target.py \
               --season "$INPUT_SEASON" --event "$INPUT_EVENT"
@@ -125,20 +135,29 @@ jobs:
         if: steps.resolve.outputs.skip == 'true'
         run: echo "Excluded in ci-control.toml, or no eligible changes — done."
 
-      - name: Set up uv (Python 3.14)
-        if: steps.resolve.outputs.skip != 'true'
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: "3.14"
-          enable-cache: true
-
       - name: Install job toolchain
         if: steps.resolve.outputs.skip != 'true'
         run: |
           # apt lists persist across steps in the job container — no second
-          # apt-get update. (Default recommends: wkhtmltopdf pulls fonts.)
-          apt-get install -y jq gh make wkhtmltopdf
-          jq --version && gh --version && make --version | head -1 && wkhtmltopdf --version
+          # apt-get update. curl fetches the two SHA-256-pinned binaries.
+          apt-get install -y jq make curl ca-certificates fonts-dejavu-core
+
+          # wkhtmltopdf: archived patched-Qt build (the deterministic one),
+          # SHA-256-pinned. NOBLE'S DISTRO BUILD IS NOT A SUBSTITUTE — it is
+          # nondeterministic run-to-run (font-subset stream flips; dry-run
+          # evidence 2026-12-11) — and newer Ubuntu drops the package.
+          curl -sfL -o /tmp/wkhtmltox.deb \
+            https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_amd64.deb
+          echo "4f723b2691ad8638a9df960e0421d346d7315083e3583a334f33362280ddba15  /tmp/wkhtmltox.deb" | sha256sum -c -
+          apt-get install -y /tmp/wkhtmltox.deb
+          wkhtmltopdf --version
+
+          # gh: pinned CLI tarball — jammy's apt gh is 2.4.0 (2021), too old.
+          curl -sfL -o /tmp/gh.tar.gz \
+            https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz
+          echo "3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270  /tmp/gh.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gh.tar.gz -C /usr/local --strip-components=2 gh_2.107.0_linux_amd64/bin/gh
+          jq --version && gh --version && make --version | head -1
 
       - name: Install dependencies
         if: steps.resolve.outputs.skip != 'true'
