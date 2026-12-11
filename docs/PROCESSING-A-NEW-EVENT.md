@@ -223,8 +223,9 @@ uv run python ./tools/team-results.py             # season tables -> results/pro
 ```
 
 (`make` needs GNU make — preinstalled on Linux and GitHub runners (see
-[docs/LINUX.md](LINUX.md)); on Windows see [docs/WINDOWS.md](WINDOWS.md) —
-the four commands work everywhere without it.)
+[docs/LINUX.md](LINUX.md)); on macOS it ships with the Xcode Command Line
+Tools (see [docs/MACOS.md](MACOS.md)); on Windows see
+[docs/WINDOWS.md](WINDOWS.md) — the four commands work everywhere without it.)
 
 ## 6. Review the outputs
 
@@ -260,18 +261,13 @@ seasons are excluded; anything unlisted is processed.
 ## PDFs
 
 PDF generation needs a `wkhtmltopdf`-compatible executable. The original
-project is discontinued; on macOS this machine provides a compatible shim
-via [PDFKiln](https://github.com/pdfkiln/pdfkiln):
-
-```bash
-brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln
-```
-
-On Linux (and CI runners) install `wkhtmltopdf` from the distro — see
-[docs/LINUX.md](LINUX.md). On Windows there is no such shim — see
-[docs/WINDOWS.md](WINDOWS.md). If no binary is available, set
-`GENERATE_PDF=false` in `.env` to skip PDF outputs; everything else is
-unchanged.
+project is discontinued. On macOS, install the
+[PDFKiln](https://github.com/pdfkiln/pdfkiln) shim — see
+[docs/MACOS.md](MACOS.md#pdfs). On Linux (and CI runners) install
+`wkhtmltopdf` from the distro — see [docs/LINUX.md](LINUX.md). On Windows
+there is no such shim — see [docs/WINDOWS.md](WINDOWS.md). If no binary is
+available, set `GENERATE_PDF=false` in `.env` to skip PDF outputs;
+everything else is unchanged.
 
 Set `PDF_FOOTER_TIMESTAMP=false` to drop the footer's updated-time stamp, so
 regenerated PDFs are byte-identical between runs.

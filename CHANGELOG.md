@@ -14,12 +14,15 @@ the per-season READMEs (`README.*.md`).
 
 ## [Unreleased]
 
+## [2026-12-11] - Automated results and developer documentation
+
 ### Added
 - `tools/fetch-submissions.py` (+ `tools/src/fetch_submissions.py`, unit tests): pulls new club Submission workbooks from the WordPress server over rsync/SSH, matches them to clubs (form userdata + filename tokens, alias list), stages them as `<club>.<stem>.xlsx` under `data/<season>/<event>/club-submissions/` and `git add`s them. Defaults to uploads since the last run (ledger-tracked); never commits or pushes. Run directly or via `make fetch` (`make fetch ARGS="--dry-run"`). Alias entries in `clubs.csv` are validated with actionable warnings (garbage/duplicate/clashing aliases are skipped, not silently mis-matched). See `docs/PROCESSING-A-NEW-EVENT.md` §3b and `docs/planning/completed/DEC2026-WEB-UPLOAD_PLAN.md`.
 - `data/reference/clubs.csv` gained an `Aliases` column (pipe-separated, keyed by club row) for the fetch tool's matcher; `data/reference/clubs.byname.csv` regenerated accordingly; the results pipeline ignores the new column.
 - `docs/DEVELOPMENT.md` — developer guide: setup from a fresh clone, how the pipeline fits together, configuration, the repository map, and where each document lives; linked from the README, `tools/README.md` and `AGENTS.md`.
 - The automated results PR notes (body on first run, comment on re-runs) now link each Event's key results — the results directory tree and every `*.event.results.csv` race page (GitHub renders CSVs as tables) — as absolute URLs on the results branch, alongside attendance and the missing-submissions list.
 - `docs/LINUX.md` — Linux (Ubuntu/Debian) setup guide covering local runs and GitHub CI runners, including `wkhtmltopdf` from apt with an `xvfb-run` headless note.
+- `docs/MACOS.md` — macOS setup guide (the primary development platform, previously undocumented): uv, Xcode Command Line Tools, LF line endings, the PDFKiln Homebrew shim for PDFs, and the per-engine PDF determinism caveat; linked from `docs/DEVELOPMENT.md`, `docs/PROCESSING-A-NEW-EVENT.md`, `docs/WINDOWS.md`, `tools/README.md` and `AGENTS.md`, with the PDFKiln instructions consolidated there as their single home.
 - Automated results generation in CI (see `docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md` for the plan, decisions and full dry-run evidence): the `Generate results` workflow regenerates an Event's results and updates the README event block when Submissions or Adjustments land, committing to the results branch and opening a PR to `main` (merging publishes via Pages). PDFs are generated in a pinned Ubuntu 22.04 job container from a SHA-256-verified patched-Qt wkhtmltox build — byte-stable, which Ubuntu's stock build is not (font-subset nondeterminism, found by the dry-run). `ci-control.toml` lists the Seasons/Events it never processes (permissive default); with the `tools/ci-resolve-target.py` target resolver and `tools/readme-event-block.py` README renderer (both tested, 100% coverage).
 - `README.md` documents how results are published: GitHub Pages serves the repo from `main` via GitHub's built-in `pages build and deployment` workflow (custom domain via the root `CNAME`), and that CI does not generate results.
 - `docs/LINUX.md` "Reproduce the CI job container locally": the exact workflow-matching container recipe (pinned distro, SHA-256-verified binaries, determinism gate by hand) for debugging CI locally.
@@ -33,15 +36,13 @@ the per-season READMEs (`README.*.md`).
 - The PDF footer-options unit test pins `PDF_FOOTER_TIMESTAMP` instead of reading the ambient `.env` (CI renders with the stamp off; found by the first in-CI suite run).
 - `README.md` no longer describes `test.yml` as the only workflow in the repo (the `results.yml` results workflow exists too), and points readers at the developer guide.
 - `docs/TESTING.md` refreshed: 376 tests across 19 modules (was 310/16), 99.62% coverage, full module list, corrected test-name example.
+- `RESULTS.pdf` now honours `PDF_FOOTER_TIMESTAMP`; club submissions are processed in deterministic (numeric) order; a debug message printed a missing f-string literally; errors in the pipeline no longer exit 0.
 
 ### Changed
 - Planning documents whose work is predominantly complete moved to `docs/planning/completed/` (the open options/decision documents remain in `docs/planning/`); `AGENTS.md` records the convention.
 - Pipeline output is now brief and structured: `==>` step banners with elapsed time, per-step file counts and end-of-step summaries. Data findings (missing, insufficient or mismatched club submissions) are `WARNING`s that don't stop the run; `ERROR` means the tool itself failed and now exits non-zero, halting `make`.
 - `RESULTS.pdf` no longer embeds a "last updated" stamp when `PDF_FOOTER_TIMESTAMP=false`; the whole PDF set then regenerates byte-identically.
 - Missing-submission warnings name the clubs (number and name, e.g. `17 Calderglen Harriers`) so the chase list can be copied straight from the log.
-
-### Fixed
-- `RESULTS.pdf` now honours `PDF_FOOTER_TIMESTAMP`; club submissions are processed in deterministic (numeric) order; a debug message printed a missing f-string literally; errors in the pipeline no longer exit 0.
 
 ## [2026-12] - Toolchain and quality gates
 

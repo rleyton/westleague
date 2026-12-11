@@ -14,7 +14,8 @@ Two things need attention:
    or checkout (step 2 below), or byte-identical regression checks will
    fail on CRLF-converted files.
 2. **PDF generation** — needs a `wkhtmltopdf`-compatible executable, for
-   which there is no Windows equivalent of the macOS PDFKiln shim. Either
+   which there is no Windows equivalent of the macOS PDFKiln shim (see
+   [MACOS.md](MACOS.md)). Either
    set `GENERATE_PDF=false` (recommended) or install an archived
    wkhtmltopdf binary (see [PDFs](#pdfs)).
 
@@ -105,7 +106,8 @@ per-record/per-file detail.
 `process-results.py` generates PDFs via `pdfkit`, which shells out to a
 `wkhtmltopdf` executable. The original project is discontinued; on macOS a
 compatible shim is provided by
-[PDFKiln](https://github.com/pdfkiln/pdfkiln) (Homebrew — macOS only).
+[PDFKiln](https://github.com/pdfkiln/pdfkiln) (Homebrew — macOS only; see
+[MACOS.md](MACOS.md#pdfs)).
 
 On Windows you have two options:
 
