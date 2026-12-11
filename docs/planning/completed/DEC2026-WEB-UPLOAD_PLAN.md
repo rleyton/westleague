@@ -251,11 +251,11 @@ fuzzy-matched against `data/reference/clubs.csv`:
 - [x] Moved to `docs/planning/completed/` with this update (owner sign-off
       given as "complete the plan", 2026-12-11).
 - [x] CHANGELOG: Unreleased entry.
-- [ ] PR (branch → `main`), owner merges. Do not merge yourself.
+- [x] PR opened: [#83](https://github.com/rleyton/westleague/pull/83) (2026-12-11); owner merges.
 
 ## Progress tracking
 
-**Current phase:** implementation complete and verified; awaiting owner acceptance + PR
+**Current phase:** complete; PR #83 open, awaiting owner review/merge
 **Last updated:** 2026-12-11
 
 | Phase | Status |
