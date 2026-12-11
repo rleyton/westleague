@@ -167,3 +167,5 @@ data/2026-27/*/club-submissions/**
 
 # Local-only issue tracker - issues live locally in .scratch/, never committed
 .scratch/
+
+reference/**
