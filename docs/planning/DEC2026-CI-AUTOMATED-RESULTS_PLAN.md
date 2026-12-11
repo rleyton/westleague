@@ -1,0 +1,378 @@
+# Task Plan: Automated results generation in CI
+
+## Overview
+
+Implement the GitHub Actions workflow that regenerates an Event's results —
+CSVs, markdown, HTML, **PDFs** and the README event block — whenever club
+**Submissions** or **Adjustments** land for a non-excluded **Season**/**Event**,
+committing to the results branch with an automatic PR to `main`; merging that
+PR publishes via GitHub Pages. Companion deliverable: `docs/LINUX.md`
+(Ubuntu/Debian + GitHub CI runners) alongside `docs/WINDOWS.md`.
+
+This plan began life as an **options document** (December 2026 round-2
+tidy-up, `completed/DEC2026-TIDYUP2_PLAN.md` → Phase 2). The owner reviewed
+the options and gave direction on 2026-12-11; those decisions are recorded
+under **Notes → Decision record** and are now load-bearing requirements. This
+revision restructures the document into an executable plan; it is ready to
+build once the owner signs it off.
+
+> **Terminology.** Glossary vocabulary throughout: **Season** (e.g. 2026-27 —
+> the config key is still `PROCESS_YEAR`, a code/glossary mismatch tracked as
+> a `.scratch` issue, not renamed here), **Event**, **Submission**,
+> **Adjustment**, **Provisional**, **Standings**. Automation changes none of
+> the domain semantics: CI-generated results are **Provisional** until every
+> **Club**'s **Submission** has been received.
+
+## Requirements
+
+### As Provided
+
+Round-2 tidy-up item (verbatim from `completed/DEC2026-TIDYUP.md`):
+
+> Identify options for how to 'control' how the github CI runs and generates
+> ACTUAL RESULTS automatically (ie. on submission on a new-event results
+> branch). Perhaps a control file for years to automatically process (so
+> previous years/events aren't processed in this way)
+
+Owner direction, 2026-12-11 (verbatim from review notes):
+
+> - the control file should set season exclusions (thus, all previous seasons
+>   prior to 2026-27) not inclusions. So default should be to process if not
+>   listed.
+> - add support for Linux in the project (Windows and Mac are documented
+>   already; add one for Linux). This should cover running on ubuntu and
+>   github CI runners
+> - An automated run on CI should generate the PDFs, and should also add (or
+>   update) the relevant README block with links
+> - website publication is covered by github pages (see notes)
+
+### As Understood
+
+1. **Exclusion-based control file.** A tracked control file lists the
+   Seasons/Events CI must *never* auto-process; an unlisted Event IS
+   processed when its Submissions/Adjustments change. Initial content: the
+   four closed Seasons (2022-23, 2023-24, 2024-25, 2025-26), all Events.
+2. **PDFs are generated in CI.** No `GENERATE_PDF=false` fallback as the
+   primary path; the runner installs `wkhtmltopdf` from apt.
+3. **README automation.** The workflow adds/updates the `#### Event #N`
+   block in `README.md` (AGENTS.md convention) with results links,
+   attendance, missing-submissions and volunteers links — idempotently.
+4. **Publication = merge.** GitHub Pages serves `main` via GitHub's built-in
+   `pages build and deployment` workflow (custom domain via root `CNAME`);
+   no publish step exists or is needed in the results workflow. The human
+   merge is the publish decision.
+5. **Linux documentation** — `docs/LINUX.md`, covering local Ubuntu/Debian
+   runs and the GitHub CI runner environment (which IS Ubuntu).
+
+### Assumptions and Clarifications
+
+- **Control-file format:** plan specifies `ci-control.toml` (stdlib
+  `tomllib`, zero new dependencies) rather than the earlier `ci-control.yaml`
+  straw-man (no YAML parser in `pyproject.toml`). Flagged for owner veto in
+  the decision record; the mechanics are identical either way.
+- **Branch layout:** results are committed back onto the branch the
+  Submissions landed on (one PR shows Submissions + results + README
+  together); a sibling results branch was the alternative — the same-branch
+  default stands unless the owner says otherwise.
+- **wkhtmltopdf from apt:** `adapter_pdf.py` uses only text header/footer
+  options (`header-center`/`footer-center`, margins, encoding) — none of the
+  patched-Qt-only features — so the distro's unpatched-Qt build should
+  suffice. Verified in Phase 4 before the workflow relies on it; the archived
+  patched-Qt `.deb` is the recorded fallback.
+- **README block fields:** attendance comes from `meta.json`
+  (`attendance.total`); links follow fixed patterns. Venue/town/host/date
+  lines are carried over from the existing block (the `(Future event)` block
+  already holds them); if they are absent the renderer leaves owner-written
+  prose alone rather than inventing it.
+- **Bot PRs get no automatic checks** (GitHub does not trigger workflows from
+  `GITHUB_TOKEN`-authored events), which is also exactly why the bot commit
+  cannot re-trigger the workflow. Verification therefore runs *inside* the
+  generation workflow and the green run is linked from the PR body.
+- New Seasons onboard with **no control-file edit** — only the existing
+  `.gitignore` workbook-tracking extension and the README Season section.
+
+## Verified Current State (2026-12-11)
+
+- **CI** (`.github/workflows/test.yml`) runs tests only, on push/PR to
+  `main`: `test` job (pytest; 85% coverage gate in `pytest.ini`;
+  byte-identical integration tests anchor 2026-27 event 1) and
+  `test-quality` (ruff, ty). uv toolchain (`astral-sh/setup-uv@v10.4.2`
+  pinned, `uv sync --frozen`), `.env` synthesised from the example.
+- **`make`** runs the full pipeline (`ingest → results → standings`) from
+  `.env` (`PROCESS_YEAR`/`PROCESS_EVENT`); GNU make is preinstalled on
+  ubuntu runners.
+- **Reproducible output, PDFs included:** tie-break fix (PR #65);
+  `PDF_FOOTER_TIMESTAMP=false` drops the footer stamp; single-race PDFs are
+  re-merged through pypdf, stripping time-varying metadata — the whole PDF
+  set regenerates byte-identically (CHANGELOG, 2026-12 era).
+- **Committed artefact scope:** `data/{season}/{event}/` (ingested CSVs +
+  `club-parsed/`) and `results/provisional/{season}/{event}/` are tracked;
+  `results/provisional/{season}/teamStandings/` is generated but never
+  committed for a Provisional Season (only `results/confirmed/…` ones are).
+- **Publication:** Pages serves `main` root, deploys on every push to
+  `main`, domain via `CNAME`, HTTPS enforced (`README.md` → "Publishing
+  results (GitHub Pages)"); no workflow file for it exists in the repo.
+- **Repo rules this work must honour:** all work on this branch
+  (`ci/dec2026-automated-results`), never `main`; `uv run pytest` must run
+  before committing (hooks run ruff+ty only); ruff zero-findings and the ty
+  baseline are hard gates, new code clean from day one; deterministic
+  generated output (sorted globbing, no random uuids); CHANGELOG updated in
+  the same change as visible work, Unreleased section only.
+- **wkhtmltopdf today:** macOS uses the PDFKiln shim; Windows has none
+  (`docs/WINDOWS.md`); Ubuntu packages 0.12.6 in `universe` (`apt-get
+  install -y wkhtmltopdf`), `xvfb` is preinstalled on GitHub runners.
+
+## Phases of Work
+
+### Phase 0: Branch and this plan — ✅ Completed 2026-12-11
+
+- [x] Branch `ci/dec2026-automated-results` off `main` (3e4ac33)
+- [x] Options doc revised per owner direction, then restructured into this
+      executable plan (renamed `DEC2026-CI-AUTOMATED-RESULTS_PLAN.md` per the
+      `docs/planning/` naming convention; cross-references updated in the
+      same change)
+- [ ] Owner sign-off on this plan (execution go-ahead)
+
+### Phase 1: `docs/LINUX.md` — Linux support documentation — ✅ Completed 2026-12-11
+
+Independent of the workflow machinery; can land first.
+
+- [x] Write `docs/LINUX.md` mirroring `docs/WINDOWS.md` structure: setup
+      (uv via curl installer; `git config --global core.autocrlf input`;
+      `sudo apt install make` if needed — preinstalled on GitHub runners;
+      `uv sync`; `cp .env.example .env`), running (identical commands), PDFs
+      (`apt-get install -y wkhtmltopdf`, `xvfb-run -a` headless note,
+      `PDF_FOOTER_TIMESTAMP=false`, `GENERATE_PDF=false` escape hatch), CI
+      runners (`ubuntu-latest` is this environment; point at `test.yml` as
+      the working recipe and at this plan for results generation), VS Code
+      (POSIX `.venv/bin/python` path works as-is)
+- [x] Wire it in wherever `WINDOWS.md` is cited: `docs/PROCESSING-A-NEW-EVENT.md`
+      (make + PDFs sections), `tools/README.md` (`GENERATE_PDF` note), and
+      the `AGENTS.md` PDF bullet
+
+### Phase 2: Control file + target resolver — ✅ Completed 2026-12-11
+
+- [x] `ci-control.toml` at repo root, initial content the four closed
+      Seasons (whole-Season entries; per-Event `events = [...]` supported
+      for the future):
+
+      ```toml
+      [[exclude]]
+      season = "2022-23"
+      # … 2023-24, 2024-25, 2025-26
+      ```
+
+- [x] New thin tool `tools/ci-resolve-target.py` (kebab-case, matching the
+      other tools; importable logic in `tools/src/ci_control.py`) that:
+      - reads dispatch inputs (`--season`/`--event`) **or** resolves changed
+        `{season, event}` pairs from `--changed-files <path>` or a git diff
+        (`--before`/`--after`), matching `data/*/*/club-submissions/**` and
+        `data/adjustments/**` paths (results/ingested-CSV paths ignored —
+        loop avoidance at resolver level);
+      - filters out excluded Seasons/Events from `ci-control.toml`
+        (stdlib `tomllib`); a missing or malformed control file fails
+        loudly — the file is the guard rail;
+      - emits GitHub step outputs: `targets` (JSON list), `count`, `skip`
+        (no-op marker when nothing eligible remains) and single-target
+        `season`/`event` convenience keys;
+      - supports multiple Events per run (sorted, deterministic — event 2
+        before event 10).
+- [x] Unit tests (`tests/unit/test_ci_control.py`, 27 tests): exclusion
+      filtering (whole-Season, per-Event, permissive default), dispatch/diff/
+      changed-files input paths, multi-Event order, malformed/missing control
+      file fails loudly, GitHub-output writing.
+
+### Phase 3: README event-block renderer — ✅ Completed 2026-12-11
+
+- [x] New thin tool `tools/readme-event-block.py` (logic in
+      `tools/src/readme_block.py`) that renders/updates the
+      `#### Event #N` block per the AGENTS.md convention:
+      - the processed cut-off line stamped with the workflow run time
+        (`--processed-at`; default now, UTC); attendance from
+        `meta.json` (`attendance.total`); the Event date from the race
+        `meta.csv` files (sorted glob — deterministic), rendered like
+        "Saturday, 9th January 2027" with locale-independent tables;
+      - **carry-over, never invention:** an already-processed block keeps
+        its title verbatim; owner prose (fix notes) and linked `Hosted by`
+        lines carry across; a `(Future event)` block converts in place,
+        carrying venue/town/host from its `Provisionally …` line; a missing
+        block is appended after the last Event block of the Season section;
+      - **idempotent**: second run is byte-identical (tested); GitHub step
+        output `changed=true|false` so the workflow commits README.md only
+        when it actually changed.
+- [x] Unit tests (`tests/unit/test_readme_block.py`, 23 tests): date/ordinal
+      formatting, section/block finding, future→processed conversion,
+      owner-prose and title preservation, idempotency, neighbouring-block
+      protection, insertion point, loaders, and `main()` end-to-end on a
+      fixture README.
+
+### Phase 4: The workflow — `.github/workflows/results.yml`
+
+Blueprint (illustrative; mechanics finalised in implementation):
+
+```yaml
+name: Generate results
+on:
+  push:
+    paths: ["data/*/*/club-submissions/**", "data/adjustments/**"]
+  workflow_dispatch:
+    inputs: { season: { required: true }, event: { required: true } }
+
+permissions: {}            # tightened per job
+concurrency:
+  group: results-${{ github.ref_name }}   # serialise per results branch
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: write, pull-requests: write }
+    steps:
+      - uses: actions/checkout@v7          # fetch-depth: 0 (diff + push-back)
+      - name: Resolve target(s)            # Phase 2 tool; excluded -> exit 0
+      - uses: astral-sh/setup-uv@v10.4.2   # pinned full tag, house convention
+        with: { python-version: "3.14", enable-cache: true }
+      - run: sudo apt-get update && sudo apt-get install -y wkhtmltopdf
+      # Render .env: PROCESS_YEAR/PROCESS_EVENT (from resolver output),
+      # PDF_FOOTER_TIMESTAMP=false; GENERATE_PDF left default (generate).
+      - run: uv sync --frozen
+      - run: make            # or: xvfb-run -a make (Phase-4 check below)
+      # Determinism gate: make a second time; committed paths
+      # (data/{s}/{e}, results/provisional/{s}/{e}) must stay clean —
+      # PDFs INCLUDED (byte-stable via pypdf re-merge + footer switch).
+      - run: uv run pytest   # byte-identical anchors + 85% coverage gate
+      # README block: Phase 3 tool (per resolved Event).
+      # Commit data/results/README.md back to the triggering branch; then
+      # gh pr create/update (GH_TOKEN: secrets.GITHUB_TOKEN) — body carries
+      # attendance, missing-Submissions summary, this run's link as the
+      # verification record. Never auto-merge: the merge publishes (Pages).
+```
+
+- [ ] Verify the apt `wkhtmltopdf` build against our usage (text
+      header/footer options only — see `adapter_pdf.py get_options()`): run
+      it headless directly; if Qt demands a display, wrap `make` with
+      `xvfb-run -a`. Record the finding in the workflow comments.
+- [ ] Determinism gate step: second `make` followed by
+      `git status --porcelain -- data/{season}/{event}
+      results/provisional/{season}/{event}` asserting empty.
+- [ ] Commit + push-back step: identity `github-actions[bot]`, message
+      naming the Season/Event(s), `README.md` included only when the block
+      changed.
+- [ ] PR step via `gh` CLI; body template with attendance, the
+      missing-teams list, the workflow-run URL (the bot-PR gets no checks —
+      this is its verification record), and the tie-break caveat link.
+- [ ] Pin every action to a full version tag (house convention).
+
+### Phase 5: End-to-end validation (dry run)
+
+- [ ] Dispatch the workflow for **2026-27 event 1** — inputs and outputs are
+      both committed, so regeneration must be **byte-identical** to the
+      committed baseline; the resulting PR diff should be empty apart from
+      the README block's cut-off stamp. Inspect, record evidence here, close
+      the PR unmerged, delete the scratch branch.
+- [ ] Dispatch for an excluded Season/Event (e.g. `2025-26` / `1`): quiet
+      no-op, exit 0, no commit, no PR.
+- [ ] PDF parity (one-off): compare CI-generated PDFs against locally
+      generated ones for the same Event; byte-identical is the target, and
+      any renderer difference is understood and recorded before proceeding.
+- [ ] Confirm no workflow loop: the bot's push to the results branch must
+      not have re-triggered anything (check the Actions tab).
+
+### Phase 6: Documentation, changelog and PR
+
+- [ ] `README.md` — the "Publishing results" bullet that calls CI generation
+      "not-yet-implemented" becomes a short description of the live
+      automation (triggers, control file, human merge = publish).
+- [ ] `docs/PROCESSING-A-NEW-EVENT.md` and `tools/README.md` — the
+      "Future direction" notes become "automated in CI; see
+      `docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md` and
+      `.github/workflows/results.yml`".
+- [ ] `AGENTS.md` — Important Notes gains the automation bullet (control
+      file = exclusions; new-Season onboarding needs only the `.gitignore`
+      extension; offboarding a Season = add it to `ci-control.toml`), and the
+      "Adding a new event block" section notes that the mechanical block
+      fields are bot-maintained.
+- [ ] `CHANGELOG.md` — Unreleased entries (Added: workflow, control file,
+      README automation, `docs/LINUX.md`; Changed: CI now generates results
+      including PDFs). The era-cut decision is the owner's.
+- [ ] `uv run pytest` green locally before every commit (mandated); ruff/ty
+      via hooks; push and open the PR with a summary against this plan.
+- [ ] Update **Progress Tracking** and tick Completion Criteria; after merge,
+      this file moves to `docs/planning/completed/` (cross-references
+      updated in the same change).
+
+## Progress Tracking
+
+**Current Phase:** Phases 1–3 complete (documentation, resolver, renderer);
+Phase 4 (the workflow) not started
+**Status:** In Progress
+**Last Updated:** 2026-12-11 (Phases 1–3 executed: 50 new tests, suite green
+at 365 passed / 98.19% coverage; ruff zero findings; ty baseline unchanged)
+
+## Notes
+
+- **Decision record**
+  - *2026-12-10 (options round):* schedule trigger rejected (Events are
+    Submission-driven); commit-straight-to-`main` rejected (generated
+    artefacts must be reviewed); `GENERATE_PDF=false`-only CI superseded —
+    see next entries.
+  - *2026-12-11 (owner direction):* control file is exclusion-based
+    (default: process); PDFs generated in CI; README event block automated;
+    publication is GitHub Pages (merge = publish). Verification gates run
+    inside the workflow because bot-authored commits/PRs receive no
+    automatic checks (`GITHUB_TOKEN` rule) — and the same rule makes CI
+    recursion impossible, so no `[skip ci]` machinery is strictly needed.
+  - *2026-12-11 (this plan):* control-file format `ci-control.toml` via
+    stdlib `tomllib` — avoids adding a YAML dependency; **owner may veto**
+    and switch to `ci-control.yaml` (+ `pyyaml`) at implementation time.
+    Same-branch commits chosen over a sibling results branch. Auto-merge
+    stays **off** until the provisional tie-break rule (club number
+    ascending) gets league review — merging publishes.
+- **Follow-ups (not in scope)**
+  - Tie-break rule league review (carried from round 1) — gates any future
+    auto-merge.
+  - GitHub App token if bot PRs should ever carry normal CI checks.
+  - Fork-PR handling — unneeded while the flow is owner-driven.
+  - `PROCESS_YEAR` → Season naming mismatch: tracked in
+    `.scratch/season-naming/issues/01-process-year-key.md` (not renamed
+    here).
+- **Dependencies**
+  - Ubuntu `universe` continuing to carry `wkhtmltopdf`; fallback: archived
+    0.12.6 patched-Qt `.deb` (pin the download SHA).
+  - Pages settings unchanged (serve `main` root); no repo-side action.
+  - The decoupled owner action item (previous-Season timing sheets +
+    `.gitignore`) matters only if old Seasons should ever *become*
+    processable — exclusion list stays either way.
+- **Risks**
+  - *Permissive-default misfire:* a missing/mistyped exclusion enables
+    processing. Mitigations: nothing reaches `main` unreviewed (branch + PR);
+    old Seasons cannot physically run in CI (no tracked `event.xlsx`) — the
+    exclusion check turns that loud failure into a quiet no-op; the dry-run
+    phase (Phase 5) exercises the no-op path explicitly.
+  - *README block brittleness:* format drift breaks block detection.
+    Mitigations: renderer replaces only between known headings, preserves
+    owner prose lines, and has fixture tests incl. neighbouring-block
+    protection; the human merge review catches residue.
+  - *Qt/display quirks in the apt build:* handled by the Phase-4 check and
+    the `xvfb-run` wrap; worst case is the archived-deb fallback.
+
+## Completion Criteria
+
+- [ ] `ci-control.toml` in place; exclusion no-op and permissive default both
+      demonstrated (Phase 5 evidence).
+- [ ] `.github/workflows/results.yml` merged: triggers on Submissions and
+      Adjustments paths + manual dispatch; generates the full artefact set
+      **including PDFs**; updates the README event block idempotently;
+      commits to the results branch and opens/updates a PR; verification
+      gates green inside the workflow.
+- [ ] Determinism holds end-to-end: regenerated committed outputs (PDFs
+      included) byte-identical to baseline when inputs are unchanged.
+- [ ] `docs/LINUX.md` written and cross-referenced.
+- [ ] Docs swept (`README.md`, `docs/PROCESSING-A-NEW-EVENT.md`,
+      `tools/README.md`, `AGENTS.md`); CHANGELOG Unreleased entries added in
+      the same change.
+- [ ] Suite green (ruff zero, ty baseline unchanged-or-smaller, pytest with
+      coverage ≥ 85%); new tools tested.
+- [ ] PR reviewed and merged by the owner — merge publishes, and that stays
+      a human act.

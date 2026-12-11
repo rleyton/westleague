@@ -15,6 +15,8 @@ the per-season READMEs (`README.*.md`).
 ## [Unreleased]
 
 ### Added
+- `docs/LINUX.md` — Linux (Ubuntu/Debian) setup guide covering local runs and GitHub CI runners, including `wkhtmltopdf` from apt with an `xvfb-run` headless note.
+- CI results-generation groundwork (the workflow itself follows — see `docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md`): the `ci-control.toml` Season/Event exclusion list, the `tools/ci-resolve-target.py` target resolver, and the `tools/readme-event-block.py` README event-block renderer (idempotent; tested).
 - `README.md` documents how results are published: GitHub Pages serves the repo from `main` via GitHub's built-in `pages build and deployment` workflow (custom domain via the root `CNAME`), and that CI does not generate results.
 - `AGENTS.md` documents how to maintain this changelog: update it in the same change as user- or maintainer-visible work, and how to cut a new dated era section.
 - `make clean` removes the generated results for the configured event/season (`results/provisional/<year>/<event>/` and `teamStandings/`), refusing to delete anything with uncommitted changes.

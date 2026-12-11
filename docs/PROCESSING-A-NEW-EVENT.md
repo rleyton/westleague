@@ -84,8 +84,9 @@ uv run python ./tools/process-results.py          # merge + points -> results/pr
 uv run python ./tools/team-results.py             # season tables -> results/provisional/2026-27/teamStandings/
 ```
 
-(`make` needs GNU make; on Windows see [docs/WINDOWS.md](WINDOWS.md) — the
-four commands work everywhere without it.)
+(`make` needs GNU make — preinstalled on Linux and GitHub runners (see
+[docs/LINUX.md](LINUX.md)); on Windows see [docs/WINDOWS.md](WINDOWS.md) —
+the four commands work everywhere without it.)
 
 ## 5. Review the outputs
 
@@ -120,9 +121,11 @@ via [PDFKiln](https://github.com/pdfkiln/pdfkiln):
 brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln
 ```
 
-If you don't have one (eg. CI, or Windows — see
-[docs/WINDOWS.md](WINDOWS.md)), set `GENERATE_PDF=false` in `.env` to skip
-PDF outputs; everything else is unchanged.
+On Linux (and CI runners) install `wkhtmltopdf` from the distro — see
+[docs/LINUX.md](LINUX.md). On Windows there is no such shim — see
+[docs/WINDOWS.md](WINDOWS.md). If no binary is available, set
+`GENERATE_PDF=false` in `.env` to skip PDF outputs; everything else is
+unchanged.
 
 Set `PDF_FOOTER_TIMESTAMP=false` to drop the footer's updated-time stamp, so
 regenerated PDFs are byte-identical between runs.
@@ -144,6 +147,5 @@ known-good results. See [docs/TESTING.md](TESTING.md) for details.
 Submission workbooks are now tracked, so a future change could run events
 incrementally on GitHub as club submissions arrive — a workflow triggered on
 changes under `data/*/*/club-submissions/`. That is deliberately out of
-scope for now; today's layout is its prerequisite. The options and a
-recommendation are written up in
-[docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md](planning/DEC2026-CI-AUTOMATED-RESULTS.md).
+scope for now; today's layout is its prerequisite. The implementation plan
+is [docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
