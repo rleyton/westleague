@@ -14,9 +14,6 @@ the per-season READMEs (`README.*.md`).
 
 ## [Unreleased]
 
-### Changed
-- `AGENTS.md` pruned for accuracy and single-source-of-truth: duplicated quality/coverage/Python-3.14 notes removed (the Code quality section is now the one place they live), the CI results bullet points at its runbook, and stale `dec2027` example fixed.
-
 ## [2026-12-11] - Automated results and developer documentation
 
 ### Added
@@ -46,6 +43,7 @@ the per-season READMEs (`README.*.md`).
 - Pipeline output is now brief and structured: `==>` step banners with elapsed time, per-step file counts and end-of-step summaries. Data findings (missing, insufficient or mismatched club submissions) are `WARNING`s that don't stop the run; `ERROR` means the tool itself failed and now exits non-zero, halting `make`.
 - `RESULTS.pdf` no longer embeds a "last updated" stamp when `PDF_FOOTER_TIMESTAMP=false`; the whole PDF set then regenerates byte-identically.
 - Missing-submission warnings name the clubs (number and name, e.g. `17 Calderglen Harriers`) so the chase list can be copied straight from the log.
+- `AGENTS.md` pruned for accuracy and single-source-of-truth: duplicated quality/coverage/Python-3.14 notes removed (the Code quality section is now the one place they live), the CI results bullet points at its runbook, and a stale `dec2027` example fixed.
 
 ## [2026-12] - Toolchain and quality gates
 
