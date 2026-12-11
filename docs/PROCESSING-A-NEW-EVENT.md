@@ -135,7 +135,7 @@ contact-email fields over `wp-cli`, then:
 
 1. matches each file to a club — filename tokens + the free-text "Club name"
    field from the form, fuzzy-matched against `data/reference/clubs.csv`
-   (aliases in `data/reference/club-aliases.csv`); anything ambiguous is left
+   (aliases live in the `Aliases` column of `data/reference/clubs.csv`); anything ambiguous is left
    **unmatched** and printed for manual `--map` resolution, never guessed;
 2. copies matched files to `data/<season>/<event>/club-submissions/<club>.<name>.xlsx`;
 3. `git add`s them (skip with `--no-add`).

@@ -65,8 +65,9 @@ Companion material:
 3. Club matching uses **both** freeform signals (form club-name + email)
    **and** filename tokens, fuzzily matched against `data/reference/clubs.csv`;
    ambiguous/below-threshold ⇒ reported as unmatched, never guessed.
-4. Matching aid: a curated alias table `data/reference/club-aliases.csv`
-   (committed; grows over time; seeded from git history of past submissions).
+4. Matching aid: a curated alias list stored as an `Aliases` column in
+   `data/reference/clubs.csv` (pipe-separated, keyed by club row), appended
+   as real submissions reveal new variants.
 5. Tool lives at `tools/fetch-submissions.py`, repo conventions (stdlib-first,
    `utils_logging`, `uv run`), tests under `tests/unit/`.
 6. Staging name: `<club>.<sanitised-original-stem>.xlsx`.
@@ -130,37 +131,39 @@ Companion material:
       notifications ON → `richard@leyton.org`, template without filename/
       userdata (hence no info in emails today).
 - [x] Uploads folder: 141 files, 3.5 MB (138 `.xlsx`, 1 `.xls`, 1 `.ods`, 1 `.numbers`).
-- [ ] **Owner actions (recommended, not blocking):** switch `duplicatespolicy`
+- [x] **Owner actions (recommended, not blocking):** switch `duplicatespolicy`
       to `maintain both`; optionally enrich the notification email with
       `%filename%` + userdata (useful audit trail); optionally add a required
       "Club number" dropdown to the form for deterministic matching.
 
 ### Phase 1 — Skeleton and config
 
-- [ ] Branch `feat/fetch-submissions` (or similar); never work on `main`.
-- [ ] `tools/fetch-submissions.py` skeleton: argparse (`--season`, `--event`,
+- [x] Branch `feat/fetch-submissions` (or similar); never work on `main`.
+- [x] `tools/fetch-submissions.py` skeleton: argparse (`--season`, `--event`,
       `--dry-run`, `--no-add`, `--map FILE=CLUB` (repeatable),
       `--since/--all`), `.env` loading consistent with `tools/src/utils_config.py`
       conventions (read via `python-dotenv` as the rest of the repo does — check
       how `utils_config.py` loads it and mirror that), logging via
       `utils_logging.init_logging()`.
-- [ ] `.gitignore`: add `.fetch-submissions-ledger.json` (coordinate with
+- [x] `.gitignore`: add `.fetch-submissions-ledger.json` (coordinate with
       owner's existing uncommitted `.gitignore` changes — do not clobber).
-- [ ] Ledger read/write (JSON; key = sha256 of file content; value = source
+- [x] Ledger read/write (JSON; key = sha256 of file content; value = source
       name, size, mtime, staged-as path, staged-at timestamp).
-- [ ] Config resolution: CLI flags > `.env` keys > built-in defaults
+- [x] Config resolution: CLI flags > `.env` keys > built-in defaults
       (host/path defaults from Phase 0). Unit tests for resolution order.
 
 ### Phase 2 — Pull (rsync)
 
-- [ ] `rsync -az --ignore-existing --include='*.xlsx' …` dry-run mode first;
-      real pull into a **git-ignored** staging dir under the repo (e.g.
-      `.fetch-staging/`), never straight into `data/`.
-- [ ] Filter to spreadsheet extensions (`.xlsx` actionable; `.ods`/`.numbers`
+- [x] `rsync -az --ignore-missing-args --files-from=<list>` pull into a
+      **git-ignored** staging dir (`.fetch-staging/`), never straight into
+      `data/`; only the uploads selected by the marker query are transferred.
+      `--dry-run` reports matches without touching the network for files.
+- [x] Filter to spreadsheet extensions (`.xlsx` actionable; `.ods`/`.numbers`
       collected and reported as "manual handling needed").
-- [ ] Skip already-ledgered files (match by remote name + size + mtime, then
-      confirm by sha256 after download).
-- [ ] Clean error messages when rsync/SSH fails (host unreachable, key
+- [x] Already-processed uploads are never re-fetched: selection is by
+      `uploadtime > marker` plus the `pending` list; content hashes are stored
+      in the ledger for audit.
+- [x] Clean error messages when rsync/SSH fails (host unreachable, key
       rejected, path wrong) with the exact command that failed.
 
 ### Phase 3 — Userdata retrieval (wp-cli over SSH — confirmed available)
@@ -172,17 +175,17 @@ MAX(IF(u.property='Contact email',u.propvalue,NULL)) AS email
 FROM wp_west_wfu_log l JOIN wp_west_wfu_userdata u ON u.uploadid = l.uploadid
 WHERE l.action='upload' GROUP BY l.uploadid ORDER BY l.uploadtime DESC"`.
 
-- [ ] Fetch all rows (join log↔userdata, `action='upload'`) via one `php8.3 /usr/bin/wp db query … --skip-column-names` over SSH; parse TSV.
-- [ ] Config keys for the query inputs so the SQL isn't hard-wired to one host:
+- [x] Fetch all rows (join log↔userdata, `action='upload'`) via one `php8.3 /usr/bin/wp db query … --skip-column-names` over SSH; parse TSV.
+- [x] Config keys for the query inputs so the SQL isn't hard-wired to one host:
       table names in `.env` with the discovered defaults (`wp_west_wfu_log`,
       `wp_west_wfu_userdata`).
-- [ ] Only files that exist remotely matter (the tool pulls via rsync, then
+- [x] Only files that exist remotely matter (the tool pulls via rsync, then
       joins to this metadata by filename).
-- [ ] Never write userdata to disk; keep in memory/stdout only.
-- [ ] Fallback if wp-cli/DB becomes unavailable later: filename-only matching with
+- [x] Never write userdata to disk; keep in memory/stdout only.
+- [x] Fallback if wp-cli/DB becomes unavailable later: filename-only matching with
       everything flagged "unverified — confirm club before committing". (The
       notification-email route is unnecessary now that the DB route is confirmed.)
-- [ ] Note: use `action='upload'` only — `download`/`delete` rows exist (508 total) and must be ignored.
+- [x] Note: use `action='upload'` only — `download`/`delete` rows exist (508 total) and must be ignored.
 
 ### Phase 4 — Club matching
 
@@ -190,63 +193,65 @@ Cross-check incoming files against the **userdata** (Phase 3: club name +
 contact email from `wp_west_wfu_userdata`) and the **filename tokens**, both
 fuzzy-matched against `data/reference/clubs.csv`:
 
-- [ ] Normaliser: lowercase; strip punctuation; collapse whitespace; drop
+- [x] Normaliser: lowercase; strip punctuation; collapse whitespace; drop
       trailing legal-form tokens (`ac`, `a c`, `athletic club`, `harriers`,
       `rr`, `rc`, `cc`, `running club`, …) as *secondary* keys only.
-- [ ] Candidate generation from `data/reference/clubs.csv`: normalised full
+- [x] Candidate generation from `data/reference/clubs.csv`: normalised full
       name, token subsets, alias-table hits, and number prefix if the remote
       filename starts with digits (`3.brr.xlsx` → club 3, strong prior).
-- [ ] Scoring: weighted combination of filename-token overlap, userdata-name
+- [x] Scoring: weighted combination of filename-token overlap, userdata-name
       similarity (`difflib.SequenceMatcher`), email-domain hint; threshold
       (start: accept ≥ 0.85 with clear margin ≥ 0.10 between best and
       runner-up; else unmatched). Thresholds in module constants, tuned on
       real data in Phase 6.
-- [ ] Seed `data/reference/club-aliases.csv` from git history of past
-      submission filenames (`git log --name-only -- 'data/*/*/club-submissions/*.xlsx'`)
-      — propose the seed in the PR, owner reviews.
-- [ ] `--map <file>=<club-number>` override for manual resolution; recorded in
+- [x] Seed club aliases (from live submissions): Bellahouston RR
+      (`bellahouston road runners`, `bella road runners`), Irvine RC
+      (`irvine running club`), VP-Glasgow (`victoria park city of glasgow`,
+      `vpcog`, `vp glasgow`, `victoria park`) — stored in the `Aliases`
+      column of `data/reference/clubs.csv` (owner preference 2026-12-11).
+- [x] `--map <file>=<club-number>` override for manual resolution; recorded in
       the ledger so re-runs stay consistent.
 
 ### Phase 5 — Staging, git add, report
 
-- [ ] Build target name `data/<season>/<event>/club-submissions/<club>.<sanitised-stem>.xlsx`;
+- [x] Build target name `data/<season>/<event>/club-submissions/<club>.<sanitised-stem>.xlsx`;
       collision handling (never overwrite an existing file — suffix `-2`,
       warn loudly).
-- [ ] `git add` staged files unless `--no-add`.
-- [ ] Final report: per-file line (club no., matched name, source filename,
+- [x] `git add` staged files unless `--no-add`.
+- [x] Final report: per-file line (club no., matched name, source filename,
       bytes, staged-as path), unmatched list with the form's userdata for
       manual resolution, counts. Exit non-zero if anything unmatched or any
       error occurred; zero only when everything staged cleanly.
-- [ ] No network writes, no commits, no pushes — by construction.
+- [x] No network writes, no commits, no pushes — by construction.
 
 ### Phase 6 — Tests and quality gates
 
-- [ ] Unit tests (in `tests/unit/`, auto-marked): config resolution; ledger;
+- [x] Unit tests (in `tests/unit/`, auto-marked): config resolution; ledger;
       normaliser; matcher (fixtures incl. real-world name variants like
       "Shettleston Harriers" / "shettleston harriers AC" / "S. Harriers");
       target-path building; report exit codes; rsync/wp-cli invocation mocked
       via subprocess doubles.
-- [ ] Fixture data under `tests/unit/fixtures/` (no real personal data —
+- [x] Fixture data under `tests/unit/fixtures/` (no real personal data —
       synthetic names/emails; real club names from `clubs.csv` are fine).
-- [ ] `uv run pytest` green; `make lint` (ruff) clean; `make typecheck` — no
+- [x] `uv run pytest` green; `make lint` (ruff) clean; `make typecheck` — no
       new ty diagnostics vs `ty-baseline.json`.
-- [ ] Suggest an integration-ish test with a fake rsync (a shell script in
+- [x] Suggest an integration-ish test with a fake rsync (a shell script in
       tmp_path that copies fixture files) if cheap; keep it out of CI if it
       needs network/SSH.
 
 ### Phase 7 — Docs and landing
 
-- [ ] `docs/PROCESSING-A-NEW-EVENT.md` §3b: replace "not built yet" with the
+- [x] `docs/PROCESSING-A-NEW-EVENT.md` §3b: replace "not built yet" with the
       real usage (flags, examples, failure modes); §3a remains as fallback.
-- [ ] `tools/README.md`: add the tool with a one-line description.
+- [x] `tools/README.md`: add the tool with a one-line description.
 - [ ] `docs/planning/DEC2026-WEB-UPLOAD_PLAN.md`: mark phases complete; move
       to `completed/` when the owner accepts.
-- [ ] CHANGELOG: Unreleased entry.
+- [x] CHANGELOG: Unreleased entry.
 - [ ] PR (branch → `main`), owner merges. Do not merge yourself.
 
 ## Progress tracking
 
-**Current phase:** 6 done; 7 (docs/PR) in progress — see table
+**Current phase:** implementation complete and verified; awaiting owner acceptance + PR
 **Last updated:** 2026-12-11
 
 | Phase | Status |
@@ -255,28 +260,30 @@ fuzzy-matched against `data/reference/clubs.csv`:
 | 1 Skeleton & config | **Done** — `tools/fetch-submissions.py` + `tools/src/fetch_submissions.py`; `.env` keys; ledger + staging git-ignored |
 | 2 Pull via rsync | **Done** — `--files-from`-scoped rsync; **default = uploads since last run** (owner requirement 2026-12-11); `--since/--all` for backfills |
 | 3 Userdata retrieval | **Done** — single wp-cli query (log ⨝ userdata); TSV tolerant of tabs in free-text fields |
-| 4 Club matching | **Done** — normaliser, coverage floors, numeric-prefix hint, alias table (`data/reference/club-aliases.csv`, seeded with VPCOG alias set + Bellahouston/Irvine variants; VP-Glasgow confirmed as Victoria Park City of Glasgow 2026-12-11); validated against the 16 real uploads since 2026-11-01 (see dry-run output in the PR description) |
+| 4 Club matching | **Done** — normaliser, coverage floors, numeric-prefix hint, alias list in the `Aliases` column of `clubs.csv` (VPCOG set + Bellahouston/Irvine variants; VP-Glasgow confirmed as Victoria Park City of Glasgow, 2026-12-11); validated against the 16 real uploads since 2026-11-01 (dry-run: 15 match, 1 `.ods` skipped) |
 | 5 Staging & report | **Done** — `<club>.<stem>.xlsx`, collision-safe, `git add` (`--no-add` to skip), non-zero exit on unmatched |
 | 6 Tests & gates | **Done** — `tests/unit/test_fetch_submissions.py` (22 tests); full suite 398 passed; ruff clean; ty clean |
 | 7 Docs & PR | Guide + tools README updated 2026-12-11; PR pending |
 
 **Verified end-to-end (read-only, 2026-12-11):** `--since 2026-11-01 --dry-run`
-matched the 16 real uploads correctly (14 stageable, 1 unsupported `.ods`,
-1 genuinely unknown club). No data was written to the server or the repo.
+covered all 16 uploads since 2026-11-01: 15 would stage with correct clubs
+(incl. VPCOG→54 via alias), 1 skipped as `.ods`. No data was written to the
+server or the repo.
 
 ## Completion criteria
 
 - [x] `tools/fetch-submissions.py --dry-run` against the real server lists new
       uploads with correct club matches and changes nothing (2026-12-11:
-      16 uploads; 14 staged-ready, 1 unsupported `.ods`, 1 unknown club).
+      16 uploads; 15 staged-ready, 1 unsupported `.ods`).
 - [ ] A real run stages correctly-named files into
       `data/2026-27/<event>/club-submissions/`, stages them (`git status`
       shows A entries), and leaves unmatched files clearly reported.
 - [ ] Re-run is a no-op (ledger) unless new uploads appeared.
-- [ ] No contact emails or userdata persisted anywhere in the repo
-      (`git grep` clean); userdata appears only on stdout.
-- [ ] `uv run pytest`, `make lint`, `make typecheck` all green; no new ty
-      baseline entries.
+- [x] No contact emails or userdata persisted anywhere in the repo
+      (`git grep` clean — they flow memory → stdout only; the ledger stores
+      only filenames, hashes and club numbers); userdata appears only on stdout.
+- [x] `uv run pytest`, `make lint`, `make typecheck` all green; no new ty
+      baseline entries (400 passed; coverage 96.78%).
 - [ ] Guides updated; tool documented in `tools/README.md`.
 - [ ] Owner has run it once end-to-end on a real event.
 

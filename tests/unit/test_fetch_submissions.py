@@ -9,16 +9,16 @@ import pytest
 from tools.src import fetch_submissions as fs
 
 
-CLUBS_CSV = """Number,Club name,Website
-3,Bellahouston RR,https://www.bellahoustonroadrunners.co.uk/
-4,Inverclyde AC,https://www.inverclydeac.org.uk/
-7,Giffnock North AC,https://www.giffnocknorth.co.uk/
-9,Garscube Harriers,https://www.garscubeharriers.org.uk/
-17,Calderglen Harriers,https://example.org/17
-33,Irvine RC,https://example.org/33
-36,Larkhall YMCA,https://larkhallymcaharriers.org
-48,Springburn Harriers,https://www.springburnharriers.co.uk/
-53,Troon Tortoises,https://example.org/53
+CLUBS_CSV = """Number,Club name,Website,Aliases
+3,Bellahouston RR,https://www.bellahoustonroadrunners.co.uk/,bellahouston road runners|bella road runners
+4,Inverclyde AC,https://www.inverclydeac.org.uk/,
+7,Giffnock North AC,https://www.giffnocknorth.co.uk/,
+9,Garscube Harriers,https://www.garscubeharriers.org.uk/,
+17,Calderglen Harriers,https://example.org/17,
+33,Irvine RC,https://example.org/33,irvine running club
+36,Larkhall YMCA,https://larkhallymcaharriers.org,
+48,Springburn Harriers,https://www.springburnharriers.co.uk/,
+53,Troon Tortoises,https://example.org/53,
 """
 
 
@@ -81,6 +81,19 @@ class TestMatching:
     def test_camelcase_filename_tokens_split(self, clubs):
         m = fs.match_club(_club_upload(filename="SpringburnHarriers-2026.xlsx", club_name=""), clubs, {})
         assert m.club_number == 48
+
+
+class TestAliases:
+    def test_aliases_read_from_clubs_csv_column(self, tmp_path):
+        path = tmp_path / "clubs.csv"
+        path.write_text(CLUBS_CSV, encoding="utf-8")
+        aliases = fs.load_aliases(path)
+        assert aliases["bellahouston road runners"] == 3
+        assert aliases["bella road runners"] == 3
+        assert aliases["irvine running club"] == 33
+
+    def test_missing_file_gives_empty(self, tmp_path):
+        assert fs.load_aliases(tmp_path / "nope.csv") == {}
 
 
 class TestNormalise:
@@ -213,7 +226,6 @@ class TestEndToEnd:
         record = []
         monkeypatch.setattr(fs, "_run", self._fake_run_factory(TSV, fixture, monkeypatch, record))
         monkeypatch.setattr(fs, "DEFAULT_CLUBS_CSV", club_csv)
-        monkeypatch.setattr(fs, "DEFAULT_ALIASES_CSV", tmp_path / "missing-aliases.csv")
         monkeypatch.setattr(fs, "DEFAULT_STAGING", tmp_path / "staging")
 
         argv = [
@@ -260,7 +272,6 @@ class TestEndToEnd:
         tsv = "upld009\t1800000999\tCalderglen-Harriers-Paisley.xlsx\tCalderglen Harriers\tc@d.e\n"
         monkeypatch.setattr(fs, "_run", self._fake_run_factory(tsv, fixture, monkeypatch, record))
         monkeypatch.setattr(fs, "DEFAULT_CLUBS_CSV", club_csv)
-        monkeypatch.setattr(fs, "DEFAULT_ALIASES_CSV", tmp_path / "missing-aliases.csv")
         monkeypatch.setattr(fs, "dotenv_values", lambda *a, **k: {})
         argv = [
             "--season", "2026-27", "--event", "99", "--since", "2027-01-01",

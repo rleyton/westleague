@@ -48,7 +48,8 @@ DEFAULT_WPCLI = "/usr/bin/wp"
 DEFAULT_TABLE_PREFIX = "wp_west_"
 
 DEFAULT_CLUBS_CSV = REPO_ROOT / "data" / "reference" / "clubs.csv"
-DEFAULT_ALIASES_CSV = REPO_ROOT / "data" / "reference" / "club-aliases.csv"
+# Club aliases live in the "Aliases" column of data/reference/clubs.csv
+# (pipe-separated), keyed off the club number.
 DEFAULT_LEDGER = REPO_ROOT / ".fetch-submissions-ledger.json"
 DEFAULT_STAGING = REPO_ROOT / ".fetch-staging"
 
@@ -140,7 +141,7 @@ def load_config(args: argparse.Namespace, env_file: dict[str, str | None] | None
         "ledger": Path(args.ledger or get("FETCH_SUBMISSIONS_LEDGER", str(DEFAULT_LEDGER))),
         "staging": Path(args.staging_dir or get("FETCH_SUBMISSIONS_STAGING", str(DEFAULT_STAGING))),
         "clubs_csv": Path(get("FETCH_SUBMISSIONS_CLUBS_CSV", str(DEFAULT_CLUBS_CSV))),
-        "aliases_csv": Path(get("FETCH_SUBMISSIONS_ALIASES_CSV", str(DEFAULT_ALIASES_CSV))),
+
         "target_root": Path(getattr(args, "target_root", None) or REPO_ROOT),
         "dry_run": args.dry_run,
         "no_add": args.no_add,
@@ -298,16 +299,24 @@ def load_clubs(csv_path: Path) -> list[tuple[int, str]]:
 
 
 def load_aliases(csv_path: Path) -> dict[str, int]:
-    """alias (normalised) -> club number. Missing file is fine."""
+    """Aliases from the `Aliases` column of clubs.csv (pipe-separated).
+
+    Returns {normalised alias: club number}. A missing file yields no aliases;
+    a clubs.csv without the column yields none either.
+    """
     aliases: dict[str, int] = {}
     if not csv_path.exists():
         return aliases
     with open(csv_path, newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
-            alias, club = (row.get("alias") or "").strip(), (row.get("club") or "").strip()
-            if not alias or not club.isdigit():
+            raw = (row.get("Aliases") or "").strip()
+            number = (row.get("Number") or "").strip()
+            if not raw or not number.isdigit():
                 continue
-            aliases[normalise(alias)] = int(club)
+            for alias in raw.split("|"):
+                alias = normalise(alias)
+                if alias:
+                    aliases[alias] = int(number)
     return aliases
 
 
@@ -484,7 +493,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     cfg = load_config(args)
     clubs = load_clubs(cfg["clubs_csv"])
-    aliases = load_aliases(cfg["aliases_csv"])
+    aliases = load_aliases(cfg["clubs_csv"])
     club_numbers = {n for n, _ in clubs}
     club_by_number = dict(clubs)
     mappings = _parse_mappings(args.mappings)
