@@ -1,0 +1,32 @@
+# Control file for automated results generation in CI
+# (docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
+#
+# This file lists the Seasons/Events that CI must NEVER auto-process.
+# The default is PERMISSIVE: an Event whose Submissions
+# (data/<season>/<event>/club-submissions/) or Adjustments
+# (data/adjustments/<season>/<event>/) change IS processed unless it is
+# listed here.
+#
+# - New Seasons need no entry: they start working as soon as their
+#   submission workbooks are tracked (the .gitignore exception).
+# - Offboarding (archiving) a Season means adding an entry here in the same
+#   change.
+#
+# Each [[exclude]] entry is a whole Season; add an `events` list to exclude
+# specific Events of a Season only (values may be numbers or strings).
+#
+# [[exclude]]
+# season = "2026-27"
+# events = [1]
+
+[[exclude]]
+season = "2022-23"
+
+[[exclude]]
+season = "2023-24"
+
+[[exclude]]
+season = "2024-25"
+
+[[exclude]]
+season = "2025-26"

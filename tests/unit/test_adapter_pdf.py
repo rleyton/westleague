@@ -45,9 +45,11 @@ def _fake_from_file_with_metadata(html, output, options=None):
 class TestGetOptions:
     """Tests for get_options function"""
 
-    def test_returns_pdf_options_with_header_and_footer(self):
+    def test_returns_pdf_options_with_header_and_footer(self, monkeypatch):
         """Should build wkhtmltopdf options carrying the header and a
-        timestamped footer"""
+        timestamped footer (the timestamp is pinned on explicitly — the
+        ambient .env must not leak in; CI runs with it off)"""
+        monkeypatch.setattr(adapter_pdf, "PDF_FOOTER_TIMESTAMP", True)
         options = adapter_pdf.get_options(header="Test header")
 
         assert options["page-size"] == "A4"

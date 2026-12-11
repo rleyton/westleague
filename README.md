@@ -84,7 +84,7 @@ The results are served from this repository via [GitHub Pages](https://docs.gith
 - Publishing happens via GitHub's built-in **`pages build and deployment`** workflow (`dynamic/pages/pages-build-deployment`), which runs automatically on every push to `main` — you can see it in the Actions tab. It is managed by GitHub, not defined as a workflow file in this repository (the only workflow file here is `.github/workflows/test.yml`, which runs the test suite and the lint/type gates).
 - The site content is whatever is committed to `main`: the built-in workflow runs Jekyll over the repo (`404.html` at the repo root carries Jekyll front matter) and deploys the result.
 - The generated results under `results/provisional/**` are therefore committed artefacts: once pushed to `main`, they are live on the site.
-- Automating results *generation* in CI (regenerating results when submissions land) is a separate, not-yet-implemented piece of work — see [docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md](./docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md).
+- Automating results *generation* in CI is the [`Generate results` workflow](./.github/workflows/results.yml): when submissions (or adjustments) land on a branch, it regenerates the event's results — CSVs, markdown, HTML and PDFs — and the event block above, commits them back to the branch, and opens a PR to `main`; merging that PR publishes via Pages. Seasons/Events it must never touch are excluded in [`ci-control.toml`](./ci-control.toml) (anything unlisted *is* processed — previous seasons are listed). Plan and dry-run evidence: [docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](./docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
 
 ## Reference data
 

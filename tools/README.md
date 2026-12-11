@@ -19,16 +19,16 @@
   * Run: `tools/process-results.py` and review initial output
     * Add adjustments if required
     * Review initial errors, eg. Time sequence/transcription issues, correct and re-download/process
-    * PDF outputs need a `wkhtmltopdf`-compatible executable (eg. PDFKiln on macOS); set `GENERATE_PDF=false` in `.env` to skip them where none exists (eg. CI, Windows)
+    * PDF outputs need a `wkhtmltopdf`-compatible executable (eg. PDFKiln on macOS; on Linux install it from the distro — see [docs/LINUX.md](../docs/LINUX.md); on Windows there is no shim — see [docs/WINDOWS.md](../docs/WINDOWS.md)); set `GENERATE_PDF=false` in `.env` to skip them where none exists
     * Set `PDF_FOOTER_TIMESTAMP=false` in `.env` to drop the footer's updated-time stamp, so regenerated PDFs are byte-identical between runs
 
 ## For totals across season
 
 * Run: `tools/team-results.py`
 
-## Future direction
+## Automated in CI
 
-* Submission workbooks are now tracked, so a future initiative could run events incrementally on GitHub as club submissions arrive (a workflow triggered on changes under `data/*/*/club-submissions/`). Deliberately out of scope for now; today's layout is its prerequisite. Options and a recommendation: [docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md](../docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md)
+* The `Generate results` workflow ([`.github/workflows/results.yml`](../.github/workflows/results.yml)) regenerates an event's results (PDFs included) and the README event block when submissions (`data/*/*/club-submissions/`) or adjustments land on a branch, commits them back to the branch and opens a PR to `main` (merge = publish via Pages). Controlled by exclusion via [`ci-control.toml`](../ci-control.toml) — anything unlisted is processed. Plan and evidence: [docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](../docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md)
 
 # Outline intent
 
