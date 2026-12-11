@@ -77,6 +77,13 @@ jobs:
           apt-get update
           apt-get install -y git jq gh curl ca-certificates wkhtmltopdf
           git --version && jq --version && gh --version && wkhtmltopdf --version
+          # Job-container gotcha: the workspace is owned by the host runner's
+          # uid, so git calls in OUR steps hit the confused message
+          # "error: Could not access '<sha>'" (dubious ownership).
+          # actions/checkout writes its own temporary safe.directory; ours
+          # has to live in HOME for the run steps. Reproduced in an
+          # ubuntu:24.04 container, dry-run 2026-12-11.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Checkout
         uses: actions/checkout@v7
