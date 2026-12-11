@@ -307,6 +307,22 @@ actionlint-clean)
 - **Follow-ups (not in scope)**
   - Tie-break rule league review (carried from round 1) — gates any future
     auto-merge.
+  - **PDF engine deprecation** (owner question, 2026-12-11): both layers of
+    the PDF stack are unmaintained — `pdfkit` (v1.0.0, Nov 2021, dormant;
+    but a nearly trivial subprocess wrapper, so it keeps working) and
+    `wkhtmltopdf` beneath it (upstream archived 2023; engine frozen at
+    0.12.6, 2020, Qt WebKit era). Practical exposure is low: we render our
+    own static HTML, and distro packages keep the binary installable
+    (verified on Ubuntu 24.04 for this workflow). The natural successor is
+    **WeasyPrint** (pure-Python, actively maintained, paged-media CSS
+    headers/footers) at the `adapter_pdf.py` seam; any migration must
+    reproduce the PDF set and keep byte-stability (the pypdf re-merge
+    applies regardless). Owner decision; not this round.
+  - **Pages + Liquid gotcha:** GitHub Pages runs Jekyll/Liquid over every
+    Markdown file, so GitHub's expression syntax (dollar + double-brace)
+    appearing verbatim in a Markdown sketch broke the site build
+    (hotfix PR #75). Phase 6 adds an AGENTS.md Important-Notes bullet:
+    keep expression syntax in workflow YAML, never in Markdown.
   - GitHub App token if bot PRs should ever carry normal CI checks.
   - Fork-PR handling — unneeded while the flow is owner-driven.
   - `PROCESS_YEAR` → Season naming mismatch: tracked in
