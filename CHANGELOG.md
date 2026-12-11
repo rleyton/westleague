@@ -14,6 +14,9 @@ the per-season READMEs (`README.*.md`).
 
 ## [Unreleased]
 
+### Changed
+- `AGENTS.md` pruned for accuracy and single-source-of-truth: duplicated quality/coverage/Python-3.14 notes removed (the Code quality section is now the one place they live), the CI results bullet points at its runbook, and stale `dec2027` example fixed.
+
 ## [2026-12-11] - Automated results and developer documentation
 
 ### Added
