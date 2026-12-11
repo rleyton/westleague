@@ -2,24 +2,24 @@
 Unit tests for tools/src/utils_functions.py
 """
 from tools.src.utils_functions import (
-    fetch_events_from_dir,
+    fetch_races_from_dir,
     fetch_volunteers_from_dir,
     fetch_events,
     fetch_results_filenames
 )
 
 
-class TestFetchEventsFromDir:
-    """Tests for fetch_events_from_dir function"""
+class TestFetchRacesFromDir:
+    """Tests for fetch_races_from_dir function"""
 
     def test_returns_none_when_dir_is_none(self):
         """Should return None when no directory provided"""
-        result = fetch_events_from_dir(None)
+        result = fetch_races_from_dir(None)
         assert result is None
 
     def test_returns_empty_list_when_no_meta_files(self, tmp_path):
         """Should return empty list when directory has no .meta.csv files"""
-        result = fetch_events_from_dir(str(tmp_path))
+        result = fetch_races_from_dir(str(tmp_path))
         assert result == []
 
     def test_returns_event_names_from_meta_files(self, tmp_path):
@@ -29,7 +29,7 @@ class TestFetchEventsFromDir:
         (tmp_path / "event2.meta.csv").touch()
         (tmp_path / "event3.meta.csv").touch()
 
-        result = fetch_events_from_dir(str(tmp_path))
+        result = fetch_races_from_dir(str(tmp_path))
 
         assert len(result) == 3
         assert "event1" in result
@@ -42,7 +42,7 @@ class TestFetchEventsFromDir:
         (tmp_path / "results.csv").touch()
         (tmp_path / "data.txt").touch()
 
-        result = fetch_events_from_dir(str(tmp_path))
+        result = fetch_races_from_dir(str(tmp_path))
 
         assert len(result) == 1
         assert result[0] == "event1"
@@ -51,7 +51,7 @@ class TestFetchEventsFromDir:
         """Should handle complex filenames and extract first part"""
         (tmp_path / "complex_event_name.meta.csv").touch()
 
-        result = fetch_events_from_dir(str(tmp_path))
+        result = fetch_races_from_dir(str(tmp_path))
 
         assert result == ["complex_event_name"]
 
@@ -151,13 +151,13 @@ class TestFetchResultsFilenames:
         assert len(result) == 2
 
         # Check first result
-        assert result[0]["eventname"] == "U12"
+        assert result[0]["racename"] == "U12"
         assert result[0]["agecat"] == "M"
         assert result[0]["gender"] == "team"
         assert "U12.M.team.results.csv" in result[0]["filename"]
 
         # Check second result
-        assert result[1]["eventname"] == "U14"
+        assert result[1]["racename"] == "U14"
         assert result[1]["agecat"] == "F"
         assert result[1]["gender"] == "team"
 
@@ -170,7 +170,7 @@ class TestFetchResultsFilenames:
         result = fetch_results_filenames(str(tmp_path))
 
         assert len(result) == 1
-        assert result[0]["eventname"] == "U12"
+        assert result[0]["racename"] == "U12"
 
     def test_handles_complex_event_names(self, tmp_path):
         """Should handle event names with underscores"""
@@ -179,7 +179,7 @@ class TestFetchResultsFilenames:
         result = fetch_results_filenames(str(tmp_path))
 
         assert len(result) == 1
-        assert result[0]["eventname"] == "U20-Senior-Masters_Combined"
+        assert result[0]["racename"] == "U20-Senior-Masters_Combined"
         assert result[0]["agecat"] == "SENIOR"
         assert result[0]["gender"] == "team"
 

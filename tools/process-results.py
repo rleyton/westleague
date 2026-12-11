@@ -3,7 +3,7 @@ import logging
 import datetime
 from src.utils_consts import (
     EXT_TIMES,
-    EXT_PLACES,
+    EXT_POSITIONS,
     EXT_META,
     EXT_ADJUSTMENTS,
     EXT_CSV,
@@ -13,17 +13,17 @@ from src.utils_consts import (
     PDF_DIR,
 )
 from src.adapter_pdf import generate_pdf, combined_pdf, generate_single_pdf
-from src.utils_functions import fetch_events_from_dir, fetch_volunteers_from_dir
+from src.utils_functions import fetch_races_from_dir, fetch_volunteers_from_dir
 from src.adapter_gender import gender_process
-from src.adapter_team import process_teams, load_team_submissions
+from src.adapter_team import process_clubs, load_club_submissions
 from src.adapter_results import (
     results_merge,
     tidy_results,
     merge_runners,
-    get_missing_teams,
+    get_missing_clubs,
 )
 from src.adapter_times import adjust_times
-from src.adapter_places import adjust_places, process_final_results
+from src.adapter_positions import adjust_positions, process_final_results
 from src.adapter_points import calculate_competition_points
 from src.adapter_json import json_write
 from src.adapter_format import export_results, get_html
@@ -55,7 +55,7 @@ results = {}
 resultsHTML = {}
 teamResults = {}
 ageCatResults = {}
-missingTeams = set()
+missingClubs = set()
 eventMeta = {}
 index = []
 eventTotalParticipants = 0
@@ -64,9 +64,9 @@ pdfs = []
 
 logging.info(f"Processing: {DATA_DIR}")
 
-# for each event we have files for
-for event in sorted(fetch_events_from_dir(DATA_DIR)):
-    logging.debug(f"Processing: {event}")
+# for each race we have files for
+for race in sorted(fetch_races_from_dir(DATA_DIR)):
+    logging.debug(f"Processing: {race}")
 
     clubSubmissions = None
 
@@ -75,112 +75,114 @@ for event in sorted(fetch_events_from_dir(DATA_DIR)):
     # Check if we have adjustments
     try:
         record["adjustments"] = pd.read_csv(
-            ADJUSTMENTS_DIR + "/" + event + EXT_ADJUSTMENTS + EXT_CSV
+            ADJUSTMENTS_DIR + "/" + race + EXT_ADJUSTMENTS + EXT_CSV
         )
     except FileNotFoundError:
         record["adjustments"] = None
-        logging.debug(f"No adjustments for {event}")
+        logging.debug(f"No adjustments for {race}")
 
     # apply the adjustments
     record["times"] = adjust_times(
-        pd.read_csv(DATA_DIR + "/" + event + EXT_TIMES + EXT_CSV),
+        pd.read_csv(DATA_DIR + "/" + race + EXT_TIMES + EXT_CSV),
         adjustments=record["adjustments"],
     )
 
-    # read the csv, and build a places (finish order) DataFrame
-    record["places"] = process_teams(
-        adjust_places(
+    # read the csv, and build a finish-order DataFrame (the "places" artefact)
+    record["places"] = process_clubs(
+        adjust_positions(
             gender_process(
-                pd.read_csv(DATA_DIR + "/" + event + EXT_PLACES + EXT_CSV),
+                pd.read_csv(DATA_DIR + "/" + race + EXT_POSITIONS + EXT_CSV),
                 genderdf=genders,
             ),
             adjustments=record["adjustments"],
         ),
-        teamdf=teams,
+        clubdf=teams,
     )
 
     # Load the meta record
-    record["meta"] = pd.read_csv(DATA_DIR + "/" + event + EXT_META + EXT_CSV)
+    record["meta"] = pd.read_csv(DATA_DIR + "/" + race + EXT_META + EXT_CSV)
 
-    # Build a team submissions (finish order, per club) DataFrame
-    clubSubmissions = load_team_submissions(event=event)
+    # Build the club submissions (finish order, per club) DataFrame
+    clubSubmissions = load_club_submissions(race=race)
 
     if clubSubmissions is None:
-        logging.error(f"No club submissions for {event}")
-        
+        logging.error(f"No club submissions for {race}")
+
     # Do the main results processing:
     #  * Join the times to the finish order
     #  * Apply the club names to the resulting data frame
     #  * do some tidy-up
     try:
-        results[event] = process_final_results(
+        results[race] = process_final_results(
             tidy_results(
                 merge_runners(
                     results_merge(times=record["times"], places=record["places"]),
                     clubSubmissions=clubSubmissions,
-                    event=event,
+                    race=race,
                 )
             ),
             adjustments=record["adjustments"],
         )
     except Exception as e:
-        raise Exception(f"Problem processing event {event}: {e}")
+        raise Exception(f"Problem processing race {race}: {e}")
 
-    eventMissingTeams = set(
-        get_missing_teams(results=results[event], submissions=clubSubmissions)
+    raceMissingClubs = set(
+        get_missing_clubs(results=results[race], submissions=clubSubmissions)
     )
-    if len(eventMissingTeams) > 0:
-        logging.warning(f"Event submissions for {event}: {eventMissingTeams}")
-        missingTeams = missingTeams.union(eventMissingTeams)
+    if len(raceMissingClubs) > 0:
+        logging.warning(f"Race submissions for {race}: {raceMissingClubs}")
+        missingClubs = missingClubs.union(raceMissingClubs)
 
     # Now we have a results DataFrame, so process the competition results
-    (racemeta, teamResults[event], ageCatResults[event]) = calculate_competition_points(
-        results=results[event], teams=teams, event=event
+    (racemeta, teamResults[race], ageCatResults[race]) = calculate_competition_points(
+        results=results[race], teams=teams, race=race
     )
 
     # Produce the CSV outputs
 
-    # core results
-    if results[event] is not None:
+    # core results (the "event results" artefact suffix is unchanged)
+    if results[race] is not None:
         resultsPages = export_results(
-            results=results[event], base_file_name=event, suffix=".event.results"
+            results=results[race], base_file_name=race, suffix=".event.results"
         )
+        # the index keys below ("event", "competition") are the published column
+        # names of results index.html — unchanged artefacts
         index.append(
             {
-                "event": event,
+                "event": race,
                 "competition": "n/a",
                 "gender": "all",
                 "results": get_html(resultsPages),
             }
         )
     else:
-        raise Exception(f"Unexpectedly no merged results for event {event}")
+        raise Exception(f"Unexpectedly no merged results for race {race}")
 
     eventTotalParticipants += racemeta["totals"]["participants"]
 
     # ageCategory specific results
-    if ageCatResults[event] is not None:
-        for gender in ageCatResults[event]:
+    if ageCatResults[race] is not None:
+        for gender in ageCatResults[race]:
             resultsHTML[gender] = {}
-            for competition in ageCatResults[event][gender]:
+            for ageCat in ageCatResults[race][gender]:
                 # only write files if any data
-                if len(ageCatResults[event][gender][competition]) > 0:
+                if len(ageCatResults[race][gender][ageCat]) > 0:
                     baseFileName = (
-                        event + "." + competition + "." + GENDER_COMPETITION_MAP[gender]
+                        race + "." + ageCat + "." + GENDER_COMPETITION_MAP[gender]
                     )
                     ageCatResultsPage = export_results(
-                        results=ageCatResults[event][gender][competition],
+                        results=ageCatResults[race][gender][ageCat],
                         base_file_name=baseFileName,
                         suffix=".agecat.results",
                     )
-                    resultsHTML[gender][competition] = (
+                    resultsHTML[gender][ageCat] = (
                         RESULTS_DIR + "/html/" + get_html(ageCatResultsPage)
                     )
 
                     index.append(
                         {
-                            "event": event,
-                            "competition": competition,
+                            "event": race,
+                            "competition": ageCat,
                             "gender": gender,
                             "results": get_html(ageCatResultsPage),
                         }
@@ -188,32 +190,32 @@ for event in sorted(fetch_events_from_dir(DATA_DIR)):
                     logging.info("Wrote: " + get_html(ageCatResultsPage))
 
     # team results
-    if teamResults[event] is not None:
-        for gender in teamResults[event]:
+    if teamResults[race] is not None:
+        for gender in teamResults[race]:
 
             if gender not in totalGenderParticipants:
                 totalGenderParticipants[gender] = 0
 
-            for competition in teamResults[event][gender]:
-                if competition not in eventMeta:
-                    eventMeta[competition] = {}
+            for ageCat in teamResults[race][gender]:
+                if ageCat not in eventMeta:
+                    eventMeta[ageCat] = {}
 
-                eventMeta[competition][gender] = racemeta[competition][gender]
+                eventMeta[ageCat][gender] = racemeta[ageCat][gender]
                 # for n_gender in racemeta["totals"]["gender"]:
-                #     if n_gender in competition[n_gender]:
-                #         eventMeta[competition][n_gender]["breakout"]=racemeta["totals"]["gender"][n_gender]
+                #     if n_gender in ageCat[n_gender]:
+                #         eventMeta[ageCat][n_gender]["breakout"]=racemeta["totals"]["gender"][n_gender]
 
-                if competition != "OVERALL":
-                    totalGenderParticipants[gender] += racemeta[competition][gender][
+                if ageCat != "OVERALL":
+                    totalGenderParticipants[gender] += racemeta[ageCat][gender][
                         "participants"
                     ]
 
                 baseFileName = (
-                    event + "." + competition + "." + GENDER_COMPETITION_MAP[gender]
+                    race + "." + ageCat + "." + GENDER_COMPETITION_MAP[gender]
                 )
 
                 resultPages = export_results(
-                    results=teamResults[event][gender][competition],
+                    results=teamResults[race][gender][ageCat],
                     base_file_name=baseFileName,
                     suffix=".team.results",
                 )
@@ -221,9 +223,9 @@ for event in sorted(fetch_events_from_dir(DATA_DIR)):
                 if GENERATE_PDF:
                     pdfs.append(
                         generate_pdf(
-                            competition=competition,
+                            ageCat=ageCat,
                             gender=gender,
-                            resultshtml=resultsHTML[gender][competition],
+                            resultshtml=resultsHTML[gender][ageCat],
                             teamhtml=RESULTS_DIR + "/html/" + get_html(resultPages),
                             prefix=f"{event_year}, Event #{event_number} ",
                         )
@@ -231,8 +233,8 @@ for event in sorted(fetch_events_from_dir(DATA_DIR)):
 
                 index.append(
                     {
-                        "event": event,
-                        "competition": competition,
+                        "event": race,
+                        "competition": ageCat,
                         "gender": gender,
                         "results": get_html(resultPages),
                     }
@@ -240,7 +242,7 @@ for event in sorted(fetch_events_from_dir(DATA_DIR)):
                 logging.info("Wrote: " + get_html(resultPages))
     else:
         raise Exception(
-            f"Unexpectedly no merged results for team results in event {event}"
+            f"Unexpectedly no merged results for team results in race {race}"
         )
 
 logging.info(f"Finished processing: {DATA_DIR}")
@@ -257,7 +259,7 @@ json_write(
     filename=RESULTS_DIR + "/" + "meta.json",
 )
 
-missing = pd.DataFrame({"team": list(missingTeams)})
+missing = pd.DataFrame({"team": list(missingClubs)})
 
 
 theMissingTeams = missing.join(

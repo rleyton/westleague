@@ -11,18 +11,18 @@ from .utils_consts import (
 )
 
 
-def get_team_counters(ageCat):
+def get_club_counters(ageCat):
     if ageCat in AgeCatCounterOverrides:
         return AgeCatCounterOverrides[ageCat]
     else:
         return DEFAULT_COUNTERS
 
 
-def get_competition_agecats(event):
+def get_race_agecats(race):
     # from eg. U20-Senior-Masters_Combined
     # return a list of agecats in upper case
-    if event is not None:
-        agepart = event.upper().split("_")[0]
+    if race is not None:
+        agepart = race.upper().split("_")[0]
 
         if "-" in agepart:
             agecats = agepart.split("-")
@@ -34,18 +34,18 @@ def get_competition_agecats(event):
             agecats.remove("MASTERS")
             agecats.append("MASTER")
 
-        # we have a special case for seniors with the overall competition
+        # we have a special case for seniors with the overall age category
         if "SENIOR" in agecats:
             agecats.append(OVERALL)
 
         return agecats
     else:
-        raise Exception("get_competition_agecats: event is None")
+        raise Exception("get_race_agecats: race is None")
 
 
-def extract_team_results(results, team):
+def extract_club_results(results, club):
     # we want a DataFrame back
-    return results[results["clubnumber"] == team]
+    return results[results["clubnumber"] == club]
 
 
 def extract_filtered_results(results=None, ageCat=None, gender=None):
@@ -75,42 +75,44 @@ def extract_filtered_results(results=None, ageCat=None, gender=None):
     return genderResults
 
 
-def calculate_team_points(team, teamResults, maxCounters, penaltyPoints):
+def calculate_club_points(club, clubResults, maxCounters, penaltyPoints):
     # sum up the points for first N counters
-    countingResults = teamResults.head(maxCounters)
+    countingResults = clubResults.head(maxCounters)
 
     # how many results?
-    teamCounters = len(countingResults)
+    clubCounters = len(countingResults)
 
     # what were the finisher positions
-    teamFinishers = ",".join(
-        teamResults.head(maxCounters)["position"].astype("string").values.tolist()
+    clubFinishers = ",".join(
+        clubResults.head(maxCounters)["position"].astype("string").values.tolist()
     )
-    totalFinishers = len(teamResults)
-    # base team points
-    teamPoints = countingResults["position"].sum()
+    totalFinishers = len(clubResults)
+    # base club points
+    clubPoints = countingResults["position"].sum()
 
-    teamPenalty = 0
-    if teamCounters < maxCounters:
+    clubPenalty = 0
+    if clubCounters < maxCounters:
         # fewer than the maxCounters, so calculate penalty
-        teamPenalty = (maxCounters - teamCounters) * penaltyPoints
+        clubPenalty = (maxCounters - clubCounters) * penaltyPoints
 
     teamResult = {
-        "team": team,
-        "finisherPositions": teamFinishers,
-        "teamPoints": teamPoints,
-        "penaltyPoints": teamPenalty,
-        "totalPoints": teamPoints + teamPenalty,
+        "team": club,
+        "finisherPositions": clubFinishers,
+        "teamPoints": clubPoints,
+        "penaltyPoints": clubPenalty,
+        "totalPoints": clubPoints + clubPenalty,
         "totalFinishers": totalFinishers,
     }
+    # the dict keys above are committed-artefact column names (teamPoints &c.) —
+    # they change only with the artefact-rename decision
     # return a tuple of total points, counters used, and penalty part
-    # return (countingResults.sum()+teamPenalty, teamCounters, teamPenalty)
-    df = pd.DataFrame(teamResult, index=[team])
+    # return (countingResults.sum()+clubPenalty, clubCounters, clubPenalty)
+    df = pd.DataFrame(teamResult, index=[club])
     return df
 
 
-def calculate_competition_points(results, teams, event):
-    competitionAgeCats = get_competition_agecats(event)
+def calculate_competition_points(results, teams, race):
+    competitionAgeCats = get_race_agecats(race)
 
     competitionPoints = {}
     # reference = { 'penalty':{}, 'participants':{}, 'counters':{}}
@@ -129,14 +131,14 @@ def calculate_competition_points(results, teams, event):
         # reference['participants'][gender] = {}
         # for each age category in each set of results
         for ageCat in competitionAgeCats:
-            logging.info(f"Processing {gender}:{ageCat} in {event}")
+            logging.info(f"Processing {gender}:{ageCat} in {race}")
 
             if ageCat not in reference:
                 reference[ageCat] = {}
 
             reference[ageCat][gender] = {}
 
-            maxCounters = get_team_counters(ageCat=ageCat)
+            maxCounters = get_club_counters(ageCat=ageCat)
 
             competitionPoints[gender][ageCat] = None
 
@@ -167,20 +169,22 @@ def calculate_competition_points(results, teams, event):
                 ageCatResults.groupby("clubnumber").count()["position"].to_dict()
             )
 
-            # Work through all the teams we know about
-            for team in teams.index:
+            # Work through all the clubs we know about
+            for club in teams.index:
                 # get their results
-                teamResults = extract_team_results(ageCatResults, team)
+                clubResults = extract_club_results(ageCatResults, club)
 
                 # work out their points, and how many constituted
-                teamResult = calculate_team_points(
-                    team=team,
-                    teamResults=teamResults,
+                clubResult = calculate_club_points(
+                    club=club,
+                    clubResults=clubResults,
                     maxCounters=maxCounters,
                     penaltyPoints=penaltyPoints,
                 )
 
                 # note the gender of the final results so it appears in final
+                # (the "team"-keyed dict below holds artefact column names)
+                teamResult = clubResult
                 teamResult["gender"] = gender
 
                 if competitionPoints[gender][ageCat] is None:
@@ -190,8 +194,9 @@ def calculate_competition_points(results, teams, event):
                         [competitionPoints[gender][ageCat], teamResult], ignore_index=0
                     )
 
-            # Sort by total points, breaking ties on club number ("team") so the
-            # row order is a pure function of the data. Previously this sorted on
+            # Sort by total points, breaking ties on club number (the "team"
+            # column) so the row order is a pure function of the data. Previously
+            # this sorted on
             # "totalPoints" alone with pandas' unstable quicksort, so tied clubs
             # came out in an arbitrary, environment-dependent order (this made the
             # committed results non-reproducible and broke the regression test in

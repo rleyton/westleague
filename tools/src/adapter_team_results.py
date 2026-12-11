@@ -4,29 +4,30 @@ from .utils_functions import fetch_results_filenames
 import logging
 
 
-def load_team_results(dir: str | None = None):
-    teamResults = fetch_results_filenames(dir)
+def load_club_results(dir: str | None = None):
+    # reads the per-race committed artefact files (".team.results.csv" stems)
+    clubResultFiles = fetch_results_filenames(dir)
     eventResults = {}
-    for race in teamResults:
+    for race in clubResultFiles:
         logging.info(f"Loading {race['filename']}")
-        teamResult = pd.read_csv(race["filename"])
+        clubResult = pd.read_csv(race["filename"])
         if race["agecat"] not in eventResults:
             eventResults[race["agecat"]] = {}
-        eventResults[race["agecat"]][race["gender"]] = teamResult
+        eventResults[race["agecat"]][race["gender"]] = clubResult
 
     return eventResults
 
 
 def extract_race_results(
-    allEvents: dict | None = None, requiredCompetition: str | None = None, requiredGender: str | None = None
+    allEvents: dict | None = None, requiredAgeCat: str | None = None, requiredGender: str | None = None
 ):
     """Fetch ALL of the relevant races from the structure, return as list"""
     results = {}
     for event in allEvents:
         try:
-            results[event] = allEvents[event][requiredCompetition][requiredGender]
+            results[event] = allEvents[event][requiredAgeCat][requiredGender]
         except KeyError:
-            logging.error(f"No results found for {requiredCompetition}:{requiredGender}")
+            logging.error(f"No results found for {requiredAgeCat}:{requiredGender}")
             
     return results
 
@@ -34,7 +35,7 @@ def extract_race_results(
 def calculate_team_standings(
     raceResults: dict | None = None,
     eventMeta: dict | None = None,
-    competition: str | None = None,
+    ageCat: str | None = None,
     gender: str | None = None,
 ):
     """For the results we have, roll up the results"""
@@ -54,7 +55,7 @@ def calculate_team_standings(
     clubParticipationColumns = ["club", "participations"]
     clubParticipations = None
     for race in raceResults:
-        raceMeta = eventMeta[race]["races"][competition][gender]
+        raceMeta = eventMeta[race]["races"][ageCat][gender]
 
         participantMeta = pd.DataFrame(
             raceMeta["clubparticipation"].items(), columns=clubParticipationColumns
@@ -77,8 +78,11 @@ def calculate_team_standings(
         results["Total"] = results["Total"] + results.iloc[:, race - 1].astype(int)
 
     totalParticipations = clubParticipations.groupby(["club"], as_index=False).sum()
+    # the "competition"/"gender" columns below are committed artefact column
+    # names (published participation breakouts); the ageCat values they hold
+    # change only with the artefact decision
     totalParticipations["competition"], totalParticipations["gender"] = [
-        competition,
+        ageCat,
         gender,
     ]
     # Sort by total, breaking ties on club number (the index) so the row order

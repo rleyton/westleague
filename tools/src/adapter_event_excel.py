@@ -45,7 +45,7 @@ from .utils_consts import (
     META_IMPLICIT_GENDER_KEY,
     RESULT_RECORD_ROW,
     RESULT_TIME_COL,
-    RESULT_TEAM_COL,
+    RESULT_CLUB_CODE_COL,
     RESULT_GENDER_COL,
 )
 
@@ -199,7 +199,7 @@ def load_result_finishers(sheet: Worksheet | None = None, implicitGender: str | 
     returnTimes = None
     if sheet is not None:
         returnTimes = []
-        teamColumn = column_index_from_string(RESULT_TEAM_COL)
+        teamColumn = column_index_from_string(RESULT_CLUB_CODE_COL)
         genderColumn = column_index_from_string(RESULT_GENDER_COL)
         for rowNum in range(RESULT_RECORD_ROW, sheet.max_row + 1):
             team = normalise_cell(sheet.cell(row=rowNum, column=teamColumn).value)

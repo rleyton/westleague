@@ -12,11 +12,12 @@ OVERALL = "OVERALL"
 
 RESULT_RECORD_ROW = 11
 RESULT_TIME_COL = "D"
-RESULT_TEAM_COL = "G"
+# Result-sheet column holding the Club Code (club number + gender letter suffix)
+RESULT_CLUB_CODE_COL = "G"
 RESULT_GENDER_COL = "H"
 
 
-# Where to find which competition in the submission spreadsheet
+# Where to find each race in the submission spreadsheet
 SheetColumns = {
     "U12_Girls": 1,
     "U12_Boys": 3,
@@ -56,7 +57,9 @@ DataStart = 10
 
 
 EXT_TIMES = ".times"
-EXT_PLACES = ".places"
+# NOTE: the stem is an artefact name embedded in committed data; rename happens
+# with the artefact decision, not here
+EXT_POSITIONS = ".places"
 EXT_META = ".meta"
 EXT_CSV = ".csv"
 EXT_ADJUSTMENTS = ".adjustments"

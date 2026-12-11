@@ -34,9 +34,9 @@ def do_html_to_pdf(file, html, summary):
     pdfkit.from_file(html, filename, options=get_options(header=summary))
 
 
-def generate_pdf(competition, gender, resultshtml, teamhtml, prefix=None):
+def generate_pdf(ageCat, gender, resultshtml, teamhtml, prefix=None):
     gender_full = GENDER_COMPETITION_MAP[gender]
-    output_file = RESULTS_DIR + PDF_DIR + f"/{competition}-{gender}.pdf"
+    output_file = RESULTS_DIR + PDF_DIR + f"/{ageCat}-{gender}.pdf"
     result_file = tempfile.NamedTemporaryFile(
         suffix=".pdf",
     )
@@ -49,12 +49,12 @@ def generate_pdf(competition, gender, resultshtml, teamhtml, prefix=None):
     do_html_to_pdf(
         file=result_file,
         html=resultshtml,
-        summary=f"{prefix}{competition} {gender_full} - race results",
+        summary=f"{prefix}{ageCat} {gender_full} - race results",
     )
     do_html_to_pdf(
         file=team_file,
         html=teamhtml,
-        summary=f"{prefix}{competition} {gender_full} - team results",
+        summary=f"{prefix}{ageCat} {gender_full} - team results",
     )
 
     writer = PdfWriter()

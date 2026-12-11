@@ -9,20 +9,6 @@
         "lineCount": 1
       }
     ],
-    "tests/unit/test_adapter_places.py": [
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 35,
-        "endColumn": 90,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 35,
-        "endColumn": 90,
-        "lineCount": 1
-      }
-    ],
     "tests/unit/test_adapter_points.py": [
       {
         "rule": "invalid-argument-type",
@@ -52,6 +38,20 @@
         "rule": "invalid-argument-type",
         "startColumn": 66,
         "endColumn": 78,
+        "lineCount": 1
+      }
+    ],
+    "tests/unit/test_adapter_positions.py": [
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 35,
+        "endColumn": 90,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 35,
+        "endColumn": 90,
         "lineCount": 1
       }
     ],
@@ -263,7 +263,7 @@
       {
         "rule": "not-subscriptable",
         "startColumn": 28,
-        "endColumn": 37,
+        "endColumn": 36,
         "lineCount": 1
       },
       {
@@ -333,31 +333,31 @@
       {
         "rule": "unsupported-operator",
         "startColumn": 7,
-        "endColumn": 31,
+        "endColumn": 26,
         "lineCount": 1
       },
       {
         "rule": "not-subscriptable",
         "startColumn": 21,
-        "endColumn": 43,
+        "endColumn": 38,
         "lineCount": 1
       },
       {
         "rule": "not-subscriptable",
         "startColumn": 21,
-        "endColumn": 43,
+        "endColumn": 38,
         "lineCount": 1
       },
       {
         "rule": "not-subscriptable",
         "startColumn": 24,
-        "endColumn": 46,
+        "endColumn": 41,
         "lineCount": 1
       },
       {
         "rule": "not-subscriptable",
         "startColumn": 24,
-        "endColumn": 46,
+        "endColumn": 41,
         "lineCount": 1
       },
       {

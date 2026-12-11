@@ -423,7 +423,7 @@ class TestMergeRunners:
         # Function is not designed to handle None results
         # It will fail with AttributeError when accessing results.columns
         with pytest.raises(AttributeError):
-            merge_runners(results=None, clubSubmissions={}, event="U12_Boys")
+            merge_runners(results=None, clubSubmissions={}, race="U12_Boys")
 
     def test_returns_results_when_club_submissions_empty(self):
         """Should return original results when club submissions is empty"""
@@ -435,7 +435,7 @@ class TestMergeRunners:
             "position": [1, 2]
         })
 
-        result = merge_runners(results=results, clubSubmissions={}, event="U12_Boys")
+        result = merge_runners(results=results, clubSubmissions={}, race="U12_Boys")
 
         # When no submissions, should return results unchanged or None
         assert result is None or isinstance(result, pd.DataFrame)
@@ -457,7 +457,7 @@ class TestMergeRunners:
         }
 
         try:
-            result = merge_runners(results=results, clubSubmissions=club_submissions, event="U12_Boys")
+            result = merge_runners(results=results, clubSubmissions=club_submissions, race="U12_Boys")
             # If successful, result should have merged data
             assert result is None or isinstance(result, pd.DataFrame)
         except Exception:
@@ -489,7 +489,7 @@ class TestMergeRunners:
         }
 
         result = merge_runners(
-            results=results, clubSubmissions=club_submissions, event="U12_Boys"
+            results=results, clubSubmissions=club_submissions, race="U12_Boys"
         )
 
         assert result is not None
@@ -523,7 +523,7 @@ class TestMergeRunners:
             result = merge_runners(
                 results=results,
                 clubSubmissions=club_submissions,
-                event="U12_Boys",
+                race="U12_Boys",
             )
 
         assert result.at[0, "Name"] == "Runner A"
@@ -534,11 +534,11 @@ class TestMergeRunners:
 
 
 class TestGetMissingTeams:
-    """Tests for get_missing_teams function"""
+    """Tests for get_missing_clubs function"""
 
     def test_finds_clubs_with_unmatched_blank_names(self):
         """Should return club numbers with blank names that did not submit"""
-        from tools.src.adapter_results import get_missing_teams
+        from tools.src.adapter_results import get_missing_clubs
 
         results = pd.DataFrame({
             "Name": [np.nan, "Runner B", np.nan],
@@ -546,13 +546,13 @@ class TestGetMissingTeams:
         })
         submissions = {2: pd.DataFrame({"names": ["Runner B"]})}
 
-        missing = get_missing_teams(results=results, submissions=submissions)
+        missing = get_missing_clubs(results=results, submissions=submissions)
 
         assert missing == {7, 9}
 
     def test_excludes_clubs_that_submitted(self):
         """Should not flag a blank-name result whose club did submit"""
-        from tools.src.adapter_results import get_missing_teams
+        from tools.src.adapter_results import get_missing_clubs
 
         results = pd.DataFrame({
             "Name": [np.nan],
@@ -560,26 +560,26 @@ class TestGetMissingTeams:
         })
         submissions = {2: pd.DataFrame({"names": ["Runner B"]})}
 
-        missing = get_missing_teams(results=results, submissions=submissions)
+        missing = get_missing_clubs(results=results, submissions=submissions)
 
         assert missing == set()
 
     def test_returns_empty_list_when_name_column_missing(self):
         """Should return [] when results have no Name column"""
-        from tools.src.adapter_results import get_missing_teams
+        from tools.src.adapter_results import get_missing_clubs
 
         results = pd.DataFrame({"clubnumber": [1]})
 
-        missing = get_missing_teams(results=results, submissions={})
+        missing = get_missing_clubs(results=results, submissions={})
 
         assert missing == []
 
     def test_returns_none_when_inputs_are_missing(self):
         """Should return None when results or submissions are None"""
-        from tools.src.adapter_results import get_missing_teams
+        from tools.src.adapter_results import get_missing_clubs
 
         results = pd.DataFrame({"Name": ["Runner A"], "clubnumber": [1]})
 
-        assert get_missing_teams() is None
-        assert get_missing_teams(results=results) is None
-        assert get_missing_teams(submissions={1: pd.DataFrame()}) is None
+        assert get_missing_clubs() is None
+        assert get_missing_clubs(results=results) is None
+        assert get_missing_clubs(submissions={1: pd.DataFrame()}) is None

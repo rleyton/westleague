@@ -4,11 +4,11 @@ Unit tests for tools/src/adapter_team.py
 import pytest
 import pandas as pd
 from unittest.mock import patch
-from tools.src.adapter_team import process_teams, load_team_submissions
+from tools.src.adapter_team import process_clubs, load_club_submissions
 
 
 class TestProcessTeams:
-    """Tests for process_teams function"""
+    """Tests for process_clubs function"""
 
     def test_adds_clubnumber_column_from_team(self):
         """Should extract club number from team column"""
@@ -21,7 +21,7 @@ class TestProcessTeams:
         }, index=[1, 2, 3])
         teamdf.index.name = "clubnumber"
 
-        result = process_teams(df, teamdf)
+        result = process_clubs(df, teamdf)
 
         assert "clubnumber" in result.columns
         assert list(result["clubnumber"]) == [1, 2, 3]
@@ -37,7 +37,7 @@ class TestProcessTeams:
         }, index=[1, 2])
         teamdf.index.name = "clubnumber"
 
-        result = process_teams(df, teamdf)
+        result = process_clubs(df, teamdf)
 
         assert "Club name" in result.columns
         assert result.loc[0, "Club name"] == "East Kilbride AC"
@@ -51,9 +51,9 @@ class TestProcessTeams:
         teamdf = pd.DataFrame()
 
         with pytest.raises(Exception) as exc_info:
-            process_teams(df, teamdf)
+            process_clubs(df, teamdf)
 
-        assert "Not a placings dataframe - expecting team column" in str(exc_info.value)
+        assert "Not a placings dataframe - expecting team (club code) column" in str(exc_info.value)
 
     def test_returns_joined_dataframe_when_both_inputs_valid(self):
         """Should return properly joined dataframe"""
@@ -68,7 +68,7 @@ class TestProcessTeams:
         }, index=[5, 6])
         teamdf.index.name = "clubnumber"
 
-        result = process_teams(df, teamdf)
+        result = process_clubs(df, teamdf)
 
         assert len(result) == 3
         assert "clubnumber" in result.columns
@@ -87,7 +87,7 @@ class TestProcessTeams:
         }, index=[12, 345, 1])
         teamdf.index.name = "clubnumber"
 
-        result = process_teams(df, teamdf)
+        result = process_clubs(df, teamdf)
 
         assert list(result["clubnumber"]) == [12, 345, 1]
 
@@ -99,7 +99,7 @@ class TestProcessTeams:
         teamdf = pd.DataFrame({"Club name": ["A", "B", "C"]}, index=[123, 456, 789])
         teamdf.index.name = "clubnumber"
 
-        result = process_teams(df, teamdf)
+        result = process_clubs(df, teamdf)
 
         assert list(result["clubnumber"]) == [123, 456, 789]
 
@@ -114,7 +114,7 @@ class TestProcessTeams:
         teamdf = pd.DataFrame({"Club name": ["Club A", "Club B"]}, index=[1, 2])
         teamdf.index.name = "clubnumber"
 
-        result = process_teams(df, teamdf)
+        result = process_clubs(df, teamdf)
 
         assert "position" in result.columns
         assert "name" in result.columns
@@ -129,7 +129,7 @@ class TestProcessTeams:
         teamdf = pd.DataFrame({"Club name": ["Club A"]}, index=[1])
         teamdf.index.name = "clubnumber"
 
-        result = process_teams(df, teamdf)
+        result = process_clubs(df, teamdf)
 
         # Should still have 2 rows, but club 999 will have NaN values
         assert len(result) == 2
@@ -137,7 +137,7 @@ class TestProcessTeams:
 
 
 class TestLoadTeamSubmissions:
-    """Tests for load_team_submissions function"""
+    """Tests for load_club_submissions function"""
 
     @patch('tools.src.adapter_team.glob.glob')
     @patch('tools.src.adapter_team.pd.read_csv')
@@ -154,7 +154,7 @@ class TestLoadTeamSubmissions:
             pd.DataFrame({"name": ["Runner B"]})
         ]
 
-        result = load_team_submissions("event1")
+        result = load_club_submissions("event1")
 
         assert isinstance(result, dict)
         assert len(result) == 2
@@ -173,7 +173,7 @@ class TestLoadTeamSubmissions:
         ]
         mock_read_csv.return_value = pd.DataFrame({"name": ["Runner"]})
 
-        result = load_team_submissions("event1")
+        result = load_club_submissions("event1")
 
         assert 123 in result
         assert 456 in result
@@ -183,7 +183,7 @@ class TestLoadTeamSubmissions:
         """Should return empty dict when no submissions found"""
         mock_glob.return_value = []
 
-        result = load_team_submissions("event1")
+        result = load_club_submissions("event1")
 
         assert result == {}
 
@@ -197,7 +197,7 @@ class TestLoadTeamSubmissions:
         expected_df = pd.DataFrame({"name": ["Runner A", "Runner B"]})
         mock_read_csv.return_value = expected_df
 
-        result = load_team_submissions("event1")
+        result = load_club_submissions("event1")
 
         assert result[5].equals(expected_df)
 
@@ -208,6 +208,6 @@ class TestLoadTeamSubmissions:
         """Should use correct glob pattern with DATA_DIR and CLUB_PARSED"""
         mock_glob.return_value = []
 
-        load_team_submissions("event1")
+        load_club_submissions("event1")
 
         mock_glob.assert_called_once_with("/test/data/parsed/*event1.csv")
