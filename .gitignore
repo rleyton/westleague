@@ -169,3 +169,6 @@ data/2026-27/*/club-submissions/**
 .scratch/
 
 reference/**
+# fetch-submissions tool: local staging area and run ledger
+.fetch-staging/
+.fetch-submissions-ledger.json

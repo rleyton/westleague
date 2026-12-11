@@ -11,6 +11,7 @@
 * Run: `uv run python ./tools/<script>.py`
 * Single entry point: `make` (from the repo root) runs the whole pipeline; `make test` runs the test suite; `make clean` removes the generated results for the configured event/season (it refuses if any of them have uncommitted changes); `make help` lists the targets. The manual steps below are what `make` runs
 * New to processing an event? Follow the step-by-step guide: [docs/PROCESSING-A-NEW-EVENT.md](../docs/PROCESSING-A-NEW-EVENT.md)
+* [fetch-submissions.py](fetch-submissions.py) - Pulls newly-uploaded club submission workbooks from the league website (rsync over SSH), matches each to a club (form userdata + filename vs `data/reference/clubs.csv`), stages them as `<club>.<stem>.xlsx` under `data/{year}/{event}/club-submissions/` and `git add`s them. Fetches only uploads since its last run by default. Never commits/pushes. See the guide's §3b
 * Processing steps:
   * Create [.env](../.env.example) from the template if you don't have one (`cp .env.example .env`); it is not tracked by git. Set `PROCESS_YEAR`/`PROCESS_EVENT` there
   * Load event workbook: Run: `tools/event-to-csv.py`

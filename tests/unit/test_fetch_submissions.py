@@ -1,0 +1,274 @@
+"""Tests for tools/src/fetch_submissions.py — the fetch-and-stage tool."""
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tools.src import fetch_submissions as fs
+
+
+CLUBS_CSV = """Number,Club name,Website
+3,Bellahouston RR,https://www.bellahoustonroadrunners.co.uk/
+4,Inverclyde AC,https://www.inverclydeac.org.uk/
+7,Giffnock North AC,https://www.giffnocknorth.co.uk/
+9,Garscube Harriers,https://www.garscubeharriers.org.uk/
+17,Calderglen Harriers,https://example.org/17
+33,Irvine RC,https://example.org/33
+36,Larkhall YMCA,https://larkhallymcaharriers.org
+48,Springburn Harriers,https://www.springburnharriers.co.uk/
+53,Troon Tortoises,https://example.org/53
+"""
+
+
+def _club_upload(uploadid="abc123", uploadtime=1_800_000_000, filename="SomeClub.xlsx",
+                 club_name="", email=""):
+    return fs.Upload(uploadid=uploadid, uploadtime=uploadtime,
+                     filename=filename, club_name=club_name, email=email)
+
+
+@pytest.fixture
+def clubs(tmp_path):
+    path = tmp_path / "clubs.csv"
+    path.write_text(CLUBS_CSV, encoding="utf-8")
+    return fs.load_clubs(path)
+
+
+@pytest.fixture
+def ledger_path(tmp_path):
+    return tmp_path / "ledger.json"
+
+
+# ---------------------------------------------------------------- matching
+
+class TestMatching:
+    def test_exact_club_name_wins(self, clubs):
+        m = fs.match_club(_club_upload(club_name="Calderglen Harriers"), clubs, {})
+        assert m.club_number == 17
+        assert m.score >= 0.95
+
+    def test_substring_query_matches(self, clubs):
+        m = fs.match_club(_club_upload(club_name="Garscube"), clubs, {})
+        assert m.club_number == 9
+
+    def test_club_name_is_prefix_of_query(self, clubs):
+        m = fs.match_club(_club_upload(club_name="Larkhall YMCA Harriers"), clubs, {})
+        assert m.club_number == 36
+
+    def test_numeric_filename_prefix_is_a_strong_hint(self, clubs):
+        m = fs.match_club(_club_upload(filename="3.bellahouston.xlsx", club_name=""), clubs, {})
+        assert m.club_number == 3
+        assert m.method == "numeric"
+
+    def test_filename_signal_matches_without_userdata(self, clubs):
+        m = fs.match_club(_club_upload(filename="Calderglen-Harriers-Paisley.xlsx"), clubs, {})
+        assert m.club_number == 17
+        assert m.verified is False
+
+    def test_unmatched_is_not_guessed(self, clubs):
+        m = fs.match_club(_club_upload(filename="???", club_name="Victoria Park City of Glasgow"),
+                          clubs, {})
+        assert m.club_number is None
+
+    def test_alias_table_wins(self, clubs):
+        aliases = {"bellahouston road runners": 3}
+        m = fs.match_club(_club_upload(filename="WestDistrictLeagueTeamTemplate-BellaRoadRunners.xlsx",
+                                       club_name="Bellahouston Road Runners"), clubs, aliases)
+        assert m.club_number == 3
+        assert m.method == "alias"
+
+    def test_camelcase_filename_tokens_split(self, clubs):
+        m = fs.match_club(_club_upload(filename="SpringburnHarriers-2026.xlsx", club_name=""), clubs, {})
+        assert m.club_number == 48
+
+
+class TestNormalise:
+    def test_camel_and_punct(self):
+        assert fs.normalise("WestDistrictLeague-Team_Template") == "west district league team template"
+
+    def test_accents_stripped(self):
+        assert fs.normalise("Rutherglen \u00e9ire") == "rutherglen eire"
+
+
+class TestTargetName:
+    def test_sanitises_stem(self, tmp_path):
+        m = fs.Match(_club_upload(filename="My File (final)!.xlsx"), 3, "x", 1.0, 0.0, "t", True)
+        dest = fs.target_path(tmp_path, m)
+        assert dest.name.startswith("3.My-File-final")
+
+    def test_collision_gets_suffix(self, tmp_path):
+        m = fs.Match(_club_upload(filename="Team.xlsx"), 3, "x", 1.0, 0.0, "t", True)
+        first = fs.target_path(tmp_path, m)
+        first.touch()
+        second = fs.target_path(tmp_path, m)
+        assert second.name == "3.Team-2.xlsx"
+
+
+# ------------------------------------------------------------- ledger/runs
+
+class TestLedger:
+    def test_roundtrip(self, ledger_path):
+        ledger = {"version": 1, "last_uploadtime": 123, "processed": {"a": {}}, "pending": ["b"]}
+        fs.save_ledger(ledger_path, ledger)
+        loaded = fs.load_ledger(ledger_path)
+        assert loaded["last_uploadtime"] == 123
+        assert loaded["pending"] == ["b"]
+
+    def test_missing_file_gives_defaults(self, tmp_path):
+        loaded = fs.load_ledger(tmp_path / "nope.json")
+        assert loaded == {"version": 1, "last_uploadtime": None, "processed": {}, "pending": [], "skipped": {}}
+
+
+class TestRowParsing:
+    def test_plain_row(self):
+        assert fs._parse_row("id1\t1720000000\tfile.xlsx\tACME\ta@b.c") == (
+            "id1", "1720000000", "file.xlsx", "ACME", "a@b.c")
+
+    def test_tabs_inside_club_name_absorbed(self):
+        row = fs._parse_row("id2\t1720000001\tf.xlsx\tGiffnock\tNorth\ta@b.c")
+        assert row[3] == "Giffnock\tNorth"
+        assert row[4] == "a@b.c"
+
+    def test_garbage_rejected(self):
+        assert fs._parse_row("") is None
+        assert fs._parse_row("a\tb") is None
+
+
+class TestFetchSql:
+    def test_query_since_uses_marker(self, monkeypatch, tmp_path):
+        captured = {}
+
+        def fake_run(argv, **kw):
+            captured["argv"] = argv
+            return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+
+        monkeypatch.setattr(fs, "_run", fake_run)
+        cfg = fs.load_config(_ns(tmp_path), env_file={})
+        fs.fetch_uploads(cfg, marker=1_700_000_000, pending_ids=[], since=None)
+        sql = next(a for a in captured["argv"] if "wp_west_wfu_log" in a)
+        assert "uploadtime > 1700000000" in sql
+
+    def test_query_since_flag_overrides_marker(self, monkeypatch, tmp_path):
+        captured = {}
+
+        def fake_run(argv, **kw):
+            captured["argv"] = argv
+            return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+
+        monkeypatch.setattr(fs, "_run", fake_run)
+        cfg = fs.load_config(_ns(tmp_path), env_file={})
+        fs.fetch_uploads(cfg, marker=None, pending_ids=["abc123"], since=1_700_000_000)
+        sql = next(a for a in captured["argv"] if "wp_west_wfu_log" in a)
+        assert "uploadtime >= 1700000000" in sql
+        assert "IN (" in sql and "abc123" in sql
+
+
+def _ns(tmp_path, **overrides):
+    import argparse
+    base = dict(
+        season="2026-27", event="99", since=None, all=False, dry_run=False,
+        no_add=True, no_userdata=False, mappings=[],
+        host=None, wp_root=None, remote_dir=None, php=None, wpcli=None,
+        table_prefix=None, ledger=str(tmp_path / "ledger.json"),
+        staging_dir=str(tmp_path / "staging"), target_root=str(tmp_path),
+    )
+    base.update(overrides)
+    return argparse.Namespace(**base)
+
+
+TSV = (
+    "upld001\t1800000000\tWestDistrictLeagueTeamTemplate-2026-Garscube.xlsx\tGarscube\tx@y.example\n"
+    "upld002\t1800000100\tCalderglen-Harriers-Paisley.xlsx\tCalderglen Harriers\tclub@example.org\n"
+    "upld003\t1800000200\tplan.ods\tSomebody Unknown\tx@y.example\n"
+    "upld004\t1800000300\tMysteryUpload.xlsx\tZxq Nobody Club\tq@w.example\n"
+)
+
+
+class TestEndToEnd:
+    def _fake_run_factory(self, uploads_tsv, fixture_files, monkeypatch, record):
+        def fake_run(argv, **kwargs):
+            record.append(list(argv))
+            if argv[0] == "ssh":
+                return subprocess.CompletedProcess(argv, 0, stdout=uploads_tsv, stderr="")
+            if argv[0] == "rsync":
+                staging = Path(argv[-1])
+                for name, content in fixture_files.items():
+                    (staging / name).write_bytes(content)
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+            if argv[0] == "git":
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+            raise AssertionError(f"unexpected argv {argv}")
+        return fake_run
+
+    def test_run_stages_matches_and_updates_ledger(self, tmp_path, monkeypatch, clubs):
+        club_csv = tmp_path / "clubs.csv"
+        club_csv.write_text(CLUBS_CSV, encoding="utf-8")
+        fixture = {
+            "WestDistrictLeagueTeamTemplate-2026-Garscube.xlsx": b"xlsx-garbage-1",
+            "Calderglen-Harriers-Paisley.xlsx": b"xlsx-garbage-2",
+            "plan.ods": b"ods",
+            "MysteryUpload.xlsx": b"xlsx-garbage-4",
+        }
+        record = []
+        monkeypatch.setattr(fs, "_run", self._fake_run_factory(TSV, fixture, monkeypatch, record))
+        monkeypatch.setattr(fs, "DEFAULT_CLUBS_CSV", club_csv)
+        monkeypatch.setattr(fs, "DEFAULT_ALIASES_CSV", tmp_path / "missing-aliases.csv")
+        monkeypatch.setattr(fs, "DEFAULT_STAGING", tmp_path / "staging")
+
+        argv = [
+            "--season", "2026-27", "--event", "99",
+            "--since", "2027-01-01",
+            "--target-root", str(tmp_path),
+            "--staging-dir", str(tmp_path / "staging"),
+            "--ledger", str(tmp_path / "ledger.json"),
+        ]
+        monkeypatch.setattr(fs, "dotenv_values", lambda *a, **k: {})
+        from tools.src import fetch_submissions  # ensure same module object
+        code = fetch_submissions.main(argv)
+        assert code == 2  # one unmatched (upld004)
+
+        staged = sorted(p.name for p in (tmp_path / "data" / "2026-27" / "99" / "club-submissions").iterdir())
+        assert "9.West-District-League-Team-Template-2026-Garscube.xlsx" in staged
+        assert "17.Calderglen-Harriers-Paisley.xlsx" in staged
+        # .ods skipped; mystery club unmatched
+        assert len(staged) == 2
+
+        ledger = json.loads((tmp_path / "ledger.json").read_text())
+        assert ledger["last_uploadtime"] == 1800000300 - 100  # terminal uploads: upld001..003
+        assert ledger["pending"] == ["upld004"]
+        assert set(ledger["processed"]) == {"upld001", "upld002"}
+        assert ledger.get("skipped", {}).get("upld003", {}).get("reason") == "unsupported file type"
+        assert ledger["pending"] == ["upld004"]
+
+    def test_first_run_requires_since_or_all(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(fs, "dotenv_values", lambda *a, **k: {})
+        argv = [
+            "--season", "2026-27", "--event", "99",
+            "--target-root", str(tmp_path),
+            "--staging-dir", str(tmp_path / "staging"),
+            "--ledger", str(tmp_path / "ledger.json"),
+        ]
+        with pytest.raises(SystemExit):
+            fs.main(argv)
+
+    def test_dry_run_stages_nothing(self, tmp_path, monkeypatch):
+        club_csv = tmp_path / "clubs.csv"
+        club_csv.write_text(CLUBS_CSV, encoding="utf-8")
+        record = []
+        fixture = {"Calderglen-Harriers-Paisley.xlsx": b"x"}
+        tsv = "upld009\t1800000999\tCalderglen-Harriers-Paisley.xlsx\tCalderglen Harriers\tc@d.e\n"
+        monkeypatch.setattr(fs, "_run", self._fake_run_factory(tsv, fixture, monkeypatch, record))
+        monkeypatch.setattr(fs, "DEFAULT_CLUBS_CSV", club_csv)
+        monkeypatch.setattr(fs, "DEFAULT_ALIASES_CSV", tmp_path / "missing-aliases.csv")
+        monkeypatch.setattr(fs, "dotenv_values", lambda *a, **k: {})
+        argv = [
+            "--season", "2026-27", "--event", "99", "--since", "2027-01-01",
+            "--dry-run",
+            "--target-root", str(tmp_path),
+            "--staging-dir", str(tmp_path / "staging"),
+            "--ledger", str(tmp_path / "ledger.json"),
+        ]
+        assert fs.main(argv) == 0
+        assert not (tmp_path / "data").exists()
+        assert not any(a[0] == "rsync" for a in record)
