@@ -255,7 +255,7 @@ fuzzy-matched against `data/reference/clubs.csv`:
 | 1 Skeleton & config | **Done** — `tools/fetch-submissions.py` + `tools/src/fetch_submissions.py`; `.env` keys; ledger + staging git-ignored |
 | 2 Pull via rsync | **Done** — `--files-from`-scoped rsync; **default = uploads since last run** (owner requirement 2026-12-11); `--since/--all` for backfills |
 | 3 Userdata retrieval | **Done** — single wp-cli query (log ⨝ userdata); TSV tolerant of tabs in free-text fields |
-| 4 Club matching | **Done** — normaliser, coverage floors, numeric-prefix hint, alias table (`data/reference/club-aliases.csv`, seeded with 4 aliases); validated against the 16 real uploads since 2026-11-01 (see dry-run output in the PR description) |
+| 4 Club matching | **Done** — normaliser, coverage floors, numeric-prefix hint, alias table (`data/reference/club-aliases.csv`, seeded with VPCOG alias set + Bellahouston/Irvine variants; VP-Glasgow confirmed as Victoria Park City of Glasgow 2026-12-11); validated against the 16 real uploads since 2026-11-01 (see dry-run output in the PR description) |
 | 5 Staging & report | **Done** — `<club>.<stem>.xlsx`, collision-safe, `git add` (`--no-add` to skip), non-zero exit on unmatched |
 | 6 Tests & gates | **Done** — `tests/unit/test_fetch_submissions.py` (22 tests); full suite 398 passed; ruff clean; ty clean |
 | 7 Docs & PR | Guide + tools README updated 2026-12-11; PR pending |
