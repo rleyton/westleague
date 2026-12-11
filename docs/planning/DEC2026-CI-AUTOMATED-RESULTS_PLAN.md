@@ -371,8 +371,9 @@ actionlint-clean)
   | 7 | **determinism gate fired**: noble stock wkhtmltopdf nondeterministic run-to-run (font-subset flips; also reproduced locally on arm64) | verified patched-Qt jammy deb byte-stable → `container: ubuntu:22.04` + SHA-256-pinned deb |
   | 8 | `python3: command not found` (managed Python not aliased) | resolve interpreter via `uv python find` |
   | 9 | `uv python find`: nothing installed by setup-uv alone | explicit `uv python install 3.14` first |
-  | 10 | `gh: command not found` — tar `--strip-components=2` dropped `bin/` when targeting `/usr/local` | extract with `-C /usr/local/bin` (container-probed); ledger updated |
-  | 11 | final config end-to-end | see Phase 5 evidence |
+  | 10 | `gh: command not found` — tar `--strip-components=2` dropped `bin/` when targeting `/usr/local` | extract with `-C /usr/local/bin` (container-probed) |
+  | 11 | **determinism gate PASSED** (patched-Qt byte-stable in CI); suite failed instead: a footer-options test read ambient `.env` (CI renders with the stamp off) | test pins `PDF_FOOTER_TIMESTAMP` via monkeypatch; suite verified green under both `.env` states |
+  | 12 | final config end-to-end | see Phase 5 evidence |
 
   Process lessons from the ledger: validate workflow changes against a
   scratch branch (never the real workflow); junk triggers under
