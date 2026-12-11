@@ -103,6 +103,62 @@ preinstalled; `wkhtmltopdf` installs via apt as above. The automated
 results-generation workflow builds on this — see
 [docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
 
+## Reproduce the CI job container locally
+
+The results-generation workflow (`.github/workflows/results.yml`) runs in a
+pinned `ubuntu:22.04` job container with two SHA-256-verified binaries
+(the patched-Qt `wkhtmltox` deb and the `gh` CLI tarball). To debug a
+container-level CI problem **locally** instead of pushing speculative
+fixes, reproduce that job exactly:
+
+```bash
+# On Apple Silicon, force the runner's architecture — the pinned deb (and
+# CI itself) is amd64; without this your probe proves nothing about CI:
+docker run --rm -it --platform linux/amd64 ubuntu:22.04
+```
+
+Inside the container:
+
+```bash
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq && apt-get install -y git ca-certificates
+git clone -q https://github.com/rleyton/westleague.git /repo && cd /repo
+git switch ci/dec2026-automated-results   # or the branch under test
+
+# Python 3.14 — the base image has no python3 at all; setup-uv's job-CI
+# equivalent is an explicit install:
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+uv python install 3.14 && uv sync --frozen
+
+# The toolchain, exactly as the workflow's steps do it:
+apt-get install -y jq make curl fonts-dejavu-core
+curl -sfL -o /tmp/wkhtmltox.deb \
+  https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox_0.12.6.1-3.jammy_amd64.deb
+echo "4f723b2691ad8638a9df960e0421d346d7315083e3583a334f33362280ddba15  /tmp/wkhtmltox.deb" | sha256sum -c -
+apt-get install -y /tmp/wkhtmltox.deb
+export PATH=/usr/local/bin:$PATH
+
+# Configure and run the event pipeline like CI does:
+printf 'PROCESS_YEAR="2026-27"\nPROCESS_EVENT=1\nIGNORE_SHEETS="Summary,Template"\nVOLUNTEER_SHEETS="Volunteers,Template"\nPDF_FOOTER_TIMESTAMP=false\n' > .env
+make
+uv run pytest   # the in-workflow verification record
+
+# The determinism gate by hand (what the workflow asserts):
+git add -A -- data/2026-27/1 results/provisional/2026-27/1
+make
+git diff --quiet -- data/2026-27/1 results/provisional/2026-27/1 \
+  && ! git status --porcelain -- data/2026-27/1 results/provisional/2026-27/1 | grep -q '^??' \
+  && echo "deterministic (PDFs included)"
+```
+
+Gotchas this recipe already bakes in (each cost a CI cycle to learn —
+the full ledger is in the planning doc): job containers run steps as `sh`
+unless told otherwise (use `bash -c` here), the workspace is host-uid-owned
+in real CI (add `git config --global --add safe.directory "$PWD"` if you
+mount a host repo with `-v` instead of cloning), and `PDF_FOOTER_TIMESTAMP`
+must be off for byte-stable PDF regeneration.
+
 ## VS Code
 
 `.vscode/settings.json` points the interpreter at the POSIX-shaped

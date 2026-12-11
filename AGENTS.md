@@ -192,7 +192,7 @@ Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) wit
 
 **Points Calculation**: Team points are calculated by summing positions of top N counters. Lower total wins. Managed in `adapter_points.py`.
 
-**Deterministic outputs**: Generated results files (HTML/PDF/CSV) are committed artefacts and must not change between runs unless the underlying data changes. Two traps have bitten us before: pandas' `Styler.to_html()` embeds a random uuid per table unless given a deterministic `table_uuid`, and `glob` ordering is filesystem-dependent, so any file listing that feeds output order must be sorted. Keep new generated-output code deterministic.
+**Deterministic outputs**: Generated results files (HTML/PDF/CSV) are committed artefacts and must not change between runs unless the underlying data changes. Two traps have bitten us before: pandas' `Styler.to_html()` embeds a random uuid per table unless given a deterministic `table_uuid`, and `glob` ordering is filesystem-dependent, so any file listing that feeds output order must be sorted. Note that this guarantee is environment-scoped: PDFs are byte-stable within the CI container (patched-Qt wkhtmltox) and within a given local setup, but differ between engines (font metrics) — see the PDF notes in `docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md`. Keep new generated-output code deterministic.
 
 ## Season documentation
 
@@ -203,6 +203,8 @@ When a new event is processed, add a `#### Event #N` block to the current-season
 - Title line: `* [Event #N, {venue}, {town}](https://results.westleague.org.uk/results/provisional/{YEAR}/{N}/html/): {date}`
 - Sub-bullets: the submission cut-off used ("Processed all team submissions that have been received by: ..."), any known fixes, the missing-teams list link, the host club, attendance, the volunteers link, and data-variation links (CSV/markdown on GitHub).
 - Take the attendance figure from `results/provisional/{YEAR}/{N}/meta.json` (`attendance.total`) once the event is processed — do not leave it TBC.
+
+When an event processes in CI, the results workflow maintains the mechanical fields of the block (the processed cut-off stamp, the attendance figure, and the standard links) — owner-written lines (venue wording, host, fix notes) are preserved. When processing locally and editing the block by hand, keep to the same shape so the renderer's updates stay idempotent.
 
 ### Archiving a season
 
@@ -236,6 +238,8 @@ When a new season starts (eg. 2027-28):
 - Code quality is enforced and must not regress: `make lint` (ruff) stays at zero findings, `make typecheck` (ty) never grows the baseline, and all new code is clean from day one — see "Code quality" above; neither gate may be weakened without an owner decision
 - The codebase acknowledges it started with hexagonal architecture intent but evolved pragmatically for delivery speed
 - PDF generation (`adapter_pdf.py` via `pdfkit`) requires a `wkhtmltopdf` executable. The original is discontinued and no longer installable from Homebrew; this machine provides a compatible shim via PDFKiln (`brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln`), which puts a `wkhtmltopdf`-compatible binary on the PATH. On Linux (and CI runners) `wkhtmltopdf` installs from the distro via apt — see `docs/LINUX.md`; Windows has no such shim — see `docs/WINDOWS.md`. Set `GENERATE_PDF=false` in `.env` to skip PDF generation entirely where no binary is available
+- CI generates results automatically: the `Generate results` workflow (`.github/workflows/results.yml`) fires when submissions (`data/*/*/club-submissions/**`) or adjustments (`data/adjustments/**`) land on a branch (and via manual dispatch once the workflow is on `main`), regenerates the event's results (PDFs included) plus the README event block, commits back to the branch and opens a PR to `main`. Merging that PR publishes via GitHub Pages, so review the diff before merging. Only Seasons/Events **not** excluded in `ci-control.toml` are processed — previous seasons are excluded there; onboard a new Season by tracking its workbooks (no control-file edit), offboard one by adding it. Plan and dry-run evidence: `docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md`
+- GitHub Pages runs Jekyll/Liquid over **every Markdown file**: GitHub-expression digraphs (dollar + double-brace) and Liquid tag pairs must never appear literally in `.md` files — they break the site build (PR #75 hotfix; details in the planning docs). Keep that syntax in workflow YAML only
 - Planning documents (task plans, migration plans and their reviews, options docs) live in `docs/planning/` — not the repo root and not elsewhere under `docs/`. Name them after the month/year of the round they cover (e.g. `DEC2026-TIDYUP3_PLAN.md`), and keep cross-references between them pointing at `docs/planning/`. Documents whose work is predominantly complete are moved to `docs/planning/completed/` rather than deleted; cross-references to a moved document must be updated to its new path in the same change. Documents still awaiting an owner decision (e.g. options/recommendation docs) stay in `docs/planning/` proper.
 
 ## Agent skills

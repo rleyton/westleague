@@ -16,12 +16,16 @@ the per-season READMEs (`README.*.md`).
 
 ### Added
 - `docs/LINUX.md` — Linux (Ubuntu/Debian) setup guide covering local runs and GitHub CI runners, including `wkhtmltopdf` from apt with an `xvfb-run` headless note.
-- Automated results generation in CI (see `docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md`): the `Generate results` workflow regenerates an Event's results (PDFs included) and updates the README event block when Submissions or Adjustments land, committing to the results branch and opening a PR to `main`; `ci-control.toml` lists the Seasons/Events it never processes (permissive default); with the `tools/ci-resolve-target.py` target resolver and `tools/readme-event-block.py` README renderer (both tested, 100% coverage).
+- Automated results generation in CI (see `docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md` for the plan, decisions and full dry-run evidence): the `Generate results` workflow regenerates an Event's results and updates the README event block when Submissions or Adjustments land, committing to the results branch and opening a PR to `main` (merging publishes via Pages). PDFs are generated in a pinned Ubuntu 22.04 job container from a SHA-256-verified patched-Qt wkhtmltox build — byte-stable, which Ubuntu's stock build is not (font-subset nondeterminism, found by the dry-run). `ci-control.toml` lists the Seasons/Events it never processes (permissive default); with the `tools/ci-resolve-target.py` target resolver and `tools/readme-event-block.py` README renderer (both tested, 100% coverage).
 - `README.md` documents how results are published: GitHub Pages serves the repo from `main` via GitHub's built-in `pages build and deployment` workflow (custom domain via the root `CNAME`), and that CI does not generate results.
+- `docs/LINUX.md` "Reproduce the CI job container locally": the exact workflow-matching container recipe (pinned distro, SHA-256-verified binaries, determinism gate by hand) for debugging CI locally.
 - `AGENTS.md` documents how to maintain this changelog: update it in the same change as user- or maintainer-visible work, and how to cut a new dated era section.
 - `make clean` removes the generated results for the configured event/season (`results/provisional/<year>/<event>/` and `teamStandings/`), refusing to delete anything with uncommitted changes.
 - `LOG_LEVEL` setting for console output detail (`DEBUG` for per-record/per-file chatter; `INFO` default).
 - `make hooks` installs pre-commit hooks (ruff and ty on every commit); the pytest suite runs in CI. AI agents must still run the full suite locally before committing (see `AGENTS.md`).
+
+### Fixed
+- The PDF footer-options unit test pins `PDF_FOOTER_TIMESTAMP` instead of reading the ambient `.env` (CI renders with the stamp off; found by the first in-CI suite run).
 
 ### Changed
 - Planning documents whose work is predominantly complete moved to `docs/planning/completed/` (the open options/decision documents remain in `docs/planning/`); `AGENTS.md` records the convention.

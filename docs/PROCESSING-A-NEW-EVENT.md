@@ -142,10 +142,15 @@ event 1 submissions in a scratch workbench (they never write to `data/` or
 committed baseline. A green suite means your environment reproduces the
 known-good results. See [docs/TESTING.md](TESTING.md) for details.
 
-## Future direction
+## Automated in CI
 
-Submission workbooks are now tracked, so a future change could run events
-incrementally on GitHub as club submissions arrive — a workflow triggered on
-changes under `data/*/*/club-submissions/`. That is deliberately out of
-scope for now; today's layout is its prerequisite. The implementation plan
-is [docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
+This pipeline also runs on GitHub: the `Generate results` workflow
+([`.github/workflows/results.yml`](../.github/workflows/results.yml)) fires
+when club submissions (the `club-submissions/` directory above) or
+adjustments change on a branch, regenerates the event's results — CSVs,
+markdown, HTML and **PDFs** — plus the README event block, commits them back
+to the branch, and opens (or updates) a PR to `main`. Merging that PR
+publishes via GitHub Pages. The Seasons/Events it may process are controlled
+by exclusion in [`ci-control.toml`](../ci-control.toml): previous seasons
+are excluded; anything unlisted is processed. Plan and dry-run evidence:
+[docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
