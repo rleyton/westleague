@@ -114,10 +114,12 @@ jobs:
           PUSH_AFTER: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # Resolve the 3.14 interpreter explicitly: setup-uv's managed
-          # Python is not aliased as bare python3 in the container
-          # ('python3: command not found', dry-run 2026-12-11). The resolver
-          # is stdlib-only, so an excluded target exits before heavy setup.
+          # Resolve the 3.14 interpreter explicitly: setup-uv only registers
+          # python-version; nothing is installed until asked for, and the
+          # container has no python3 at all (dry-run 2026-12-11). Install is
+          # idempotent/cached. The resolver is stdlib-only, so an excluded
+          # target exits before the heavier setup below.
+          uv python install 3.14
           PY="$(uv python find 3.14)"
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             "$PY" ./tools/ci-resolve-target.py \
