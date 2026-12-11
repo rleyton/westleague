@@ -150,7 +150,7 @@ skipped; contact the club and ask for `.xlsx`.
 Host, path and credentials are configurable (`.env`: `FETCH_SUBMISSIONS_HOST`,
 `FETCH_SUBMISSIONS_WP_ROOT`, `FETCH_SUBMISSIONS_REMOTE`, … — see
 [.env.example](../.env.example)). Design and decisions:
-[planning/DEC2026-WEB-UPLOAD_PLAN.md](planning/DEC2026-WEB-UPLOAD_PLAN.md).
+[planning/completed/DEC2026-WEB-UPLOAD_PLAN.md](planning/completed/DEC2026-WEB-UPLOAD_PLAN.md).
 
 Either way, check the directory before committing:
 

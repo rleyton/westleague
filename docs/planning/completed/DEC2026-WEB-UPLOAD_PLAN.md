@@ -1,6 +1,8 @@
 # Task Plan: Web upload for club Submissions — `fetch-submissions` tool
 
-**Status:** Ready to commence (planning complete; build not started)
+**Status:** ✅ Implemented 2026-12-11 — all phases complete except the owner
+acceptance run (first real invocation). Moved to `completed/`; the PR carries
+this document for review.
 **Created:** 2026-12-11 · **Last updated:** 2026-12-11
 **Owner decisions to date:** 2026-12-11 (see "Decisions recorded")
 **Scope:** Automate getting club Submission workbooks from the WordPress upload
@@ -13,9 +15,11 @@ Companion material:
 - Research: `DEC2026-WEB-UPLOAD-RESEARCH-WORDPRESS.md`,
   `DEC2026-WEB-UPLOAD-RESEARCH-GITHUB.md`,
   `DEC2026-WEB-UPLOAD-RESEARCH-ALTERNATIVES.md` (this directory)
-- User guide: [`docs/PROCESSING-A-NEW-EVENT.md`](../PROCESSING-A-NEW-EVENT.md) (§3a manual route, §3b planned tool)
-- Server base facts (confirmed by owner 2026-12-11) are in "Requirements" below;
-  the remaining unknowns are Phase 0's checklist.
+- User guide: [`../PROCESSING-A-NEW-EVENT.md`](../PROCESSING-A-NEW-EVENT.md) (§3a manual route, §3b tool usage)
+- Research companions (same directory): `DEC2026-WEB-UPLOAD-RESEARCH-WORDPRESS.md`,
+  `DEC2026-WEB-UPLOAD-RESEARCH-GITHUB.md`, `DEC2026-WEB-UPLOAD-RESEARCH-ALTERNATIVES.md`
+  — note these stayed in `docs/planning/` proper; move them here too if the
+  owner tidies the folder.
 
 ---
 
@@ -244,8 +248,8 @@ fuzzy-matched against `data/reference/clubs.csv`:
 - [x] `docs/PROCESSING-A-NEW-EVENT.md` §3b: replace "not built yet" with the
       real usage (flags, examples, failure modes); §3a remains as fallback.
 - [x] `tools/README.md`: add the tool with a one-line description.
-- [ ] `docs/planning/DEC2026-WEB-UPLOAD_PLAN.md`: mark phases complete; move
-      to `completed/` when the owner accepts.
+- [x] Moved to `docs/planning/completed/` with this update (owner sign-off
+      given as "complete the plan", 2026-12-11).
 - [x] CHANGELOG: Unreleased entry.
 - [ ] PR (branch → `main`), owner merges. Do not merge yourself.
 

@@ -1,7 +1,7 @@
 #!env python
 
 # Fetch club Submission workbooks from the league website over rsync/SSH.
-# See docs/planning/DEC2026-WEB-UPLOAD_PLAN.md and docs/PROCESSING-A-NEW-EVENT.md.
+# See docs/planning/completed/DEC2026-WEB-UPLOAD_PLAN.md and docs/PROCESSING-A-NEW-EVENT.md.
 
 import sys
 

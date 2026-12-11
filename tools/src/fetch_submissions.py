@@ -15,7 +15,7 @@ tool refuses to run without an explicit ``--since YYYY-MM-DD`` or ``--all`` —
 the historical back catalogue is hundreds of files and is not fetched by
 accident.
 
-See docs/planning/DEC2026-WEB-UPLOAD_PLAN.md for the design and the server
+See docs/planning/completed/DEC2026-WEB-UPLOAD_PLAN.md for the design and the server
 specifics (host, paths, plugin layout).
 """
 
@@ -56,7 +56,7 @@ DEFAULT_STAGING = REPO_ROOT / ".fetch-staging"
 LEDGER_VERSION = 1
 SUPPORTED_EXTS = {".xlsx"}
 
-# Matching thresholds (see DEC2026-WEB-UPLOAD_PLAN.md, Phase 4).
+# Matching thresholds (see completed/DEC2026-WEB-UPLOAD_PLAN.md, Phase 4).
 ACCEPT_SCORE = 0.80
 ACCEPT_MARGIN = 0.10
 NUMERIC_HINT_SCORE = 0.95
