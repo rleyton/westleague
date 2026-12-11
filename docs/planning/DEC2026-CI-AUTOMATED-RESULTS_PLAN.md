@@ -344,12 +344,29 @@ actionlint-clean)
     but a nearly trivial subprocess wrapper, so it keeps working) and
     `wkhtmltopdf` beneath it (upstream archived 2023; engine frozen at
     0.12.6, 2020, Qt WebKit era). Practical exposure is low: we render our
-    own static HTML, and distro packages keep the binary installable
-    (verified on Ubuntu 24.04 for this workflow). The natural successor is
-    **WeasyPrint** (pure-Python, actively maintained, paged-media CSS
-    headers/footers) at the `adapter_pdf.py` seam; any migration must
-    reproduce the PDF set and keep byte-stability (the pypdf re-merge
-    applies regardless). Owner decision; not this round.
+    own static HTML, and distro packages keep the binary installable.
+    The natural successor is **WeasyPrint** (pure-Python, actively
+    maintained, paged-media CSS headers/footers) at the `adapter_pdf.py`
+    seam; any migration must reproduce the PDF set and keep byte-stability
+    (the pypdf re-merge applies regardless). Owner decision; not this round.
+    **Forensics for whoever picks this up** (dry-run 2026-12-11):
+    (i) Ubuntu noble's distro build (0.12.6-2build2) is nondeterministic
+    *run-to-run* — per-run font-subset stream flips (single-byte token
+    swaps like `N`↔`T` at mirrored offsets, 15-16 PDFs per pair of runs,
+    reproduced on arm64 AND amd64) — which is why CI could not use it;
+    (ii) the newest Ubuntu ("resolute") dropped the package outright;
+    (iii) the archived patched-Qt deb
+    `wkhtmltox_0.12.6.1-3.jammy_amd64.deb` (SHA-256 `4f723b26…ba15`,
+    what this workflow pins) IS byte-stable across double runs, as is the
+    macOS PDFKiln shim; (iv) jammy is the newest distro that deb installs
+    on natively, and jammy's python3 is 3.10 (no stdlib tomllib — the
+    resolver needs setup-uv's 3.14 first) and its apt `gh` is 2.4.0 (the
+    workflow pins a CLI tarball instead); (v) WeasyPrint's header/footer
+    equivalent is CSS `@page` margin boxes (`@top-center`/`@bottom-center`
+    with `content:`), replacing `adapter_pdf.get_options()`'s wkhtmltopdf
+    flags; visual parity and byte-stability (its pydyf writer) both need
+    checking, and CI would no longer need a PDF binary at all (also fixes
+    Windows).
   - **Pages + Liquid gotcha:** GitHub Pages runs Jekyll/Liquid over every
     Markdown file, so GitHub's expression syntax (dollar + double-brace)
     appearing verbatim in a Markdown sketch broke the site build
