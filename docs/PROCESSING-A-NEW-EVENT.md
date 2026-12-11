@@ -144,4 +144,6 @@ known-good results. See [docs/TESTING.md](TESTING.md) for details.
 Submission workbooks are now tracked, so a future change could run events
 incrementally on GitHub as club submissions arrive — a workflow triggered on
 changes under `data/*/*/club-submissions/`. That is deliberately out of
-scope for now; today's layout is its prerequisite.
+scope for now; today's layout is its prerequisite. The options and a
+recommendation are written up in
+[docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md](planning/DEC2026-CI-AUTOMATED-RESULTS.md).

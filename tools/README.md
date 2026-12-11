@@ -28,7 +28,7 @@
 
 ## Future direction
 
-* Submission workbooks are now tracked, so a future initiative could run events incrementally on GitHub as club submissions arrive (a workflow triggered on changes under `data/*/*/club-submissions/`). Deliberately out of scope for now; today's layout is its prerequisite.
+* Submission workbooks are now tracked, so a future initiative could run events incrementally on GitHub as club submissions arrive (a workflow triggered on changes under `data/*/*/club-submissions/`). Deliberately out of scope for now; today's layout is its prerequisite. Options and a recommendation: [docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md](../docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md)
 
 # Outline intent
 
