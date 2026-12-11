@@ -1,4 +1,4 @@
-# Review: Excel Migration Plan (docs/planning/EXCEL_MIGRATION_PLAN.md)
+# Review: Excel Migration Plan (docs/planning/completed/EXCEL_MIGRATION_PLAN.md)
 
 **Reviewer's scope:** read the plan, inspect the committed work on branch
 `excel-migration`, and re-verify its claims independently. No files were

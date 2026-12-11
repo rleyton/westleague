@@ -3,7 +3,7 @@
 Every tool calls init_logging() exactly once, at start-up, before doing any
 work. One format, one level decision (LOG_LEVEL env var, default INFO), and an
 error counter so tools can exit non-zero when something was logged at ERROR
-(see the D1 decision in docs/planning/DEC2026-OUTPUT-PLAN.md).
+(see the D1 decision in docs/planning/completed/DEC2026-OUTPUT-PLAN.md).
 
 Levels:
     DEBUG    per-record/per-file detail (adjustment application, per-age-category

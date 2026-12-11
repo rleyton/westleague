@@ -54,7 +54,7 @@ Create a `CHANGELOG.md` at the repository root that presents a high-level summar
 - [x] Re-read the changelog against `git log` era by era — no invented changes, no missing headline milestones, dates correct.
 - [x] Check internal consistency (section order, heading levels, markdown renders).
 - [x] Confirm no other files were modified (the branch already carries pre-existing staged/unstaged changes from other work — these were left untouched; note `make clean` was deliberately excluded as it is uncommitted work on this branch).
-- [x] Confirm nothing was committed: `git status` shows `CHANGELOG.md` and `docs/planning/DEC2026-CHANGELOG.md` as untracked additions only.
+- [x] Confirm nothing was committed: `git status` shows `CHANGELOG.md` and `docs/planning/completed/DEC2026-CHANGELOG.md` as untracked additions only.
 
 ### Phase 4: Wrap up
 - [x] Update this plan's Progress Tracking section; note any decisions taken during drafting.

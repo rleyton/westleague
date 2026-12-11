@@ -20,7 +20,7 @@ re-processed in this way.
   footer-stamp switch. Caveat: `volunteers.pdf`/`missingTeams.pdf` still
   carry wkhtmltopdf `/CreationDate`/`/ModDate` metadata, and `RESULTS.pdf`
   embeds a minute-resolution "last updated" stamp — a pypdf re-merge is being
-  evaluated as the fix (tracked in `docs/planning/DEC2026-TIDYUP2_PLAN.md`). Until then,
+  evaluated as the fix (tracked in `docs/planning/completed/DEC2026-TIDYUP2_PLAN.md`). Until then,
   automated regeneration is not byte-stable for every PDF.
 - **Tracked submission workbooks** — satisfied for 2026-27 (narrow
   `.gitignore` exception).

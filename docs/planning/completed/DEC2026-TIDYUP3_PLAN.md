@@ -38,7 +38,7 @@ queries + def-usage sweep). Everything lands on one branch and one PR.
 ### Phase 1: Branch and plan — ✅ Completed 2026-12-10
 
 - [x] Branch `tidy/dec2026-tidyup3` off `main` (at `8495831`, post-upgrade merge)
-- [x] This planning document (`docs/planning/DEC2026-TIDYUP3_PLAN.md`)
+- [x] This planning document (`docs/planning/completed/DEC2026-TIDYUP3_PLAN.md`)
 
 ### Phase 2: Install and configure ruff + ty — ✅ Completed 2026-12-10
 

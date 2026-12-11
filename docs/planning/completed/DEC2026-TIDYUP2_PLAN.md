@@ -2,7 +2,7 @@
 
 ## Overview
 
-A follow-up plan for the **"Next"** section of `docs/planning/DEC2026-TIDYUP.md` (round 1 —
+A follow-up plan for the **"Next"** section of `docs/planning/completed/DEC2026-TIDYUP.md` (round 1 —
 the Must/Nice haves — is complete and merged via PR #64). This round covers
 three pieces of work the owner listed as "Next", plus the owner's own action
 item as context:
@@ -21,7 +21,7 @@ implementation phases below are scoped for a later branch.
 
 ## Requirements
 
-### As Provided (verbatim from `docs/planning/DEC2026-TIDYUP.md`)
+### As Provided (verbatim from `docs/planning/completed/DEC2026-TIDYUP.md`)
 
 > Next:
 > - Create a single-entry-point for processing an event (eg. Makefile?) rather
@@ -82,7 +82,7 @@ implementation phases below are scoped for a later branch.
   (`adapter_points.py`, `adapter_team_results.py`) plus a `TestTieBreakOrder`
   integration test. The league publishes **no tie rule**, so this **needs
   proper review** — flagged in the code comments and in
-  `docs/planning/DEC2026-TIDYUP_PLAN.md` → "Follow-ups".
+  `docs/planning/completed/DEC2026-TIDYUP_PLAN.md` → "Follow-ups".
 - **No `Makefile`/task runner** exists. The pipeline is four tools run in order
   (`event-to-csv` → `club-submissions-to-csv` → `process-results` →
   `team-results`), driven by `.env` (`PROCESS_YEAR`/`PROCESS_EVENT`).
@@ -150,7 +150,7 @@ implementation phases below are scoped for a later branch.
 
 ### Phase 2: Options for controlling automated CI results (Next item 2)
 
-- [x] Produce an **options document** — written as [docs/CI-AUTOMATED-RESULTS.md](docs/CI-AUTOMATED-RESULTS.md) — covering:
+- [x] Produce an **options document** — written as [docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md](../DEC2026-CI-AUTOMATED-RESULTS.md) — covering:
   - **Triggers:** `push`/`pull_request` with a `paths` filter on
     `data/*/*/club-submissions/**`; and/or `workflow_dispatch` with year/event
     inputs; (schedule was considered and rejected — events are
@@ -196,7 +196,7 @@ implementation phases below are scoped for a later branch.
 - [x] Full suite green locally (315 passed, 99.45% coverage); CI runs on the
       PR push.
 - [x] Update this plan's Progress Tracking and Completion Criteria; tick off the
-      `docs/planning/DEC2026-TIDYUP.md` "Next" items only when their verification is done.
+      `docs/planning/completed/DEC2026-TIDYUP.md` "Next" items only when their verification is done.
 
 ## Progress Tracking
 
@@ -213,7 +213,7 @@ fixes + AGENTS.md season notes)
     number ascending — a **provisional, deterministic placeholder**, not a
     league rule (the league publishes none). It **needs proper review**: agree
     the real rule (countback / head-to-head / shared position), document it, and
-    regenerate if it differs. Tracked in `docs/planning/DEC2026-TIDYUP_PLAN.md` → "Follow-ups"
+    regenerate if it differs. Tracked in `docs/planning/completed/DEC2026-TIDYUP_PLAN.md` → "Follow-ups"
     and in the code comments at both sort sites.
   - Item 2 is deliberately **options-only** for now (owner: "identify options").
   - **Entry point (round 2):** Makefile chosen by owner direction — `make` runs the full pipeline; the test suite is a separate target. A Python runner was considered and not needed.
