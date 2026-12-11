@@ -191,7 +191,10 @@ on:
 
 permissions: {}
 concurrency:
-  group: results-${{ inputs.season || 'push' }}-${{ inputs.event || github.ref }}
+  # One group per results branch / dispatch target (a GitHub expression —
+  # written descriptively here because literal ${{ }} digraphs in a
+  # Markdown file break the GitHub Pages (Jekyll/Liquid) build).
+  group: results-<branch>-<season>-<event>
   cancel-in-progress: false
 
 jobs:
