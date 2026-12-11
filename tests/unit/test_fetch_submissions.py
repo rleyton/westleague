@@ -561,3 +561,81 @@ class TestMainFlows:
         assert fs.main(argv) == 0
         staged = list((tmp_path / "data" / "2026-27" / "99" / "club-submissions").iterdir())
         assert [p.name for p in staged] == ["17.Mystery.xlsx"]
+
+
+def _write_clubs(tmp_path, rows):
+    path = tmp_path / "clubs.csv"
+    path.write_text("Number,Club name,Website,Aliases\n" + "".join(r + "\n" for r in rows),
+                    encoding="utf-8")
+    return path
+
+
+class TestAliasValidation:
+    def test_missing_file_warns(self, tmp_path, caplog):
+        with caplog.at_level("WARNING"):
+            assert fs.load_aliases(tmp_path / "nope.csv") == {}
+        assert any("not found" in r.message for r in caplog.records)
+
+    def test_empty_alias_segment_warns(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,valid-alias||also-valid"])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {"valid alias": 3, "also valid": 3}
+        assert any("empty alias segment" in r.message for r in caplog.records)
+
+    def test_garbage_alias_normalises_to_nothing(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,!!!"])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {}
+        assert any("normalises to nothing" in r.message for r in caplog.records)
+
+    def test_non_numeric_club_number_warns(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, ["three,Bellahouston RR,http://x,some alias"])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {}
+        assert any("non-numeric club" in r.message for r in caplog.records)
+
+    def test_short_alias_warns_but_is_kept(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,rr"])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {"rr": 3}
+        assert any("very short" in r.message for r in caplog.records)
+
+    def test_alias_colliding_with_another_clubs_name_is_rejected(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, [
+            "3,Bellahouston RR,http://x,calderglen harriers",
+            "17,Calderglen Harriers,http://y,",
+        ])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {}
+        assert any("collides with the canonical name" in r.message for r in caplog.records)
+
+    def test_duplicate_alias_across_clubs_first_wins_and_warns(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, [
+            "3,Bellahouston RR,http://x,harbour runners",
+            "9,Garscube Harriers,http://y,harbour runners",
+        ])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {"harbour runners": 3}
+        assert any("already maps to club 3" in r.message for r in caplog.records)
+
+    def test_problem_summary_line_is_logged(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, [
+            "xx,Broken Row,http://x,some alias",
+            "3,Bellahouston RR,http://x,",
+        ])
+        with caplog.at_level("WARNING"):
+            fs.load_aliases(path)
+        assert any("alias problem(s)" in r.message for r in caplog.records)
+
+    def test_club_aliases_equal_to_own_name_are_fine(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,Bellahouston RR"])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {"bellahouston rr": 3}
+        assert not any("alias" in r.message for r in caplog.records)

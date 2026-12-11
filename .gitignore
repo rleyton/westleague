@@ -148,6 +148,10 @@ cython_debug/
 *.xls
 *.numbers
 *.odt
+*.ods
+# Stray PDFs in data/ (scan dumps, timing sheets); results PDFs live under
+# results/ and stay tracked.
+data/**/*.pdf
 
 # Exception: event workbooks under the current season's club-submissions
 # directories are tracked, so events can be processed on GitHub (owner

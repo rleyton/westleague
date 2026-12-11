@@ -31,6 +31,27 @@ see [step 3](#3-collect-the-submissions); or download by hand),
 checking the staged files, committing/pushing, and merging the PR. Everything
 else is automated.
 
+## Work on a branch, not on `main`
+
+Committing the submissions (and letting the workflow push its results commit)
+straight onto `main` is easy, but don't: everything should reach `main` through
+a reviewed PR — that's the same gate the automated results use. Start each
+event on its own branch and let the merge publish:
+
+```bash
+git switch -c submissions/2026-27-event-2   # from an up-to-date main
+# ... fetch, stage, review, commit ...
+git push -u origin submissions/2026-27-event-2
+```
+
+Pushing the branch triggers the `Generate results` workflow, which commits the
+regenerated results (HTML/markdown/PDF/CSVs + README block) back onto the
+branch and opens/updates a PR to `main`. Review it — that's the review of the
+*results*, not just this repo's diff — and merge when happy; merging publishes
+the results to results.westleague.org.uk. Keeping `main` PR-only means every
+published result has a review attached, and `main` never holds unreviewed
+data.
+
 ## What you need
 
 - [uv](https://docs.astral.sh/uv/) — the only prerequisite; `uv sync`
@@ -119,13 +140,13 @@ and stages them for you:
 
 ```bash
 # First ever run: say which date to fetch uploads from
-uv run python ./tools/fetch-submissions.py --since 2026-10-01
+make fetch ARGS="--since 2026-10-01"   # or: uv run python ./tools/fetch-submissions.py --since 2026-10-01
 
 # After that, plain runs fetch only what was uploaded since the last run
-uv run python ./tools/fetch-submissions.py
+make fetch                             # or: uv run python ./tools/fetch-submissions.py
 
 # See what it would do without touching anything
-uv run python ./tools/fetch-submissions.py --dry-run
+make fetch ARGS="--dry-run"
 ```
 
 It connects over SSH (host `jones.mythic-beasts.com`; requires key-based SSH
@@ -161,10 +182,12 @@ ls data/2026-27/2/club-submissions/
 
 ## 4. Commit the workbooks
 
+On your event branch (see [Work on a branch](#work-on-a-branch-not-on-main)):
+
 ```bash
 git add data/2026-27/2/club-submissions/*.xlsx
 git commit -m "Add 2026-27 event 2 submissions"
-git push
+git push -u origin submissions/2026-27-event-2
 ```
 
 (Choose whichever branch you use for the event; CI opens/updates a PR to

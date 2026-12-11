@@ -301,22 +301,70 @@ def load_clubs(csv_path: Path) -> list[tuple[int, str]]:
 def load_aliases(csv_path: Path) -> dict[str, int]:
     """Aliases from the `Aliases` column of clubs.csv (pipe-separated).
 
-    Returns {normalised alias: club number}. A missing file yields no aliases;
-    a clubs.csv without the column yields none either.
+    Returns {normalised alias: club number}. Problems in the column
+    (garbage entries, cross-club clashes, aliases colliding with another
+    club's canonical name) are logged as warnings and the offending alias is
+    skipped — never silently mis-matched.
     """
     aliases: dict[str, int] = {}
     if not csv_path.exists():
+        log.warning("clubs file %s not found; alias matching disabled", csv_path)
         return aliases
+    problems = 0
     with open(csv_path, newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            raw = (row.get("Aliases") or "").strip()
-            number = (row.get("Number") or "").strip()
-            if not raw or not number.isdigit():
+        rows = list(csv.DictReader(fh))
+
+    canonical: dict[str, int] = {}
+    for row in rows:
+        number = (row.get("Number") or "").strip()
+        name = normalise(row.get("Club name") or "")
+        if number.isdigit() and name:
+            canonical[name] = int(number)
+
+    for line, row in enumerate(rows, start=2):  # line 1 is the header
+        raw = (row.get("Aliases") or "").strip()
+        if not raw:
+            continue
+        num = (row.get("Number") or "").strip()
+        if not num.isdigit():
+            log.warning("%s:%d: aliases for non-numeric club %r ignored: %r — fix the Number column",
+                        csv_path, line, num, raw)
+            problems += 1
+            continue
+        club = int(num)
+        for part in raw.split("|"):
+            raw_alias = part.strip()
+            alias = normalise(part)
+            if not raw_alias:
+                log.warning("%s:%d: empty alias segment for club %d — skipped", csv_path, line, club)
+                problems += 1
                 continue
-            for alias in raw.split("|"):
-                alias = normalise(alias)
-                if alias:
-                    aliases[alias] = int(number)
+            if not alias:
+                log.warning("%s:%d: alias %r for club %d normalises to nothing — skipped",
+                            csv_path, line, raw_alias, club)
+                problems += 1
+                continue
+            if len(alias) < 3:
+                log.warning("%s:%d: alias %r for club %d is very short and may over-match — kept, but review",
+                            csv_path, line, raw_alias, club)
+                problems += 1
+            owner = canonical.get(alias)
+            if owner is not None and owner != club:
+                log.warning("%s:%d: alias %r collides with the canonical name of club %d — "
+                            "not used for club %d; fix the Aliases column",
+                            csv_path, line, raw_alias, owner, club)
+                problems += 1
+                continue
+            existing = aliases.get(alias)
+            if existing is not None and existing != club:
+                log.warning("%s:%d: alias %r already maps to club %d — not also mapping to club %d; "
+                            "fix the Aliases column", csv_path, line, raw_alias, existing, club)
+                problems += 1
+                continue
+            aliases[alias] = club
+    if problems:
+        log.warning("%s: %d alias problem(s) — fix the Aliases column; "
+                    "affected uploads may fall back to manual matching", csv_path, problems)
     return aliases
 
 
