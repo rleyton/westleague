@@ -8,6 +8,7 @@
 #   make lint | typecheck   # ruff linting / ty type checking
 #   make ingest | results | standings   # individual steps
 #   make clean    # remove generated results for this .env configuration
+#   make hooks    # install the pre-commit hooks (ruff, ty, pytest)
 #
 # Windows: `make` is not built in — install GNU make via chocolatey or
 # msys2, or run the tools directly (see docs/WINDOWS.md).
@@ -73,6 +74,11 @@ clean: check-env
 	done; \
 	rmdir "results/provisional/$$year" 2>/dev/null || true
 
+# Install the pre-commit hooks into .git/hooks (ruff, ty, pytest on every
+# commit). Run once per clone; hooks themselves come from uv.lock.
+hooks:
+	uv run pre-commit install
+
 # Run the test suite.
 test:
 	uv run pytest
@@ -103,13 +109,14 @@ help:
 	@echo "  make results    merge -> event results"
 	@echo "  make standings  aggregate -> league standings"
 	@echo "  make clean      remove generated results for this configuration"
+	@echo "  make hooks      install the pre-commit hooks (ruff, ty, pytest)"
 	@echo "  make test       run the test suite"
 	@echo "  make lint       run ruff (linting)"
 	@echo "  make typecheck  run ty (type checking)"
 	@echo ""
 	@echo "Driven by .env (PROCESS_YEAR, PROCESS_EVENT); see .env.example."
 
-.PHONY: process ingest results standings clean test lint typecheck check-env help
+.PHONY: process ingest results standings clean test lint typecheck check-env help hooks
 
 # The pipeline steps have a strict order; never run them in parallel.
 .NOTPARALLEL:

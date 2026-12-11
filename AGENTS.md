@@ -86,6 +86,7 @@ make test       # test suite (deliberately NOT part of the default target)
 make lint       # ruff (linting)
 make typecheck  # ty (type checking; pre-existing diagnostics are baselined)
 make clean      # remove generated results for this config (results/provisional/<year>/<event> and teamStandings); refuses if they have uncommitted changes
+make hooks      # install the pre-commit hooks (ruff, ty, pytest run on every commit)
 make help       # list targets
 ```
 
@@ -218,6 +219,7 @@ When a new season starts (eg. 2027-28):
 
 ## Important Notes
 
+- `uv run pre-commit install` (or `make hooks`) installs the pre-commit hooks: ruff, ty and the pytest suite run on every commit, using the exact versions in `uv.lock`. CI runs the same checks. Skip a hook for one commit with `SKIP=pytest git commit ...` (or `SKIP=ruff,ty,pytest`). This is not enforced on fresh clones until you run the install once.
 - Never commit directly to `main` — all work (including agent work) goes on a feature branch (e.g. `tidy/dec2027-entry-point`, `upgrade/dec2026-toolchain`) and reaches `main` via a pull request
 - Python 3.14 is required — provisioned by uv: `uv sync` uses a suitable 3.14 it finds (pyenv/Homebrew) or downloads a managed CPython 3.14; pyenv is optional
 - The pipeline prints a compact log: step banners with timings, counts, and `WARNING`s for data issues (missing/extra/mismatched submissions — chase the clubs, then re-run). `ERROR` means the tool itself failed and it exits non-zero, so `make` stops. `LOG_LEVEL=DEBUG` shows per-record/per-file detail (default `INFO`). Logging is configured once in `tools/src/utils_logging.py` (`init_logging()` at start-up) with data-quality findings as warnings and tool failures as errors — keep log lines terse, at the right level, and on the shared logger

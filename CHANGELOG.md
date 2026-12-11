@@ -18,6 +18,7 @@ the per-season READMEs (`README.*.md`).
 - `AGENTS.md` documents how to maintain this changelog: update it in the same change as user- or maintainer-visible work, and how to cut a new dated era section.
 - `make clean` removes the generated results for the configured event/season (`results/provisional/<year>/<event>/` and `teamStandings/`), refusing to delete anything with uncommitted changes.
 - `LOG_LEVEL` setting for console output detail (`DEBUG` for per-record/per-file chatter; `INFO` default).
+- `make hooks` installs pre-commit hooks (ruff, ty, pytest on every commit) matching CI.
 
 ### Changed
 - Pipeline output is now brief and structured: `==>` step banners with elapsed time, per-step file counts and end-of-step summaries. Data findings (missing, insufficient or mismatched club submissions) are `WARNING`s that don't stop the run; `ERROR` means the tool itself failed and now exits non-zero, halting `make`.

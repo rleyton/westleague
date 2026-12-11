@@ -81,6 +81,13 @@ and the test suite:
 uv run pytest
 ```
 
+To run ruff, ty and the tests automatically on every commit, install the
+pre-commit hooks once per clone (works fine from git-bash or PowerShell):
+
+```powershell
+uv run pre-commit install
+```
+
 The integration tests work as-is: they copy the tracked 2026-27 event 1
 submissions into a scratch workbench under the user temp directory and run
 the pipeline there with `GENERATE_PDF=false`.
