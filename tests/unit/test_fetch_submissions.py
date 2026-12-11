@@ -576,12 +576,19 @@ class TestAliasValidation:
             assert fs.load_aliases(tmp_path / "nope.csv") == {}
         assert any("not found" in r.message for r in caplog.records)
 
-    def test_empty_alias_segment_warns(self, tmp_path, caplog):
-        path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,valid-alias||also-valid"])
+    def test_empty_alias_segment_is_tolerated_silently(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,valid-alias||also-valid|"])
         with caplog.at_level("WARNING"):
             aliases = fs.load_aliases(path)
         assert aliases == {"valid alias": 3, "also valid": 3}
-        assert any("empty alias segment" in r.message for r in caplog.records)
+        assert not any("alias" in r.message.lower() for r in caplog.records)
+
+    def test_empty_aliases_cell_is_normal(self, tmp_path, caplog):
+        path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,"])
+        with caplog.at_level("WARNING"):
+            aliases = fs.load_aliases(path)
+        assert aliases == {}
+        assert caplog.records == []
 
     def test_garbage_alias_normalises_to_nothing(self, tmp_path, caplog):
         path = _write_clubs(tmp_path, ["3,Bellahouston RR,http://x,!!!"])

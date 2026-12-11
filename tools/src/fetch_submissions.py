@@ -336,8 +336,9 @@ def load_aliases(csv_path: Path) -> dict[str, int]:
             raw_alias = part.strip()
             alias = normalise(part)
             if not raw_alias:
-                log.warning("%s:%d: empty alias segment for club %d — skipped", csv_path, line, club)
-                problems += 1
+                # empty segment (trailing/doubled pipe, or empty cell) — the
+                # normal state for clubs without aliases; not an error
+                log.debug("%s:%d: skipping empty alias segment for club %d", csv_path, line, club)
                 continue
             if not alias:
                 log.warning("%s:%d: alias %r for club %d normalises to nothing — skipped",
