@@ -57,7 +57,7 @@ Companion material:
   secret beyond the SSH key the owner already uses.
 - Non-`.xlsx` uploads (Numbers/`.ods`) are out of scope for automation (loud
   skip + warning) — the pipeline only reads `.xlsx`.
-- `event.xlsx` (timing company) stays manual; see Appendix A and
+- `event.xlsx` (transcribed by the volunteer recorder from the manual sheets) stays manual; see Appendix A and
   [`../PROCESSING-A-NEW-EVENT.md`](../PROCESSING-A-NEW-EVENT.md).
 
 ## Decisions recorded (2026-12-11)

@@ -1,7 +1,7 @@
 # DEC2026 — Web upload routes: alternatives to the WordPress form
 
 **Date:** 2026-12-11 · **Status:** research only — no implementation decisions taken · **Author:** research agent
-**Scope:** routes other than "static page on GitHub Pages + direct-to-GitHub commit" (covered separately). Focus: club-captain Excel submissions (`<club>.xlsx`, typically <200 KB) uploaded by non-technical users, landing in `data/<season>/<event>/club-submissions/` on a branch so the existing `data/**/club-submissions/**`-triggered workflow can pick them up. The rare `event.xlsx` (timing company) is treated separately (§8).
+**Scope:** routes other than "static page on GitHub Pages + direct-to-GitHub commit" (covered separately). Focus: club-captain Excel submissions (`<club>.xlsx`, typically <200 KB) uploaded by non-technical users, landing in `data/<season>/<event>/club-submissions/` on a branch so the existing `data/**/club-submissions/**`-triggered workflow can pick them up. The rare `event.xlsx` (transcribed by a race-day volunteer) is treated separately (§8).
 
 **Requirement recap.** Any route that lands a file on a branch (or triggers a workflow that does) plugs into the existing automation "for free". The routes below are assessed against: £0 running cost preferred; non-technical uploader; low maintenance; spam/malware resistance; and PR-before-merge as the human gate.
 
@@ -138,9 +138,9 @@ Sources: https://developers.cloudflare.com/workers/platform/limits (limits), htt
 
 References: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html ; https://cornucopia.owasp.org/taxonomy/asvs-5.0/05-file-handling/02-file-upload-and-content
 
-## 8. The event.xlsx (timing company) flow — treat separately
+## 8. The event.xlsx (volunteer-transcribed) flow — treat separately
 
-The timing company's workbook is (a) rare (once per event), (b) large-ish, (c) from a known sender, (d) often contains personal data of every runner. **Do not expose an unauthenticated upload endpoint for it.** Recommended: keep it human-mediated — timing company emails/transfers the file to a named league officer, who commits it (or drops it into a private channel) for a maintainer to commit directly to a branch. If automation is wanted later: a private, authenticated path (signed, expiring upload URL from the Worker with a per-event secret, or a dedicated mailbox polled by a workflow — §2) with the same validation as §7. Do not route it through the public form; the blast radius of a wrong-file public upload is league-wide personal data.
+The event workbook is (a) rare (once per event), (b) large-ish, (c) transcribed by a race-day volunteer from the manual recording sheets, (d) often contains personal data of every runner. **Do not expose an unauthenticated upload endpoint for it.** Recommended: keep it human-mediated — the transcriber hands the file to a named league officer (however they hand it over today), who commits it (or drops it into a private channel) for a maintainer to commit directly to a branch. If automation is wanted later: a private, authenticated path (signed, expiring upload URL from the Worker with a per-event secret, or a dedicated mailbox polled by a workflow — §2) with the same validation as §7. Do not route it through the public form; the blast radius of a wrong-file public upload is league-wide personal data.
 
 ## 9. Comparison table
 
@@ -155,7 +155,7 @@ The timing company's workbook is (a) rare (once per event), (b) large-ish, (c) f
 | **Cloudflare Worker upload page (own static page)** | 1–2 days | £0 | Low–Med (you own ~150 lines) | Very good (branded page) | Yes (native push) | Abuse of open endpoint (mitigate: Turnstile + gates) | **Best fit** |
 | **Decap CMS** | days | £0 | Heavy (OAuth setup per user) | Poor for non-devs | Yes | Wrong tool (implies git write for captains) | Rule out |
 | **Staticman / Netlify-era forms** | — | self-host | Heavy / unmaintained | OK | Yes | Unmaintained software | Rule out |
-| **event.xlsx (timing co.)** | keep manual | £0 | none | n/a (1 sender) | manual commit | personal data exposure | Keep human-in-the-loop |
+| **event.xlsx (volunteer-transcribed)** | keep manual | £0 | none | n/a (1 sender) | manual commit | personal data exposure | Keep human-in-the-loop |
 
 ## 10. Ranking & recommendation
 

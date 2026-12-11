@@ -16,7 +16,7 @@ upload via the        │  3. fetch + stage the uploaded
 submission form ──────┤  ──▶ files into data/<season>/<event>/club-submissions/
 on westleague.org.uk  │  4. git add + commit + push
                       │                                        ├─ results.yml regenerates
-timing company ───────┘  (event.xlsx, by email/by hand)        │  results (CSV/MD/HTML/PDF),
+event transcriber ─────┘  (event.xlsx, transcribed from the manual      │  results (CSV/MD/HTML/PDF),
                                                                 │  commits them to the branch
                                                                 └─ opens/updates PR to main
                                                                      │
@@ -26,8 +26,8 @@ timing company ───────┘  (event.xlsx, by email/by hand)        �
                                                           results.westleague.org.uk
 ```
 
-The only manual steps are: fetching the uploaded files (today: download them
-yourself; a helper is planned — see [step 3](#3-collect-the-submissions)),
+The only manual steps are: fetching the uploaded files (`tools/fetch-submissions.py` —
+see [step 3](#3-collect-the-submissions); or download by hand),
 checking the staged files, committing/pushing, and merging the PR. Everything
 else is automated.
 
@@ -36,11 +36,10 @@ else is automated.
 - [uv](https://docs.astral.sh/uv/) — the only prerequisite; `uv sync`
   provisions Python 3.14 itself
 - Access to the submitted files:
-  - today: sign in to the WordPress admin (or SFTP access to
-    `jones.mythic-beasts.com`) and download the uploads, or
-  - the planned `tools/fetch-submissions.py` (see step 3 — not built yet)
-- The event's `event.xlsx` from the timing company (arrives out-of-band,
-  usually by email)
+  - `uv run python tools/fetch-submissions.py` (see [step 3](#3-collect-the-submissions)),
+    or manually via the WordPress admin / SFTP (the pre-tool route — still valid)
+- The event's `event.xlsx` — transcribed by a race-day volunteer from the
+  manual recording sheets; it reaches the repo out-of-band (usually by email)
 - For PDF outputs only: a `wkhtmltopdf`-compatible executable
   ([PDFs](#pdfs))
 
@@ -84,7 +83,7 @@ Everything an event receives lives in **one directory**:
 
 ```
 data/2026-27/2/club-submissions/
-  event.xlsx                  # the main event workbook (from the timing co.)
+  event.xlsx                  # the main event workbook (transcribed from the manual sheets)
   3.brr.xlsx                  # club submissions — one workbook per club
   42.newton.xlsx
   ...
@@ -266,10 +265,11 @@ event 1 submissions in a scratch workbench (they never write to `data/` or
 committed baseline. A green suite means your environment reproduces the
 known-good results. See [docs/TESTING.md](TESTING.md) for details.
 
-## The timing company's workbook (`event.xlsx`)
+## The event workbook (`event.xlsx`)
 
-The event workbook is not submitted through the web form. It arrives from the
-timing company (usually by email) and is committed into
-`data/<season>/<event>/club-submissions/event.xlsx` like any other workbook —
-by hand. It is rich in personal data and should not go anywhere near the
-public submission form; treat it as mail until committed.
+The event workbook is transcribed by a race-day volunteer from the manual
+recording sheets. It is not submitted through the web form; it is handed over
+directly (usually by email) and committed by hand into
+`data/<season>/<event>/club-submissions/event.xlsx`. It is rich in personal
+data and should not go anywhere near the public submission form; treat it as
+mail until committed.
