@@ -10,7 +10,7 @@
 # Control: only Seasons/Events NOT excluded in ci-control.toml are processed
 # (permissive default — unlisted events process); excluded targets exit
 # quietly before anything heavy is installed.
-# Plan: docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
+# Plan: docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
 #
 # PDFs in CI: the job runs in an ubuntu:22.04 (jammy) container with the
 # archived patched-Qt wkhtmltox 0.12.6.1 deb (SHA-256-verified at install).

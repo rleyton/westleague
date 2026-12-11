@@ -153,4 +153,4 @@ to the branch, and opens (or updates) a PR to `main`. Merging that PR
 publishes via GitHub Pages. The Seasons/Events it may process are controlled
 by exclusion in [`ci-control.toml`](../ci-control.toml): previous seasons
 are excluded; anything unlisted is processed. Plan and dry-run evidence:
-[docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
+[docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).

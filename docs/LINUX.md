@@ -101,7 +101,7 @@ version-pinned `astral-sh/setup-uv` action, `uv sync --frozen`,
 `cp .env.example .env`, then pytest/ruff/ty. `make` and `xvfb` are
 preinstalled; `wkhtmltopdf` installs via apt as above. The automated
 results-generation workflow builds on this — see
-[docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
+[docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
 
 ## Reproduce the CI job container locally
 

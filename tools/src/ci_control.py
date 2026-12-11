@@ -10,7 +10,7 @@ The default is permissive: an Event is processed unless it is excluded. The
 control file is the guard rail, so a missing or malformed file is a loud
 failure (:class:`CiControlError`), never a silent "process everything".
 
-Plan: docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
+Plan: docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
 """
 
 from __future__ import annotations
