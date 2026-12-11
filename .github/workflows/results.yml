@@ -250,26 +250,28 @@ jobs:
               echo "- Attendance: $(jq -r '.attendance.total' "results/provisional/$season/$event/meta.json")"
               # Key results links. Absolute blob URLs on the results branch:
               # relative links do not resolve in PR bodies/comments, and the
-              # live site 404s until merge. (HTML renders as source on blob
-              # URLs, but the files are viewable/downloadable pre-merge.)
-              html_dir="results/provisional/$season/$event/html"
-              blob="${{ github.server_url }}/${{ github.repository }}/blob/$BRANCH"
-              if [ -f "$html_dir/index.html" ]; then
-                echo "- [All results (index)]($blob/$html_dir/index.html)"
+              # live site 404s until merge. CSVs are used (not HTML) because
+              # GitHub renders blob-view CSVs as tables. There is no CSV
+              # index, so the all-results link is the directory tree (same
+              # pattern as README's "Data variations: CSV").
+              results_dir="results/provisional/$season/$event"
+              repo_url="${{ github.server_url }}/${{ github.repository }}"
+              if [ -d "$results_dir" ]; then
+                echo "- [All results (CSV directory)]($repo_url/tree/$BRANCH/$results_dir)"
               fi
               race_links=""
-              for f in "$html_dir"/*.event.results.html; do
+              for f in "$results_dir"/*.event.results.csv; do
                 [ -e "$f" ] || continue
-                race="$(basename "${f%.event.results.html}")"
-                race_links="${race_links:+$race_links · }[$race]($blob/$f)"
+                race="$(basename "${f%.event.results.csv}")"
+                race_links="${race_links:+$race_links · }[$race]($repo_url/blob/$BRANCH/$f)"
               done
               if [ -n "$race_links" ]; then
-                echo "- Event results: $race_links"
+                echo "- Event results (CSV): $race_links"
               fi
               missing="results/provisional/$season/$event/missingTeamSubmissions.csv"
               if [ -f "$missing" ]; then
                 rows=$(( $(wc -l < "$missing") - 1 ))
-                echo "- [Missing team submissions]($blob/$missing): $rows row(s)"
+                echo "- [Missing team submissions]($repo_url/blob/$BRANCH/$missing): $rows row(s)"
               fi
             } >> /tmp/pr-body-events.md
             echo "::endgroup::"
