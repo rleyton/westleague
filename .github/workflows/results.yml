@@ -1,0 +1,235 @@
+# Automated results generation.
+#
+# When club Submissions (data/<season>/<event>/club-submissions/) or
+# Adjustments (data/adjustments/<season>/<event>/) land on a branch, this
+# workflow regenerates the Event's results — CSVs, markdown, HTML and PDFs —
+# plus the README event block, commits them back to that branch, and
+# opens/updates a PR to main. Merging that PR publishes (GitHub Pages serves
+# the main branch), so merging stays a human act.
+#
+# Control: only Seasons/Events NOT excluded in ci-control.toml are processed
+# (permissive default — unlisted events process); excluded targets exit
+# quietly before anything heavy is installed.
+# Plan: docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
+#
+# PDFs in CI: Ubuntu's apt wkhtmltopdf 0.12.6 was verified (2026-12-11, in an
+# ubuntu:24.04 container) to run headless, exit 0, and render the text
+# header/footer options adapter_pdf.get_options() uses — no xvfb wrapper is
+# needed (a commented fallback is inline). The resolver runs under the
+# runner's system python3 (stdlib only) so an excluded target exits before
+# uv sync/apt install.
+
+name: Generate results
+
+on:
+  push:
+    paths:
+      - "data/*/*/club-submissions/**"
+      - "data/adjustments/**"
+  workflow_dispatch:
+    inputs:
+      season:
+        description: 'Season to (re)process, eg. "2026-27"'
+        required: true
+      event:
+        description: "Event number within the Season"
+        required: true
+      branch:
+        description: "Branch holding the Submissions"
+        required: false
+        default: "main"
+
+permissions: {}
+
+# Serialise runs per branch (and per dispatched event): rapid-fire
+# Submission pushes queue rather than race on the same results branch.
+concurrency:
+  group: results-${{ github.ref_name }}-${{ inputs.season || '' }}-${{ inputs.event || '' }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write       # push the results commit back to the branch
+      pull-requests: write  # open/update the PR to main
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history: the resolver diffs the push's before..after SHAs,
+          # and the results commit is pushed back from this checkout.
+          fetch-depth: 0
+          ref: ${{ inputs.branch || github.ref }}
+
+      - name: Resolve processing target(s)
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SEASON: ${{ inputs.season }}
+          INPUT_EVENT: ${{ inputs.event }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Bare python3 (runner image): the resolver is stdlib-only, so an
+          # excluded target exits before the heavier setup below.
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            python3 ./tools/ci-resolve-target.py \
+              --season "$INPUT_SEASON" --event "$INPUT_EVENT"
+          else
+            python3 ./tools/ci-resolve-target.py \
+              --before "$PUSH_BEFORE" --after "$PUSH_AFTER"
+          fi
+
+      - name: Nothing eligible to process
+        if: steps.resolve.outputs.skip == 'true'
+        run: echo "Excluded in ci-control.toml, or no eligible changes — done."
+
+      - name: Set up uv (Python 3.14)
+        if: steps.resolve.outputs.skip != 'true'
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - name: Install wkhtmltopdf
+        if: steps.resolve.outputs.skip != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wkhtmltopdf
+          wkhtmltopdf --version
+
+      - name: Install dependencies
+        if: steps.resolve.outputs.skip != 'true'
+        run: uv sync --frozen
+
+      - name: Generate results, verify determinism, commit per Event
+        if: steps.resolve.outputs.skip != 'true'
+        id: generate
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Results are never committed to main: a push that merged
+          # Submissions straight into main (or a dispatch against main) works
+          # on a deterministic results branch instead, and opens a PR.
+          BRANCH="${{ inputs.branch || github.ref_name }}"
+          first_season='${{ fromJSON(steps.resolve.outputs.targets)[0].season }}'
+          first_event='${{ fromJSON(steps.resolve.outputs.targets)[0].event }}'
+          if [ "$BRANCH" = "main" ]; then
+            BRANCH="results-automated/${first_season}-event-${first_event}"
+            git checkout -B "$BRANCH"
+          fi
+          echo "results_branch=$BRANCH" >> "$GITHUB_OUTPUT"
+
+          count=$(echo '${{ steps.resolve.outputs.targets }}' | jq 'length')
+          title="Automated results: ${first_season} event ${first_event}"
+          if [ "$count" -gt 1 ]; then title="$title (+$((count - 1)) more)"; fi
+          echo "results_title=$title" >> "$GITHUB_OUTPUT"
+
+          : > /tmp/pr-body-events.md
+          commits=0
+
+          while read -r season event; do
+            echo "::group::Generate results for $season event $event"
+
+            # .env for this Event: PDFs generated (default), footer stamp off
+            # so the PDF set stays byte-identical between runs.
+            {
+              echo "PROCESS_YEAR=\"$season\""
+              echo "PROCESS_EVENT=$event"
+              echo 'IGNORE_SHEETS="Summary,Template"'
+              echo 'VOLUNTEER_SHEETS="Volunteers,Template"'
+              echo "PDF_FOOTER_TIMESTAMP=false"
+            } > .env
+
+            # If a future runner/Qt build demands a display, wrap make:
+            #   xvfb-run -a make
+            make
+
+            # Determinism gate: stage the committed paths, run the pipeline a
+            # second time, and require byte-stability — index vs worktree
+            # catches rewritten files, a residual ?? catches files that only
+            # appear on the second run. PDFs are in scope (pypdf re-merge
+            # makes them byte-stable).
+            paths=("data/$season/$event" "results/provisional/$season/$event")
+            git add -A -- "${paths[@]}"
+            make
+            if ! git diff --quiet -- "${paths[@]}" || git status --porcelain -- "${paths[@]}" | grep -q '^??'; then
+              echo "::error::Pipeline is not deterministic for $season event $event: second run changed outputs"
+              exit 1
+            fi
+
+            # Byte-identical anchors + coverage gate. Bot-authored commits
+            # receive no automatic CI checks, so THIS run is the PR's
+            # verification record.
+            uv run pytest
+
+            # README event block (idempotent); rides in this Event's commit.
+            uv run python ./tools/readme-event-block.py --season "$season" --event "$event"
+            git add README.md
+
+            if git diff --cached --quiet; then
+              echo "No output changes for $season event $event — nothing to commit"
+            else
+              git commit -m "results($season event $event): automated regeneration
+
+              Generated by the results workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              commits=$((commits + 1))
+            fi
+
+            {
+              echo "### $season — Event #$event"
+              echo "- Attendance: $(jq -r '.attendance.total' "results/provisional/$season/$event/meta.json")"
+              missing="results/provisional/$season/$event/missingTeamSubmissions.csv"
+              if [ -f "$missing" ]; then
+                rows=$(( $(wc -l < "$missing") - 1 ))
+                echo "- [Missing team submissions](./results/provisional/$season/$event/missingTeamSubmissions.csv): $rows row(s)"
+              fi
+            } >> /tmp/pr-body-events.md
+            echo "::endgroup::"
+          done < <(echo '${{ steps.resolve.outputs.targets }}' | jq -r '.[] | "\(.season) \(.event)"')
+
+          echo "commits=$commits" >> "$GITHUB_OUTPUT"
+
+      - name: Push results branch; open/update the PR
+        if: steps.resolve.outputs.skip != 'true' && steps.generate.outputs.commits != '0'
+        env:
+          RESULTS_BRANCH: ${{ steps.generate.outputs.results_branch }}
+          RESULTS_TITLE: ${{ steps.generate.outputs.results_title }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          git push origin "HEAD:$RESULTS_BRANCH"
+
+          {
+            echo "## Automated results regeneration"
+            echo
+            echo "Generated by the [results workflow run]($RUN_URL) from the Submissions/Adjustments on \`$RESULTS_BRANCH\`."
+            echo
+            cat /tmp/pr-body-events.md
+            echo
+            echo "### Verification"
+            echo "- \`make\` ran twice per Event; the second run was byte-identical (determinism gate, PDFs included)."
+            echo "- \`uv run pytest\` passed (byte-identical anchors + coverage gate); ruff/ty are unchanged by generated artefacts."
+            echo "- Bot-authored commits receive no automatic CI checks — this run is the verification record."
+            echo
+            echo "### Before merging"
+            echo "- Results stay Provisional until every Club's Submission has been received."
+            echo "- Team-points ties currently break on club number ascending — a provisional rule pending league review."
+            echo "- **Merging publishes** the results (GitHub Pages serves \`main\`)."
+          } > /tmp/pr-body.md
+
+          pr_number="$(gh pr list --head "$RESULTS_BRANCH" --json number --jq '.[0].number')"
+          if [ -z "$pr_number" ]; then
+            gh pr create --base main --head "$RESULTS_BRANCH" \
+              --title "$RESULTS_TITLE" --body-file /tmp/pr-body.md
+          else
+            gh pr comment "$pr_number" --body-file /tmp/pr-body.md
+          fi

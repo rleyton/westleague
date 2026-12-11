@@ -206,63 +206,37 @@ Independent of the workflow machinery; can land first.
       protection, insertion point, loaders, and `main()` end-to-end on a
       fixture README.
 
-### Phase 4: The workflow — `.github/workflows/results.yml`
+### Phase 4: The workflow — `.github/workflows/results.yml` — ✅ Completed 2026-12-11
 
-Blueprint (illustrative; mechanics finalised in implementation):
-
-```yaml
-name: Generate results
-on:
-  push:
-    paths: ["data/*/*/club-submissions/**", "data/adjustments/**"]
-  workflow_dispatch:
-    inputs: { season: { required: true }, event: { required: true } }
-
-permissions: {}            # tightened per job
-concurrency:
-  group: results-${{ github.ref_name }}   # serialise per results branch
-  cancel-in-progress: false
-
-jobs:
-  generate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions: { contents: write, pull-requests: write }
-    steps:
-      - uses: actions/checkout@v7          # fetch-depth: 0 (diff + push-back)
-      - name: Resolve target(s)            # Phase 2 tool; excluded -> exit 0
-      - uses: astral-sh/setup-uv@v10.4.2   # pinned full tag, house convention
-        with: { python-version: "3.14", enable-cache: true }
-      - run: sudo apt-get update && sudo apt-get install -y wkhtmltopdf
-      # Render .env: PROCESS_YEAR/PROCESS_EVENT (from resolver output),
-      # PDF_FOOTER_TIMESTAMP=false; GENERATE_PDF left default (generate).
-      - run: uv sync --frozen
-      - run: make            # or: xvfb-run -a make (Phase-4 check below)
-      # Determinism gate: make a second time; committed paths
-      # (data/{s}/{e}, results/provisional/{s}/{e}) must stay clean —
-      # PDFs INCLUDED (byte-stable via pypdf re-merge + footer switch).
-      - run: uv run pytest   # byte-identical anchors + 85% coverage gate
-      # README block: Phase 3 tool (per resolved Event).
-      # Commit data/results/README.md back to the triggering branch; then
-      # gh pr create/update (GH_TOKEN: secrets.GITHUB_TOKEN) — body carries
-      # attendance, missing-Submissions summary, this run's link as the
-      # verification record. Never auto-merge: the merge publishes (Pages).
-```
-
-- [ ] Verify the apt `wkhtmltopdf` build against our usage (text
-      header/footer options only — see `adapter_pdf.py get_options()`): run
-      it headless directly; if Qt demands a display, wrap `make` with
-      `xvfb-run -a`. Record the finding in the workflow comments.
-- [ ] Determinism gate step: second `make` followed by
-      `git status --porcelain -- data/{season}/{event}
-      results/provisional/{season}/{event}` asserting empty.
-- [ ] Commit + push-back step: identity `github-actions[bot]`, message
-      naming the Season/Event(s), `README.md` included only when the block
-      changed.
-- [ ] PR step via `gh` CLI; body template with attendance, the
-      missing-teams list, the workflow-run URL (the bot-PR gets no checks —
-      this is its verification record), and the tie-break caveat link.
-- [ ] Pin every action to a full version tag (house convention).
+- [x] Verify the apt `wkhtmltopdf` build against our usage — **done locally
+      in an `ubuntu:24.04` container (same base as `ubuntu-latest`):
+      wkhtmltopdf 0.12.6, exit 0 headless, `header-center`/`footer-center`
+      text rendered into the PDF** (we use no patched-Qt-only features —
+      see `adapter_pdf.py get_options()`). No `xvfb-run` wrapper needed; a
+      commented fallback line is in the workflow and the finding is recorded
+      in its header comment.
+- [x] Determinism gate step: stage the committed paths
+      (`data/{season}/{event}`, `results/provisional/{season}/{event}`),
+      second `make`, then `git diff --quiet` (index vs worktree catches
+      rewritten files) plus a residual `??` check (catches files that only
+      appear on the second run) — PDFs included (pypdf re-merge makes them
+      byte-stable).
+- [x] Commit + push-back step: identity `github-actions[bot]`, message naming
+      the Season/Event(s) and linking the run; one commit per Event;
+      `README.md` rides in the Event's commit (the renderer is idempotent,
+      so an unchanged block stages nothing). Results are never committed to
+      `main` — a main-targeted run works on a deterministic
+      `results-automated/<season>-event-<event>` branch instead.
+- [x] PR step via `gh` CLI; body carries per-Event attendance +
+      missing-teams count, the determinism/pytest verification record (the
+      bot PR gets no checks — this run IS its verification record), the
+      Provisional and tie-break caveats, and the merge-publishes reminder.
+      Never auto-merge.
+- [x] Pins: `actions/checkout@v7` and `astral-sh/setup-uv@v10.4.2`, matching
+      `test.yml`; `permissions: {}` at workflow level with minimal per-job
+      grants; concurrency group per branch/dispatch; `timeout-minutes: 20`;
+      `fetch-depth: 0` (the resolver diffs the push's before..after SHAs).
+- [x] `actionlint` clean (shellcheck-inclusive).
 
 ### Phase 5: End-to-end validation (dry run)
 
@@ -304,11 +278,12 @@ jobs:
 
 ## Progress Tracking
 
-**Current Phase:** Phases 1–3 complete (documentation, resolver, renderer);
-Phase 4 (the workflow) not started
+**Current Phase:** Phases 1–4 complete (docs, resolver, renderer, workflow);
+Phase 5 (dry-run validation) in progress
 **Status:** In Progress
-**Last Updated:** 2026-12-11 (Phases 1–3 executed: 50 new tests, suite green
-at 365 passed / 98.19% coverage; ruff zero findings; ty baseline unchanged)
+**Last Updated:** 2026-12-11 (Phase 4: wkhtmltopdf/apt verified headless in
+an ubuntu:24.04 container; `.github/workflows/results.yml` written and
+actionlint-clean)
 
 ## Notes
 
