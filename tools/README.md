@@ -61,7 +61,7 @@ INFO: ==> Parse club submissions (data/2026-27/1/club-submissions)
 INFO: No submissions found in 17.calderglen.xlsx
 INFO: Parsed 23 club files, wrote 82 race submissions to data/2026-27/1/club-parsed
 INFO: ==> Process results (data/2026-27/1)
-WARNING: Race U12_Boys: no club submission received for clubs [17, 34, 37, 40] (results recorded without club data)
+WARNING: Race U12_Boys: no club submission received for: 17 Calderglen Harriers, 34 Kilbarchan AAC, 37 Law & District AAC, 40 Motherwell AC
 ...
 INFO: ==> Process results done in 11.1s — 7 races
 INFO: ==> Build league standings (results/provisional/2026-27)

@@ -141,7 +141,7 @@ are unaffected.
 - [x] `sorted()` club iteration (numeric prefix) in `fetch_clubs_from_dir`;
       `fetch_races_from_dir` returns sorted races
 - [x] Missing-submissions list now `sorted()` and self-describing
-      (`no club submission received for clubs [17, 34, ...]`)
+      (`no club submission received for: 17 Calderglen Harriers, 34 Kilbarchan AAC, …`)
 - [x] Verified: two independent `make clean && make` runs produce
       byte-identical trees (all 2,662 files hashed); all non-PDF artefacts
       are also byte-identical to the committed baseline. PDFs regenerate

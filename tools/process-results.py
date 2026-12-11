@@ -54,6 +54,16 @@ pathlib.Path(RESULTS_DIR + PDF_DIR).mkdir(parents=True, exist_ok=True)
 teams = load_clubs()
 genders = pd.read_csv(GENDERS, index_col="shortcode")
 
+
+def club_label(clubs_df, club_number):
+    """'17 Calderglen Harriers' for log lines; falls back to the bare number."""
+    try:
+        name = clubs_df.loc[club_number, "Club name"]
+    except KeyError:
+        return str(club_number)
+    return f"{club_number} {name}"
+
+
 results = {}
 resultsHTML = {}
 teamResults = {}
@@ -131,8 +141,10 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
         get_missing_clubs(results=results[race], submissions=clubSubmissions)
     )
     if len(raceMissingClubs) > 0:
+        club_list = ", ".join(f"{club_label(teams, n)}" for n in sorted(raceMissingClubs))
         logging.warning(
-            f"Race {race}: no club submission received for clubs {sorted(raceMissingClubs)} (results recorded without club data)"
+            f"Race {race}: no club submission received for: {club_list} "
+            f"(results recorded without club data)"
         )
         missingClubs = missingClubs.union(raceMissingClubs)
 

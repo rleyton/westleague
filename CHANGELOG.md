@@ -23,6 +23,7 @@ the per-season READMEs (`README.*.md`).
 ### Changed
 - Pipeline output is now brief and structured: `==>` step banners with elapsed time, per-step file counts and end-of-step summaries. Data findings (missing, insufficient or mismatched club submissions) are `WARNING`s that don't stop the run; `ERROR` means the tool itself failed and now exits non-zero, halting `make`.
 - `RESULTS.pdf` no longer embeds a "last updated" stamp when `PDF_FOOTER_TIMESTAMP=false`; the whole PDF set then regenerates byte-identically.
+- Missing-submission warnings name the clubs (number and name, e.g. `17 Calderglen Harriers`) so the chase list can be copied straight from the log.
 
 ### Fixed
 - `RESULTS.pdf` now honours `PDF_FOOTER_TIMESTAMP`; club submissions are processed in deterministic (numeric) order; a debug message printed a missing f-string literally; errors in the pipeline no longer exit 0.

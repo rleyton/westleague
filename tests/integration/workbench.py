@@ -41,12 +41,21 @@ EXPECTED_RACES = (
 )
 
 
+# OS-managed files that Finder/Spotlight rewrite whenever a folder is
+# touched. They carry no data, so churning them must not fail the
+# self-containment check (the pipeline never writes them either).
+VOLATILE_OS_FILES = {".DS_Store", "Thumbs.db"}
+
+
 def checksum_tree(root: Path) -> dict:
-    """Map of path-relative-to-root -> sha256 hex digest for every file
-    under root. Returns {} if root does not exist."""
+    """Map of path-relative-to-root -> sha256 hex digest for every stable file
+    under root. Returns {} if root does not exist. Volatile OS metadata
+    (.DS_Store etc.) is skipped."""
     checksums = {}
     if root.is_dir():
         for path in sorted(root.rglob("*")):
+            if path.name in VOLATILE_OS_FILES or path.name.startswith("._"):
+                continue
             if path.is_file():
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 checksums[str(path.relative_to(root))] = digest
