@@ -12,7 +12,7 @@
 #### Event #1
 
 * [Event #1, Brediland Park, Foxbar, Paisley](https://results.westleague.org.uk/results/provisional/2026-27/1/html/): Saturday, 31st October 2026
-  * Processed all team submissions that have been received by: **10pm, 3rd November**
+  * Processed all team submissions that have been received by: **12pm, 11th December**
     * U12 Boys results issue fixed.
     * U16 place recording transcription issue fixed.
     * Seniors P80 fixed (43->42)
