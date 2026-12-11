@@ -106,7 +106,13 @@ jobs:
       - name: Install wkhtmltopdf
         if: steps.resolve.outputs.skip != 'true'
         run: |
+          # GitHub's runner apt snapshot lacks universe metadata unless it's
+          # re-enabled explicitly ("Package 'wkhtmltopdf' has no installation
+          # candidate", dry-run 2026-12-11); add-apt-repository is a no-op
+          # where universe is already enabled.
+          sudo add-apt-repository -y universe
           sudo apt-get update
+          apt-cache policy wkhtmltopdf
           sudo apt-get install -y wkhtmltopdf
           wkhtmltopdf --version
 
