@@ -85,6 +85,7 @@ make            # full pipeline: ingest -> results -> standings
 make test       # test suite (deliberately NOT part of the default target)
 make lint       # ruff (linting)
 make typecheck  # ty (type checking; pre-existing diagnostics are baselined)
+make clean      # remove generated results for this config (results/provisional/<year>/<event> and teamStandings); refuses if they have uncommitted changes
 make help       # list targets
 ```
 
@@ -204,6 +205,16 @@ When a new season starts (eg. 2027-28):
 1. Move the finished season's section (eg. `### 2026-27`) out of `README.md` into a new `README.{year}.md`, following the structure of `README.2025-26.md` (season overview, per-event blocks, processing notes).
 2. Point `README.md` at the new season and add the archived season to `PREVIOUS_SEASONS.md` — a `## {year}` heading whose link text names the right season (a copy-paste trap we have hit before).
 3. Revisit the `.gitignore` workbook-tracking exception (currently `!data/2026-27/*/club-submissions/**/*.xlsx`, 2026-27 only): extend it to the new season or drop it, per the owner's decision.
+
+## Changelog
+
+`CHANGELOG.md` at the repository root summarises notable changes over time. It uses [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions — entries grouped under `Added` / `Changed` / `Fixed` / `Removed` — but this project does not tag releases, so sections are dated eras (newest first), not versions. Keep it current:
+
+- **Update it in the same change** that lands user- or maintainer-visible work — features, fixes, tooling/infrastructure, behaviour changes. Add or amend bullets under `## [Unreleased]`, one high-level line per change.
+- **Do not list** routine per-event results corrections, late club submissions or README housekeeping — the changelog is a high-level summary, not a commit digest. When in doubt, ask whether a reader of the changelog would care.
+- **Cut a new era section** when a natural boundary closes (e.g. a season starts or ends, or a significant engineering round lands): rename `## [Unreleased]` to `## [YYYY-MM] - <Title>` (or `## [YYYY-MM – YYYY-MM] - <Title>` for a multi-month era), keep sections newest first, and leave a fresh `## [Unreleased]` above the new section.
+- **Only committed work goes in** — never list uncommitted or unmerged branch work.
+- Trace every entry back to the git history, keep entries high level, and use British English.
 
 ## Important Notes
 

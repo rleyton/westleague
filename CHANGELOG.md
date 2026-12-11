@@ -1,0 +1,107 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+This project does not cut tagged releases, so sections are organised by dated
+era (newest first) rather than by version number. Within each section, changes
+are grouped under `Added`, `Changed`, `Fixed` and `Removed`.
+
+This is a high-level summary. Routine per-event corrections, late club
+submissions and README housekeeping are not listed individually; each season's
+notes call out the significant ones. For full detail, see the git history and
+the per-season READMEs (`README.*.md`).
+
+## [Unreleased]
+
+### Added
+- `AGENTS.md` documents how to maintain this changelog: update it in the same change as user- or maintainer-visible work, and how to cut a new dated era section.
+
+## [2026-12] - Toolchain and quality gates
+
+### Added
+- `make` single entry point running the full event pipeline (ingest → results → standings).
+- ruff (lint) and ty (type checking) wired into `make` and CI as hard gates, with a baselined set of pre-existing diagnostics and a zero-new-findings policy.
+- Integration tests covering the full pipeline, including self-contained fixtures; overall coverage raised to ~99%.
+- `PDF_FOOTER_TIMESTAMP` option to omit the PDF footer timestamp; single-race PDFs are re-merged through pypdf to strip time-varying metadata.
+- `GLOSSARY.md` domain glossary and agent working conventions (`AGENTS.md`, formerly `CLAUDE.md`).
+
+### Changed
+- Replaced Google Sheets ingestion with a local Excel processor: the event workbook and per-club submission workbooks now live under `data/{year}/{event}/club-submissions/`.
+- Migrated from pipenv to uv; Python 3.14; pandas 2.3 and numpy 2.x.
+- `.env` is no longer tracked; `.env.example` documents the configuration and CI creates `.env` from it.
+- Deterministic outputs: output file order follows sorted listings, team-points ties break deterministically (club number ascending), and single-PDF output is byte-stable.
+- Planning and migration documents moved under `docs/planning/`; processing documentation refreshed (Windows support notes, process-a-new-event guide).
+
+### Fixed
+- `int()` applied to a single-element Series in team results.
+- Deterministic ordering of team-results output filenames.
+
+### Removed
+- pipenv/Pipfile tooling.
+- The Google Sheets ingestion path.
+
+## [2026-10 – 2026-11] - 2026-27 season kick-off
+
+### Added
+- 2026-27 season setup: age categories updated (U11→U12, U13→U14, U15→U16, U17→U18); Event #1 processed (Brediland Park, Paisley, 31 October 2026) with staged club-submission result sets.
+- Queen's Park AC added to the club registry.
+
+### Changed
+- 2025-26 season archived as confirmed.
+
+### Fixed
+- Corrections absorbed as club submissions arrived: finish-position transcriptions, U12 boys team results, malformed submission workbooks, gender recording.
+
+## [2026-01] - Test infrastructure and the 2025-26 season
+
+### Added
+- pytest test suite and GitHub Actions CI workflow; contributor notes (`CLAUDE.md`).
+- 2025-26 Event #1 (Strathaven, January 2026, hosted by East Kilbride AC; attendance 409) results.
+
+### Changed
+- numpy pinned `<2` to stay compatible with pandas 1.5.3.
+- 2024-25 season archived as confirmed.
+
+## [2024-12 – 2025-01] - 2024-25 season
+
+### Added
+- 2024-25 season: Event #1, Linn Park (14 December 2024, hosted by Giffnock North AC; attendance 408).
+- 2023-24 season archived as confirmed. Note: Event #2 (Strathaven, 25 January 2025) was cancelled due to an amber weather warning.
+
+### Fixed
+- Giffnock resubmission and Calderglen submissions processed (January 2025).
+
+## [2024-01 – 2024-03] - 2023-24 season, part 2
+
+### Added
+- Event #2 (Bellahouston, 20 January 2024) and Event #3 (Erskine, 10 February 2024) results, with results refreshed as club submissions arrived.
+
+### Changed
+- 2023-24 team standings updated after Bellahouston and Erskine; final corrections applied (March 2024).
+
+## [2023-09 – 2023-12] - 2023-24 season, part 1
+
+### Added
+- meta.json gains an attendance-by-gender breakout (September 2023).
+- PDF results generation and publication (November 2023).
+- Event #1, Kilmarnock (18 November 2023).
+- 2022-23 season archived as confirmed (October 2023).
+
+### Changed
+- pandas pinned to v1.
+
+## [2023-01 – 2023-04] - 2022-23 season, part 2
+
+### Added
+- Team standings published as HTML, with a site index and navigation (February 2023); results published on the GitHub Pages site.
+- Event metadata (including geolocation) and a per-club participation breakout in meta.json (April 2023).
+- Event #2 (Kilmarnock) and Event #3 (Bellahouston) results, and league standings after three events.
+
+## [2022-11] - Initial release
+
+### Added
+- Initial commit (18 November 2022) and first end-to-end run for 2022 Event #1 (Strathaven): Google Sheets → CSV ingestion, results generation, team points with an OVERALL competition (4 counters), adjustments files for manual corrections, club registry and gender mapping.
+- README with results explainer and submission instructions; LICENSE.
+
+[Unreleased]: https://github.com/rleyton/westleague/commits/main
