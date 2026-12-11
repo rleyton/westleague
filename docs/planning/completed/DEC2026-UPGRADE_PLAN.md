@@ -310,7 +310,7 @@ and pandas `<2` so any test delta is unambiguously attributable.
       the 2026-27 workbook exception is untouched.
 - [x] Update docs (grep for `pipenv`, `Pipfile`, `3.11` to catch
       stragglers — the only remaining hits are the historical
-      `docs/planning/EXCEL_MIGRATION_*` records, left as-is):
+      `docs/planning/completed/EXCEL_MIGRATION_*` records, left as-is):
       - [x] `AGENTS.md`: Essential Commands (`uv sync`, `uv run pytest`,
             `uv run python ...`), "Python 3.11 is required" → 3.14, the
             `ln -s "$(pipenv --venv)" .venv` instruction removed (uv

@@ -22,6 +22,7 @@ the per-season READMEs (`README.*.md`).
 - `make hooks` installs pre-commit hooks (ruff and ty on every commit); the pytest suite runs in CI. AI agents must still run the full suite locally before committing (see `AGENTS.md`).
 
 ### Changed
+- Planning documents whose work is predominantly complete moved to `docs/planning/completed/` (the open options/decision documents remain in `docs/planning/`); `AGENTS.md` records the convention.
 - Pipeline output is now brief and structured: `==>` step banners with elapsed time, per-step file counts and end-of-step summaries. Data findings (missing, insufficient or mismatched club submissions) are `WARNING`s that don't stop the run; `ERROR` means the tool itself failed and now exits non-zero, halting `make`.
 - `RESULTS.pdf` no longer embeds a "last updated" stamp when `PDF_FOOTER_TIMESTAMP=false`; the whole PDF set then regenerates byte-identically.
 - Missing-submission warnings name the clubs (number and name, e.g. `17 Calderglen Harriers`) so the chase list can be copied straight from the log.
