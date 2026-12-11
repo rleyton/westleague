@@ -6,6 +6,8 @@ This file provides guidance to AI coding agents when working with code in this r
 
 This repository contains tooling for processing results for the [West District XC League](https://westleague.org.uk/). The system processes cross-country race results from multiple events per season, handling timing data, finish positions, team submissions, and generating league standings across different age categories and genders.
 
+Humans contributing to the codebase should start with [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (setup, pipeline, repository map); this file is the operational contract for AI coding agents.
+
 ## Essential Commands
 
 ### Setup
