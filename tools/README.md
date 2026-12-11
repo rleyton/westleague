@@ -1,8 +1,10 @@
 # Tools
 
-* [club-submissions-to-csv.py](club-submissions-to-csv.py) - Converts submitted spreadsheets (Excel) into CSV, which are written to [../data/2022-23/1/club-parsed](../data/.../club-parsed). 
-* [event-to-csv.py](event-to-csv.py) - Reads the local event workbook (.xlsx) and writes tabulated timer, finish position, metadata and volunteer data into CSVs. Writes out to [../data/2022-23/1/](../data/.../event)
-* [process-results.py](process-results.py) - Uses CSVs produced by previous steps to calculate event results, with reference to adjustments stored in [../data/adjustments/2022-23/1](../data/adjustments/...)
+*New to the repo? See [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md) for setup and how the pipeline fits together.*
+
+* [club-submissions-to-csv.py](club-submissions-to-csv.py) - Converts submitted spreadsheets (Excel) into CSV, which are written to `data/<season>/<event>/club-parsed/`.
+* [event-to-csv.py](event-to-csv.py) - Reads the local event workbook (.xlsx) and writes tabulated timer, finish position, metadata and volunteer data into CSVs. Writes out to `data/<season>/<event>/`
+* [process-results.py](process-results.py) - Uses CSVs produced by previous steps to calculate event results, with reference to adjustments stored in `data/adjustments/<season>/<event>/`
 * [team-results.py](team-results.py) - Aggregates event results from the current league year, to produces league tables and summaries.
 
 # Notes 
@@ -28,7 +30,7 @@
 
 ## Automated in CI
 
-* The `Generate results` workflow ([`.github/workflows/results.yml`](../.github/workflows/results.yml)) regenerates an event's results (PDFs included) and the README event block when submissions (`data/*/*/club-submissions/`) or adjustments land on a branch, commits them back to the branch and opens a PR to `main` (merge = publish via Pages). Controlled by exclusion via [`ci-control.toml`](../ci-control.toml) — anything unlisted is processed. Plan and evidence: [docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](../docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md)
+* The `Generate results` workflow ([`.github/workflows/results.yml`](../.github/workflows/results.yml)) regenerates an event's results (PDFs included) and the README event block when submissions (`data/*/*/club-submissions/`) or adjustments land on a branch, commits them back to the branch and opens a PR to `main` (merge = publish via Pages). Controlled by exclusion via [`ci-control.toml`](../ci-control.toml) — anything unlisted is processed. Plan and evidence: [docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](../docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md)
 
 # Outline intent
 

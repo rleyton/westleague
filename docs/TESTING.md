@@ -46,12 +46,16 @@ tests/
 │   ├── test_adapter_pdf.py
 │   ├── test_adapter_places.py
 │   ├── test_adapter_points.py
+│   ├── test_adapter_positions.py
 │   ├── test_adapter_results.py
 │   ├── test_adapter_team.py
 │   ├── test_adapter_team_results.py
 │   ├── test_adapter_times.py
+│   ├── test_ci_control.py
+│   ├── test_readme_block.py
 │   ├── test_utils_config.py
-│   └── test_utils_functions.py
+│   ├── test_utils_functions.py
+│   └── test_utils_logging.py
 └── integration/             # Integration tests: full pipeline in a scratch workbench
     ├── conftest.py          # Session-scoped workbench fixture
     ├── workbench.py         # Workbench builder / pipeline runner helpers
@@ -93,11 +97,11 @@ uv run pytest -v
 # Run specific test file
 uv run pytest tests/unit/test_utils_functions.py
 
-# Run specific test class
-uv run pytest tests/unit/test_utils_functions.py::TestFetchEventsFromDir
+# Run a specific test class
+uv run pytest tests/unit/test_utils_functions.py::TestFetchEvents
 
 # Run specific test function
-uv run pytest tests/unit/test_utils_functions.py::TestFetchEventsFromDir::test_returns_none_when_dir_is_none
+uv run pytest tests/unit/test_utils_functions.py::TestFetchEvents::test_returns_none_when_dir_is_none
 
 # Run tests matching a pattern
 uv run pytest -k "gender"
@@ -195,11 +199,11 @@ def test_with_mock():
 
 ### Current Coverage
 
-The project currently has:
-- **99.45% overall coverage** (720 of 724 statements)
-- **310 passing tests** across 16 test modules (15 unit + 1 integration)
+The project currently has (December 2026 — check the CI run for the live numbers):
+- **99.62% overall coverage** (1,052 statements, 4 missed)
+- **376 passing tests** across 19 test modules (18 unit + 1 integration)
 - 100% coverage on every module except `adapter_results.py`
-- The 4 remaining lines in `adapter_results.py` are unreachable dead code
+- The 4 missed lines in `adapter_results.py` (lines 79, 100–102) are unreachable dead code
   (a numpy bool identity check and an always-truthy `str.find` result);
   the current behaviour is pinned by tests, and fixing the dead branches
   would change behaviour for real submissions, so it is left as a
@@ -217,16 +221,20 @@ The project currently has:
 - adapter_pdf.py (pdfkit mocked — no wkhtmltopdf binary needed)
 - adapter_places.py
 - adapter_points.py
+- adapter_positions.py
 - adapter_pretty_html.py
 - adapter_team.py
 - adapter_team_results.py
 - adapter_times.py
+- ci_control.py
+- readme_block.py
 - utils_config.py
 - utils_consts.py
 - utils_functions.py
+- utils_logging.py
 
 **Near-Perfect Coverage (96%):**
-- adapter_results.py - 96.33% (only the 4 dead lines above)
+- adapter_results.py - 96.40% (only the 4 dead lines above)
 
 ### Viewing Coverage Reports
 
