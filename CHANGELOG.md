@@ -15,6 +15,7 @@ the per-season READMEs (`README.*.md`).
 ## [Unreleased]
 
 ### Added
+- `docs/DEVELOPMENT.md` — developer guide: setup from a fresh clone, how the pipeline fits together, configuration, the repository map, and where each document lives; linked from the README, `tools/README.md` and `AGENTS.md`.
 - The automated results PR notes (body on first run, comment on re-runs) now link each Event's key results — the results directory tree and every `*.event.results.csv` race page (GitHub renders CSVs as tables) — as absolute URLs on the results branch, alongside attendance and the missing-submissions list.
 - `docs/LINUX.md` — Linux (Ubuntu/Debian) setup guide covering local runs and GitHub CI runners, including `wkhtmltopdf` from apt with an `xvfb-run` headless note.
 - Automated results generation in CI (see `docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md` for the plan, decisions and full dry-run evidence): the `Generate results` workflow regenerates an Event's results and updates the README event block when Submissions or Adjustments land, committing to the results branch and opening a PR to `main` (merging publishes via Pages). PDFs are generated in a pinned Ubuntu 22.04 job container from a SHA-256-verified patched-Qt wkhtmltox build — byte-stable, which Ubuntu's stock build is not (font-subset nondeterminism, found by the dry-run). `ci-control.toml` lists the Seasons/Events it never processes (permissive default); with the `tools/ci-resolve-target.py` target resolver and `tools/readme-event-block.py` README renderer (both tested, 100% coverage).
@@ -28,6 +29,8 @@ the per-season READMEs (`README.*.md`).
 ### Fixed
 - CI passes the `CODECOV_TOKEN` secret to the coverage upload step (`codecov/codecov-action`), so uploads authenticate instead of relying on tokenless upload.
 - The PDF footer-options unit test pins `PDF_FOOTER_TIMESTAMP` instead of reading the ambient `.env` (CI renders with the stamp off; found by the first in-CI suite run).
+- `README.md` no longer describes `test.yml` as the only workflow in the repo (the `results.yml` results workflow exists too), and points readers at the developer guide.
+- `docs/TESTING.md` refreshed: 376 tests across 19 modules (was 310/16), 99.62% coverage, full module list, corrected test-name example.
 
 ### Changed
 - Planning documents whose work is predominantly complete moved to `docs/planning/completed/` (the open options/decision documents remain in `docs/planning/`); `AGENTS.md` records the convention.
