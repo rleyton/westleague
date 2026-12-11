@@ -58,6 +58,11 @@ jobs:
     # newer Ubuntu (ubuntu-latest) dropped wkhtmltopdf entirely.
     container: ubuntu:24.04
     timeout-minutes: 20
+    # The job container's default shell for run steps is sh (dash): set bash
+    # explicitly — the scripts use pipefail, arrays and process substitution.
+    defaults:
+      run:
+        shell: bash
     permissions:
       contents: write       # push the results commit back to the branch
       pull-requests: write  # open/update the PR to main
