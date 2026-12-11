@@ -22,10 +22,15 @@
   * [Thanks to the volunteers](./results/provisional/2026-27/1/html/volunteers.html)
   * Data variations: [CSV](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/1), [markdown](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/1/markdown/)
 
-#### Event #2 (Future event)
+#### Event #2
 
-* See [2026/27 Event #2: Calderglen Park](https://westleague.org.uk/events/2026-27-event-2/) on westleague.org.uk
-* Provisionally 9th January 2027, Calderglen Park, East Kilbride: Calderglen Harriers
+* [Event #2, Calderglen Park, East Kilbride](https://results.westleague.org.uk/results/provisional/2026-27/2/html/): Saturday, 31st October 2026
+  * Processed all team submissions that have been received by: **1pm, 11th December**
+  * [See list of teams missing](./results/provisional/2026-27/2/missingTeamSubmissions.csv) as of that time
+  * Hosted by Calderglen Harriers
+  * [Attendance: 358](./results/provisional/2026-27/2/meta.json)
+  * [Thanks to the volunteers](./results/provisional/2026-27/2/html/volunteers.html)
+  * Data variations: [CSV](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/2), [markdown](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/2/markdown/)
 
 #### Event #3 (Future event)
 
