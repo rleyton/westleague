@@ -275,6 +275,20 @@ Independent of the workflow machinery; can land first.
 - [ ] `CHANGELOG.md` — Unreleased entries (Added: workflow, control file,
       README automation, `docs/LINUX.md`; Changed: CI now generates results
       including PDFs). The era-cut decision is the owner's.
+- [ ] **Document the local CI-equivalent run for other agents** (owner
+      request 2026-12-11): `docs/LINUX.md` gains a "Reproduce the CI job
+      container locally" section — the corrected recipe discovered in
+      Phase 5: `docker run --rm -it ubuntu:24.04`; inside,
+      `apt-get update && apt-get install -y git ca-certificates` (resolver),
+      then `apt-get install -y jq gh make wkhtmltopdf` (toolchain, fonts via
+      default recommends); uv via the curl installer; `.env` with the event
+      plus `PDF_FOOTER_TIMESTAMP=false`; the determinism gate by hand —
+      `make`, `git add -A -- data/<season>/<event>
+      results/provisional/<season>/<event>`, `make` again, then require
+      `git diff --quiet -- <paths>` and no residual `??` — plus a
+      copy-paste one-shot form. Purpose: container-level CI regressions get
+      debugged locally, not by pushing poke commits (we burned seven cycles
+      finding this out; nobody else should have to).
 - [ ] `uv run pytest` green locally before every commit (mandated); ruff/ty
       via hooks; push and open the PR with a summary against this plan.
 - [ ] Update **Progress Tracking** and tick Completion Criteria; after merge,
