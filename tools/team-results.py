@@ -13,7 +13,7 @@ from src.utils_config import (
 )
 from src.utils_functions import fetch_events
 from src.adapter_team_results import (
-    load_team_results,
+    load_club_results,
     extract_race_results,
     calculate_team_standings,
 )
@@ -32,38 +32,38 @@ eventDirectories = fetch_events(dir=YEAR_RESULTS)
 
 events = {}
 event_meta = {}
-# Load the team results from available events
+# Load the club results from available events
 for event in eventDirectories:
     eventNumber = int(event.split("/")[-1:][0])
     logging.info(f"Processing: {event}")
-    events[eventNumber] = load_team_results(dir=event)
+    events[eventNumber] = load_club_results(dir=event)
     event_meta[eventNumber] = json_load(filename=event + "/meta.json")
 
 baseEvent = list(events.keys())[0]
 
 theFiles = []
-the_team_standings = {}
+the_club_standings = {}
 totalClubParticipations = None
-for competition in dict(sorted(events[baseEvent].items())):
-    if competition not in the_team_standings:
-        the_team_standings[competition] = {}
+for ageCat in dict(sorted(events[baseEvent].items())):
+    if ageCat not in the_club_standings:
+        the_club_standings[ageCat] = {}
 
     for gender in GENDER_COMPETITION_MAP:
-        logging.info(f"Processing {competition}:{GENDER_COMPETITION_MAP[gender]}")
+        logging.info(f"Processing {ageCat}:{GENDER_COMPETITION_MAP[gender]}")
         raceResults = extract_race_results(
             allEvents=events,
-            requiredCompetition=competition,
+            requiredAgeCat=ageCat,
             requiredGender=GENDER_COMPETITION_MAP[gender],
         )
 
         (teamStandings, clubParticipations) = calculate_team_standings(
             raceResults=raceResults,
             eventMeta=event_meta,
-            competition=competition,
+            ageCat=ageCat,
             gender=gender,
         )
 
-        if competition not in ["OVERALL"]:
+        if ageCat not in ["OVERALL"]:
             if totalClubParticipations is None:
                 totalClubParticipations = clubParticipations
             else:
@@ -75,39 +75,37 @@ for competition in dict(sorted(events[baseEvent].items())):
                 "Skipping OVERALL event for club participations, as combination of Senior and Masters"
             )
 
-        normalisedTeamStandings = teamStandings.join(other=teams)
+        normalisedClubStandings = teamStandings.join(other=teams)
 
         resultPages = export_results(
-            results=normalisedTeamStandings,
+            results=normalisedClubStandings,
             results_dir=YEAR_RESULTS_OUTPUT,
-            base_file_name=f"{competition}_{gender}",
+            base_file_name=f"{ageCat}_{gender}",
             suffix=".team.standings",
         )
 
         theFiles.append(
             {
-                "competition": competition,
+                "competition": ageCat,
                 "gender": gender,
                 "results": get_html(resultPages),
             }
         )
 
         # convenience reference for lookup, add a position column
-        normalisedTeamStandings["position"] = np.arange(len(normalisedTeamStandings))
-        the_team_standings[competition][gender] = normalisedTeamStandings
+        normalisedClubStandings["position"] = np.arange(len(normalisedClubStandings))
+        the_club_standings[ageCat][gender] = normalisedClubStandings
 
 
-def lookup_team_position(
-    standings=None, club_number=None, competition=None, gender=None
+def lookup_club_position(
+    standings=None, club_number=None, ageCat=None, gender=None
 ):
-    if competition in standings:
-        if gender in standings[competition]:
+    if ageCat in standings:
+        if gender in standings[ageCat]:
             # the event isn't indexed, so fetch it, with a new index
-            standings = standings[competition][gender]
+            standings = standings[ageCat][gender]
             try:
-                club_position = int(
-                    standings.loc[[club_number]]["position"].astype(int) + 1
-                )
+                club_position = int(standings.loc[club_number, "position"]) + 1
             except KeyError:
                 club_position = None
 
@@ -118,20 +116,20 @@ club_table = {}
 for club_number, row in teams.iterrows():
     club_name = row["Club name"]
     club_results = {}
-    for competition in dict(sorted(events[baseEvent].items())):
+    for ageCat in dict(sorted(events[baseEvent].items())):
         for gender in GENDER_COMPETITION_MAP:
-            key = f"{competition}:{gender}"
+            key = f"{ageCat}:{gender}"
 
-            position = lookup_team_position(
-                standings=the_team_standings,
-                competition=competition,
+            position = lookup_club_position(
+                standings=the_club_standings,
+                ageCat=ageCat,
                 gender=gender,
                 club_number=club_number,
             )
             if position is not None:
                 club_results[key] = int(position)
                 logging.info(
-                    f"{club_name} holds position {position} in {competition}:{gender}"
+                    f"{club_name} holds position {position} in {ageCat}:{gender}"
                 )
 
     if len(club_results) > 0:
@@ -188,6 +186,7 @@ def make_clickable(val):
 # (dropping strings, with a FutureWarning), 2.x concatenates the string
 # columns instead. The breakouts below carry string columns (competition,
 # gender) alongside the numeric ones, so the flag preserves the 1.5.3 output.
+# NOTE: "competition" is the committed artefact column holding the Age Category.
 breakouts = {
     "by_club": totalClubParticipations.groupby(["club"], as_index=True)
     .sum(numeric_only=True)

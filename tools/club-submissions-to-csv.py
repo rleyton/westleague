@@ -3,7 +3,7 @@
 import logging
 from src.utils_config import DATA_DIR, CLUB_SUBMISSIONS, CLUB_PARSED
 from src.adapter_excel import fetch_clubs_from_dir, extract_range
-from src.utils_functions import fetch_events_from_dir
+from src.utils_functions import fetch_races_from_dir
 import pandas as pd
 import pathlib
 
@@ -22,18 +22,18 @@ for club, filename in clubSubmissions:
             io=DATA_DIR + "/" + CLUB_SUBMISSIONS + "/" + filename,
             sheet_name="Submission",
         )
-        for event in fetch_events_from_dir(DATA_DIR):
-            clubData[event] = extract_range(sheet, event)
-            if clubData[event] is not None:
+        for race in fetch_races_from_dir(DATA_DIR):
+            clubData[race] = extract_range(sheet, race)
+            if clubData[race] is not None:
                 logging.info(
-                    f"Processed: club {club} {event} - {len(clubData[event])} records"
+                    f"Processed: club {club} {race} - {len(clubData[race])} records"
                 )
-                clubData[event].to_csv(
-                    DATA_DIR + "/" + CLUB_PARSED + "/" + club + "." + event + ".csv",
+                clubData[race].to_csv(
+                    DATA_DIR + "/" + CLUB_PARSED + "/" + club + "." + race + ".csv",
                     index=True,
                 )
             else:
-                logging.debug("No submissions for event {event}")
+                logging.debug("No submissions for race {race}")
     except ValueError as e:
         logging.error(f"Error processing {filename} for {club}: {e}")
 

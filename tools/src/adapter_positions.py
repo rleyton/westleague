@@ -3,24 +3,25 @@ import re
 import datetime
 
 
-def adjust_places(places, adjustments):
-    if places is not None and adjustments is not None:
+def adjust_positions(positions, adjustments):
+    if positions is not None and adjustments is not None:
         for index, row in adjustments.iterrows():
             # most commonly we're going to be inserting a time, based on another
 
             if row["dataset"] == "places":
-                # get as vars for easier reference, ditto adjustment for zero index
+                # adjustments reference the "places" dataset: the artefact name
+                # for the positions data (committed .places.csv stems)
 
                 if row["action"] == "change":
                     # records will be by position,  not 0 indexed, so subtract 1
                     recordNum = int(row["recordno"]) - 1
-                    curTeam = places.at[recordNum, "team"]
-                    places.at[recordNum, "team"] = re.sub(
+                    curTeam = positions.at[recordNum, "team"]
+                    positions.at[recordNum, "team"] = re.sub(
                         r"\d+", str(row["adjustment"]), curTeam
                     )
-                    newVal = places.at[recordNum, "team"]
+                    newVal = positions.at[recordNum, "team"]
                     logging.info(
-                        f"Changing recorded club for place {recordNum} from {curTeam} to {newVal}"
+                        f"Changing recorded club code for position {recordNum} from {curTeam} to {newVal}"
                     )
                 elif row["action"] == "remove":
                     logging.info("Remove record?")
@@ -29,9 +30,9 @@ def adjust_places(places, adjustments):
                 else:
                     logging.debug(f"Adjustment of {row['adjustment']} ignored")
 
-        return places
+        return positions
     else:
-        return places
+        return positions
 
 
 def check_time_sequence(results):
@@ -48,9 +49,9 @@ def check_time_sequence(results):
 
 def check_gender_match(results):
     for index, row in results.iterrows():
-        placeGender = str(row["team"][-1:]).upper()
-        teamGender = str(row["gender"]).upper()
-        if teamGender != placeGender:
+        codeGender = str(row["team"][-1:]).upper()
+        runnerGender = str(row["gender"]).upper()
+        if runnerGender != codeGender:
             raise Exception(f"Gender does not match at: {row['position']}")
 
     return True

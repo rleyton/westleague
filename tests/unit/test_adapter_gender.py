@@ -81,7 +81,7 @@ class TestGenderProcess:
         with pytest.raises(Exception) as exc_info:
             gender_process(df, genderdf)
 
-        assert "Not a placings dataframe - expecting team column" in str(exc_info.value)
+        assert "Not a placings dataframe - expecting team (club code) column" in str(exc_info.value)
 
     def test_preserves_existing_columns(self):
         """Should preserve all existing columns in dataframe"""

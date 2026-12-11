@@ -107,7 +107,7 @@ class TestGeneratePdf:
         mock_pdfkit.from_file.side_effect = _fake_from_file
 
         output = adapter_pdf.generate_pdf(
-            competition="U12",
+            ageCat="U12",
             gender="M",
             resultshtml="results.html",
             teamhtml="team.html",
@@ -127,7 +127,7 @@ class TestGeneratePdf:
         mock_pdfkit.from_file.side_effect = _fake_from_file
 
         adapter_pdf.generate_pdf(
-            competition="U12",
+            ageCat="U12",
             gender="F",
             resultshtml="results.html",
             teamhtml="team.html",

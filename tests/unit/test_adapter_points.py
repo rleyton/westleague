@@ -5,22 +5,22 @@ import pytest
 import pandas as pd
 from unittest.mock import patch
 from tools.src.adapter_points import (
-    get_team_counters,
-    get_competition_agecats,
-    extract_team_results,
+    get_club_counters,
+    get_race_agecats,
+    extract_club_results,
     extract_filtered_results,
-    calculate_team_points
+    calculate_club_points
 )
 
 
 class TestGetTeamCounters:
-    """Tests for get_team_counters function"""
+    """Tests for get_club_counters function"""
 
     @patch('tools.src.adapter_points.AgeCatCounterOverrides', {"U12": 3, "U14": 4})
     @patch('tools.src.adapter_points.DEFAULT_COUNTERS', 5)
     def test_returns_override_when_agecat_has_override(self):
         """Should return specific counter for age category with override"""
-        result = get_team_counters("U12")
+        result = get_club_counters("U12")
 
         assert result == 3
 
@@ -28,25 +28,25 @@ class TestGetTeamCounters:
     @patch('tools.src.adapter_points.DEFAULT_COUNTERS', 5)
     def test_returns_default_when_no_override(self):
         """Should return default counters when age category not in overrides"""
-        result = get_team_counters("SENIOR")
+        result = get_club_counters("SENIOR")
 
         assert result == 5
 
 
 class TestGetCompetitionAgecats:
-    """Tests for get_competition_agecats function"""
+    """Tests for get_race_agecats function"""
 
     @patch('tools.src.adapter_points.OVERALL', 'OVERALL')
     def test_extracts_single_agecat(self):
         """Should extract single age category from event name"""
-        result = get_competition_agecats("U12_Boys")
+        result = get_race_agecats("U12_Boys")
 
         assert result == ["U12"]
 
     @patch('tools.src.adapter_points.OVERALL', 'OVERALL')
     def test_extracts_multiple_agecats_separated_by_dash(self):
         """Should extract multiple age categories separated by dash"""
-        result = get_competition_agecats("U20-Senior-Masters_Combined")
+        result = get_race_agecats("U20-Senior-Masters_Combined")
 
         # Should contain U20, SENIOR, MASTER (normalized), and OVERALL (for SENIOR)
         assert "U20" in result
@@ -56,7 +56,7 @@ class TestGetCompetitionAgecats:
     @patch('tools.src.adapter_points.OVERALL', 'OVERALL')
     def test_normalizes_masters_to_master(self):
         """Should normalize MASTERS to MASTER"""
-        result = get_competition_agecats("U20-Senior-Masters_Combined")
+        result = get_race_agecats("U20-Senior-Masters_Combined")
 
         assert "MASTER" in result
         assert "MASTERS" not in result
@@ -64,7 +64,7 @@ class TestGetCompetitionAgecats:
     @patch('tools.src.adapter_points.OVERALL', 'OVERALL')
     def test_adds_overall_for_senior_events(self):
         """Should add OVERALL category for events with SENIOR"""
-        result = get_competition_agecats("Senior_Male")
+        result = get_race_agecats("Senior_Male")
 
         assert "SENIOR" in result
         assert "OVERALL" in result
@@ -72,20 +72,20 @@ class TestGetCompetitionAgecats:
     @patch('tools.src.adapter_points.OVERALL', 'OVERALL')
     def test_converts_to_uppercase(self):
         """Should convert event name to uppercase"""
-        result = get_competition_agecats("U14_girls")
+        result = get_race_agecats("U14_girls")
 
         assert result == ["U14"]
 
     def test_raises_exception_when_event_is_none(self):
         """Should raise Exception when event is None"""
         with pytest.raises(Exception) as exc_info:
-            get_competition_agecats(None)
+            get_race_agecats(None)
 
-        assert "event is None" in str(exc_info.value)
+        assert "race is None" in str(exc_info.value)
 
 
 class TestExtractTeamResults:
-    """Tests for extract_team_results function"""
+    """Tests for extract_club_results function"""
 
     def test_filters_results_by_team_number(self):
         """Should filter results to only specified team"""
@@ -94,7 +94,7 @@ class TestExtractTeamResults:
             "position": [1, 2, 5, 8, 12]
         })
 
-        result = extract_team_results(results, 1)
+        result = extract_club_results(results, 1)
 
         assert len(result) == 3
         assert all(result["clubnumber"] == 1)
@@ -106,7 +106,7 @@ class TestExtractTeamResults:
             "position": [1, 2, 3]
         })
 
-        result = extract_team_results(results, 999)
+        result = extract_club_results(results, 999)
 
         assert len(result) == 0
         assert isinstance(result, pd.DataFrame)
@@ -120,7 +120,7 @@ class TestExtractTeamResults:
             "time": ["12:30", "12:45", "13:00"]
         })
 
-        result = extract_team_results(results, 1)
+        result = extract_club_results(results, 1)
 
         assert "position" in result.columns
         assert "name" in result.columns
@@ -217,7 +217,7 @@ class TestExtractFilteredResults:
 
 
 class TestCalculateTeamPoints:
-    """Tests for calculate_team_points function"""
+    """Tests for calculate_club_points function"""
 
     def test_calculates_points_from_positions(self):
         """Should sum positions for team points"""
@@ -225,9 +225,9 @@ class TestCalculateTeamPoints:
             "position": [1, 3, 5, 7]
         })
 
-        result = calculate_team_points(
-            team=1,
-            teamResults=teamResults,
+        result = calculate_club_points(
+            club=1,
+            clubResults=teamResults,
             maxCounters=4,
             penaltyPoints=100
         )
@@ -242,9 +242,9 @@ class TestCalculateTeamPoints:
             "position": [1, 3, 5]  # Only 3 runners
         })
 
-        result = calculate_team_points(
-            team=1,
-            teamResults=teamResults,
+        result = calculate_club_points(
+            club=1,
+            clubResults=teamResults,
             maxCounters=5,  # Need 5 counters
             penaltyPoints=100
         )
@@ -260,9 +260,9 @@ class TestCalculateTeamPoints:
             "position": [1, 2, 3, 4, 5, 6, 7]  # 7 runners
         })
 
-        result = calculate_team_points(
-            team=1,
-            teamResults=teamResults,
+        result = calculate_club_points(
+            club=1,
+            clubResults=teamResults,
             maxCounters=4,  # Only count first 4
             penaltyPoints=100
         )
@@ -276,9 +276,9 @@ class TestCalculateTeamPoints:
             "position": [1, 2, 3, 4, 5, 6]
         })
 
-        result = calculate_team_points(
-            team=1,
-            teamResults=teamResults,
+        result = calculate_club_points(
+            club=1,
+            clubResults=teamResults,
             maxCounters=4,
             penaltyPoints=100
         )
@@ -291,9 +291,9 @@ class TestCalculateTeamPoints:
             "position": [1, 5, 10, 15]
         })
 
-        result = calculate_team_points(
-            team=1,
-            teamResults=teamResults,
+        result = calculate_club_points(
+            club=1,
+            clubResults=teamResults,
             maxCounters=4,
             penaltyPoints=100
         )
@@ -306,9 +306,9 @@ class TestCalculateTeamPoints:
             "position": [1, 2, 3]
         })
 
-        result = calculate_team_points(
-            team=5,
-            teamResults=teamResults,
+        result = calculate_club_points(
+            club=5,
+            clubResults=teamResults,
             maxCounters=4,
             penaltyPoints=100
         )
@@ -322,9 +322,9 @@ class TestCalculateTeamPoints:
             "position": [1, 2]
         })
 
-        result = calculate_team_points(
-            team=1,
-            teamResults=teamResults,
+        result = calculate_club_points(
+            club=1,
+            clubResults=teamResults,
             maxCounters=3,
             penaltyPoints=100
         )
@@ -475,13 +475,13 @@ class TestCalculateCompetitionPoints:
         }, index=[1, 2])
         teams.index.name = "clubnumber"
 
-        event = "U12_Boys"
+        race = "U12_Boys"
 
         try:
             reference, competition_points, competition_results = calculate_competition_points(
                 results=results,
                 teams=teams,
-                event=event
+                race=race
             )
 
             # Should return tuple of 3 elements
@@ -506,7 +506,7 @@ class TestCalculateCompetitionPoints:
             reference, competition_points, competition_results = calculate_competition_points(
                 results=results,
                 teams=teams,
-                event="U12_Boys"
+                race="U12_Boys"
             )
             assert isinstance(reference, dict)
         except Exception:
@@ -531,7 +531,7 @@ class TestCalculateCompetitionPoints:
             reference, _, _ = calculate_competition_points(
                 results=results,
                 teams=teams,
-                event="U12_Boys"
+                race="U12_Boys"
             )
 
             # Reference should have totals
@@ -560,7 +560,7 @@ class TestCalculateCompetitionPoints:
         reference, competition_points, competition_results = calculate_competition_points(
             results=results,
             teams=teams,
-            event="U20-Senior-Masters_Combined",
+            race="U20-Senior-Masters_Combined",
         )
 
         # The senior event adds the OVERALL competition alongside the

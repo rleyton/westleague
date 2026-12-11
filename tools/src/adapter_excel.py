@@ -30,10 +30,10 @@ def fetch_clubs_from_dir(dir: str | None = None):
     return clubs
 
 
-def extract_range(sheet, range):
-    if sheet is not None and range is not None:
-        columnsWide = SheetType[range]
-        columnStart = SheetColumns[range]
+def extract_range(sheet, race):
+    if sheet is not None and race is not None:
+        columnsWide = SheetType[race]
+        columnStart = SheetColumns[race]
 
         # TODO: better rule?
         dataSlice = sheet.loc[DataStart - 1 :]

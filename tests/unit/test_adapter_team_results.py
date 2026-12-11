@@ -5,14 +5,14 @@ import pytest
 import pandas as pd
 from unittest.mock import patch
 from tools.src.adapter_team_results import (
-    load_team_results,
+    load_club_results,
     extract_race_results,
     calculate_team_standings
 )
 
 
-class TestLoadTeamResults:
-    """Tests for load_team_results function"""
+class TestLoadClubResults:
+    """Tests for load_club_results function"""
 
     @patch('tools.src.adapter_team_results.fetch_results_filenames')
     @patch('tools.src.adapter_team_results.pd.read_csv')
@@ -24,7 +24,7 @@ class TestLoadTeamResults:
         ]
         mock_read_csv.return_value = pd.DataFrame({"position": [1, 2]})
 
-        result = load_team_results("/test/dir")
+        result = load_club_results("/test/dir")
 
         assert "U12" in result
         assert "M" in result["U12"]
@@ -41,7 +41,7 @@ class TestLoadTeamResults:
         expected_df = pd.DataFrame({"team": [1], "points": [15]})
         mock_read_csv.return_value = expected_df
 
-        result = load_team_results("/test/dir")
+        result = load_club_results("/test/dir")
 
         assert result["SENIOR"]["M"].equals(expected_df)
 
@@ -50,7 +50,7 @@ class TestLoadTeamResults:
         """Should return empty dict when no team result files found"""
         mock_fetch.return_value = []
 
-        result = load_team_results("/test/dir")
+        result = load_club_results("/test/dir")
 
         assert result == {}
 
@@ -64,7 +64,7 @@ class TestLoadTeamResults:
         ]
         mock_read_csv.return_value = pd.DataFrame({"position": [1]})
 
-        result = load_team_results("/test/dir")
+        result = load_club_results("/test/dir")
 
         assert "U15" in result
         assert "M" in result["U15"]
@@ -149,7 +149,7 @@ class TestCalculateTeamStandings:
             calculate_team_standings(
                 raceResults=raceResults,
                 eventMeta=eventMeta,
-                competition="U12",
+                ageCat="U12",
                 gender="M"
             )
             # If it returns something, that's good
@@ -169,7 +169,7 @@ class TestCalculateTeamStandings:
             calculate_team_standings(
                 raceResults=raceResults,
                 eventMeta=eventMeta,
-                competition="U12",
+                ageCat="U12",
                 gender="M"
             )
 
@@ -215,7 +215,7 @@ class TestCalculateTeamStandings:
         result = calculate_team_standings(
             raceResults=raceResults,
             eventMeta=eventMeta,
-            competition="U12",
+            ageCat="U12",
             gender="M"
         )
 

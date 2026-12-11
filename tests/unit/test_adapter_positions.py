@@ -1,10 +1,10 @@
 """
-Unit tests for tools/src/adapter_places.py
+Unit tests for tools/src/adapter_positions.py
 """
 import pytest
 import pandas as pd
-from tools.src.adapter_places import (
-    adjust_places,
+from tools.src.adapter_positions import (
+    adjust_positions,
     check_time_sequence,
     check_gender_match,
     process_final_results
@@ -12,13 +12,13 @@ from tools.src.adapter_places import (
 
 
 class TestAdjustPlaces:
-    """Tests for adjust_places function"""
+    """Tests for adjust_positions function"""
 
     def test_returns_places_when_adjustments_is_none(self):
         """Should return original places when adjustments is None"""
         places = pd.DataFrame({"position": [1, 2], "team": ["1M", "2F"]})
 
-        result = adjust_places(places, None)
+        result = adjust_positions(places, None)
 
         assert result.equals(places)
 
@@ -26,7 +26,7 @@ class TestAdjustPlaces:
         """Should return None when places is None"""
         adjustments = pd.DataFrame({"dataset": ["places"]})
 
-        result = adjust_places(None, adjustments)
+        result = adjust_positions(None, adjustments)
 
         assert result is None
 
@@ -43,7 +43,7 @@ class TestAdjustPlaces:
             "adjustment": [5]  # Change to club 5
         })
 
-        result = adjust_places(places, adjustments)
+        result = adjust_positions(places, adjustments)
 
         # Team at position 2 (index 1) should now be "5F" (number changed, gender preserved)
         assert result.at[1, "team"] == "5F"
@@ -58,7 +58,7 @@ class TestAdjustPlaces:
             "adjustment": [5, 6]
         })
 
-        result = adjust_places(places, adjustments)
+        result = adjust_positions(places, adjustments)
 
         # Should be unchanged
         assert result["team"].tolist() == ["1M", "2F"]
@@ -76,7 +76,7 @@ class TestAdjustPlaces:
             "adjustment": [99]
         })
 
-        result = adjust_places(places, adjustments)
+        result = adjust_positions(places, adjustments)
 
         # Should change 12M to 99M
         assert result.at[0, "team"] == "99M"
@@ -92,7 +92,7 @@ class TestAdjustPlaces:
         })
 
         # Should not raise exception
-        result = adjust_places(places, adjustments)
+        result = adjust_positions(places, adjustments)
 
         # Current implementation doesn't actually remove, just logs
         assert len(result) == 2
@@ -108,7 +108,7 @@ class TestAdjustPlaces:
         })
 
         # Should not raise exception
-        result = adjust_places(places, adjustments)
+        result = adjust_positions(places, adjustments)
 
         # Current implementation doesn't actually insert, just logs
         assert len(result) == 2
@@ -126,7 +126,7 @@ class TestAdjustPlaces:
             "adjustment": [10, 20]
         })
 
-        result = adjust_places(places, adjustments)
+        result = adjust_positions(places, adjustments)
 
         assert result.at[0, "team"] == "10M"
         assert result.at[2, "team"] == "20M"
@@ -141,7 +141,7 @@ class TestAdjustPlaces:
             "adjustment": ["whatever"]
         })
 
-        result = adjust_places(places, adjustments)
+        result = adjust_positions(places, adjustments)
 
         # Unrecognised actions are logged and ignored
         assert result["team"].tolist() == ["1M", "2F"]

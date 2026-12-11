@@ -32,6 +32,10 @@ _Avoid_: athlete, competitor, participant
 The registered organisation that fields **Runners** in the league, and the unit that scores points.
 _Avoid_: team
 
+**Club Code**:
+The composite identifier in **Submissions** and placings data: a **Club**'s number plus a single gender-letter suffix, so the club and the **Gender Competition** are read from one value.
+_Avoid_: team (the old code name for this column)
+
 **Age Category**:
 The age grouping a **Runner** competes in (U12, U14, U16, U18, U20, SENIOR, MASTER). OVERALL is a special combined category within the Senior race.
 _Avoid_: age group, agegroup

@@ -81,12 +81,12 @@ def normalise_gender_record(gender):
         return ""
 
 
-def normalise_agecat_record(agecat, event):
+def normalise_agecat_record(agecat, race):
     if agecat is not None and type(agecat) is str:
-        coreEvent = event[:3].upper()
+        coreRace = race[:3].upper()
 
         # U20_Seniors
-        if coreEvent == "U20":
+        if coreRace == "U20":
             for category in SeniorAgeCats:
                 if agecat.lower().replace(" ", "").__contains__(category):
                     return category.upper()
@@ -101,12 +101,12 @@ def normalise_agecat_record(agecat, event):
                 return "SENIOR"
             raise Exception("Unxpected age category: {agecat}")
         else:
-            return coreEvent
+            return coreRace
     else:
         return "SENIOR"
 
 
-def merge_runners(results=None, clubSubmissions=None, event: str | None = None):
+def merge_runners(results=None, clubSubmissions=None, race: str | None = None):
     reset_club_positions()
 
     if results is not None and clubSubmissions is not None and len(clubSubmissions) > 0:
@@ -148,7 +148,7 @@ def merge_runners(results=None, clubSubmissions=None, event: str | None = None):
                             elif key == "agecat":
                                 newValue = normalise_agecat_record(
                                     clubSubmissions[clubnum].at[clubPosition, key],
-                                    event,
+                                    race,
                                 )
                             elif key == "names":
                                 newValue = (
@@ -161,7 +161,7 @@ def merge_runners(results=None, clubSubmissions=None, event: str | None = None):
 
                 except KeyError:
                     logging.error(
-                        f"Insufficient names for club {clubnum} in event {event}"
+                        f"Insufficient names for club {clubnum} in race {race}"
                     )
                     results.at[i, col] = "Unknown: {clubname}".format(
                         clubname=results.at[i, "Club name"]
@@ -169,28 +169,28 @@ def merge_runners(results=None, clubSubmissions=None, event: str | None = None):
 
                 if genderMismatch is True:
                     logging.error(
-                        f"Event {event}: Mismatched gender for club {row['Club name']} at gendered result position {rowCount+1}, club submission position {clubPosition+1}, Name: {results.at[i,'Name']}. Results gender: {results.at[i,'gender']}, Submitted: {results.at[i,'Gender']}"
+                        f"Race {race}: Mismatched gender for club {row['Club name']} at gendered result position {rowCount+1}, club submission position {clubPosition+1}, Name: {results.at[i,'Name']}. Results gender: {results.at[i,'gender']}, Submitted: {results.at[i,'Gender']}"
                     )
 
                 set_club_position(clubnum, clubPosition + 1)
 
-    # if no age category in the results, add it from the implict event name
+    # if no age category in the results, add it from the implict race name
     if "AgeCat" not in results.columns:
-        results["AgeCat"] = event[:3].upper()
+        results["AgeCat"] = race[:3].upper()
 
     # check that all submissions have been 'used'
     for club in clubSubmissions:
         lastPosition = get_club_position(clubnum=club)
         if len(clubSubmissions[club]) > lastPosition:
             logging.error(
-                f"Event {event}: Club number: {club} has too many submissions - position recording issue?"
+                f"Race {race}: Club number: {club} has too many submissions - position recording issue?"
             )
 
     return results
 
 
-def get_missing_teams(results=None, submissions=None):
-    missingTeams = set()
+def get_missing_clubs(results=None, submissions=None):
+    missingClubs = set()
     if results is not None and submissions is not None:
         try:
             theMissingResults = (
@@ -198,10 +198,10 @@ def get_missing_teams(results=None, submissions=None):
             )
             for missingResult in theMissingResults:
                 if missingResult not in submissions:
-                    missingTeams.add(missingResult)
-            return missingTeams
+                    missingClubs.add(missingResult)
+            return missingClubs
         except KeyError as e:
-            logging.error(f"No teams received yet? {e}")
+            logging.error(f"No club submissions received yet? {e}")
             return []
     else:
         return None

@@ -2,15 +2,15 @@ import glob
 import os
 
 
-def fetch_events_from_dir(dir: str | None = None):
-    events = None
+def fetch_races_from_dir(dir: str | None = None):
+    races = None
     if dir is not None:
-        events = []
-        for event in glob.glob(dir + "/*.meta.csv"):
-            filename = os.path.basename(event)
-            eventname = filename.split(".")[0]
-            events.append(eventname)
-    return events
+        races = []
+        for race in glob.glob(dir + "/*.meta.csv"):
+            filename = os.path.basename(race)
+            racename = filename.split(".")[0]
+            races.append(racename)
+    return races
 
 
 def fetch_volunteers_from_dir(dir: str | None = None):
@@ -37,12 +37,12 @@ def fetch_results_filenames(dir: str | None = None):
         results = []
         for result in sorted(glob.glob(dir + "/*.team.results.csv")):
             filename = os.path.basename(result)
-            (eventname, agecat, gender) = filename.split(".")[:3]
+            (racename, agecat, gender) = filename.split(".")[:3]
 
             results.append(
                 {
                     "filename": dir + "/" + filename,
-                    "eventname": eventname,
+                    "racename": racename,
                     "agecat": agecat,
                     "gender": gender,
                 }

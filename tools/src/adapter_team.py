@@ -4,22 +4,23 @@ import glob
 import os
 
 
-def process_teams(df, teamdf):
-    if df is not None and teamdf is not None:
+def process_clubs(df, clubdf):
+    if df is not None and clubdf is not None:
+        # the placings "team" column holds the Club Code (committed artefact name)
         if "team" not in df:
-            raise Exception("Not a placings dataframe - expecting team column")
+            raise Exception("Not a placings dataframe - expecting team (club code) column")
         else:
             df["clubnumber"] = pd.to_numeric(df["team"].str[:-1])
 
-    joined = df.join(other=teamdf, on="clubnumber")
+    joined = df.join(other=clubdf, on="clubnumber")
     return joined
 
 
-def load_team_submissions(event):
-    if event is not None:
+def load_club_submissions(race):
+    if race is not None:
         submissions = {}
         for clubSubmission in glob.glob(
-            DATA_DIR + "/" + CLUB_PARSED + "/*" + event + ".csv"
+            DATA_DIR + "/" + CLUB_PARSED + "/*" + race + ".csv"
         ):
             filename = os.path.basename(clubSubmission)
             clubNumber = int(filename.split(".")[0])
