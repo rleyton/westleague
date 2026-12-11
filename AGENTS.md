@@ -173,7 +173,7 @@ results/
 
 Age groups changed from 2026-27: previous seasons used U11/U13 (age-specific) and U15/U17/U20-Senior-Masters (combined).
 
-Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) with lowest total winning. Missing runners incur 10-point penalty per missing counter.
+Scoring uses top N counters per team (typically 3, but 4 for SENIOR/OVERALL) with lowest total winning. Each missing counter incurs a penalty calculated per race: the number of participants in that competition plus ten points.
 
 ### Key Processing Concepts
 
@@ -218,3 +218,17 @@ When a new season starts (eg. 2027-28):
 - The codebase acknowledges it started with hexagonal architecture intent but evolved pragmatically for delivery speed
 - PDF generation (`adapter_pdf.py` via `pdfkit`) requires a `wkhtmltopdf` executable. The original is discontinued and no longer installable from Homebrew; this machine provides a compatible shim via PDFKiln (`brew tap pdfkiln/tap && brew trust pdfkiln/tap && brew install pdfkiln/tap/pdfkiln`), which puts a `wkhtmltopdf`-compatible binary on the PATH. Set `GENERATE_PDF=false` in `.env` to skip PDF generation entirely (CI and Windows have no such binary; see `docs/WINDOWS.md`)
 - Planning documents (task plans, migration plans and their reviews, options docs) live in `docs/planning/` — not the repo root and not elsewhere under `docs/`. Name them after the month/year of the round they cover (e.g. `DEC2026-TIDYUP.md`, `DEC2026-TIDYUP2_PLAN.md`), and keep cross-references between them pointing at `docs/planning/`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are markdown files under `.scratch/<feature>/` in this repo. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary, used as-is (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain modelling
+
+The domain language lives in `GLOSSARY.md` at the repo root — use its terms, not `_Avoid_` synonyms, whenever you name a domain concept (code, docs, issues, test names). Reading conventions, working with the domain-modeling skill, and the rule that code/glossary mismatches are **always filed as issues**: `docs/agents/domain.md`.
