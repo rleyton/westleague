@@ -75,7 +75,7 @@ jobs:
           # (Default recommends: wkhtmltopdf pulls its fonts that way.)
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
-          apt-get install -y git jq gh curl ca-certificates wkhtmltopdf
+          apt-get install -y git jq gh curl ca-certificates make wkhtmltopdf
           git --version && jq --version && gh --version && wkhtmltopdf --version
           # Job-container gotcha: the workspace is owned by the host runner's
           # uid, so git calls in OUR steps hit the confused message
