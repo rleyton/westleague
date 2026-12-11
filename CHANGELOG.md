@@ -26,6 +26,7 @@ the per-season READMEs (`README.*.md`).
 - `make hooks` installs pre-commit hooks (ruff and ty on every commit); the pytest suite runs in CI. AI agents must still run the full suite locally before committing (see `AGENTS.md`).
 
 ### Fixed
+- CI passes the `CODECOV_TOKEN` secret to the coverage upload step (`codecov/codecov-action`), so uploads authenticate instead of relying on tokenless upload.
 - The PDF footer-options unit test pins `PDF_FOOTER_TIMESTAMP` instead of reading the ambient `.env` (CI renders with the stamp off; found by the first in-CI suite run).
 
 ### Changed
