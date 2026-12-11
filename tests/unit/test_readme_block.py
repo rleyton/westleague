@@ -191,6 +191,49 @@ class TestInsertion:
         assert "Hosted by" not in block
 
 
+class TestLayoutNormalisation:
+    """Layouts the main fixture does not exercise: surplus blank lines are
+    collapsed on update, and separators are created on insertion."""
+
+    def test_surplus_blank_after_block_collapses_to_one(self):
+        sloppy = README_FIXTURE.replace(
+            "markdown/)\n\n#### Event #2", "markdown/)\n\n\n#### Event #2"
+        )
+        assert "\n\n\n#### Event #2" in sloppy  # fixture precondition
+        new_text, _ = _update(sloppy, event="1")
+        assert "\n\n\n" not in new_text
+        assert "markdown/)\n\n#### Event #2" in new_text
+
+    def test_insert_after_block_with_no_trailing_blank(self):
+        tight = README_FIXTURE.replace(
+            "Calderglen Harriers\n\n### Processing notes",
+            "Calderglen Harriers\n### Processing notes",
+        )
+        assert tight != README_FIXTURE  # fixture precondition
+        new_text, _ = _update(tight, event="3")
+        assert "Calderglen Harriers\n\n#### Event #3\n\n" in new_text
+
+    def test_insert_into_season_section_without_event_blocks(self):
+        text = (
+            "# Results\n\n## Provisional results\n\n### 2027-28\n\n"
+            "### Processing notes\n\n- notes\n"
+        )
+        new_text, changed = update_readme(
+            text,
+            season="2027-28",
+            event="1",
+            attendance=412,
+            event_date=format_event_date("09/01/2027"),
+            processed_at="10pm, 11th January",
+        )
+        assert changed
+        assert new_text.startswith(
+            "# Results\n\n## Provisional results\n\n### 2027-28\n\n#### Event #1\n\n"
+            "* [Event #1](https://results.westleague.org.uk/results/provisional/2027-28/1/html/): Saturday, 9th January 2027"
+        )
+        assert "\n\n### Processing notes" in new_text
+
+
 class TestLoaders:
     def test_attendance(self, tmp_path):
         meta = tmp_path / "meta.json"
