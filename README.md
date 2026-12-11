@@ -11,13 +11,12 @@
 
 #### Event #1
 
-
 * [Event #1, Brediland Park, Foxbar, Paisley](https://results.westleague.org.uk/results/provisional/2026-27/1/html/): Saturday, 31st October 2026
-   * Processed all team submissions that have been received by: **10pm, 3rd November**
-     * U12Boys results issue fixed.
-     * U16 place recording transcription issue fixed.
-     * Seniors P80 fixed (43->42)
-   * [See list of teams missing](./results/provisional/2026-27/1/missingTeamSubmissions.csv) as of that time
+  * Processed all team submissions that have been received by: **10pm, 3rd November**
+    * U12 Boys results issue fixed.
+    * U16 place recording transcription issue fixed.
+    * Seniors P80 fixed (43->42)
+  * [See list of teams missing](./results/provisional/2026-27/1/missingTeamSubmissions.csv) as of that time
   * Hosted by [Kilbarchan AAC](https://kilbarchanaac.org.uk/)
   * [Attendance: 358](./results/provisional/2026-27/1/meta.json)
   * [Thanks to the volunteers](./results/provisional/2026-27/1/html/volunteers.html)
@@ -25,13 +24,13 @@
 
 #### Event #2 (Future event)
 
-* See https://westleague.org.uk
+* See [2026/27 Event #2: Calderglen Park](https://westleague.org.uk/events/2026-27-event-2/) on westleague.org.uk
 * Provisionally 9th January 2027, Calderglen Park, East Kilbride: Calderglen Harriers
 
 #### Event #3 (Future event)
 
-* See https://westleague.org.uk
-* Provisionally 13th February, 2027, Alexandra Park, Glasgow: Westerlands CCC
+* See the [westleague.org.uk events page](https://westleague.org.uk/events/) (no dedicated page for Event #3 yet)
+* Provisionally 13th February 2027, Alexandra Park, Glasgow: Westerlands CCC
 
 ### Processing notes
 
@@ -76,6 +75,16 @@ This is a repository for tooling, and public data, for the [West District XC Lea
 ### Running the results process
 
 See [tools/README.md](./tools/README.md) for the steps to process results.
+
+### Publishing results (GitHub Pages)
+
+The results are served from this repository via [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages) at [results.westleague.org.uk](https://results.westleague.org.uk/):
+
+- Pages is enabled in the repository settings (Settings → Pages), serving the `main` branch root ("deploy from a branch"), with the custom domain set via the `CNAME` file at the repo root. HTTPS is enforced.
+- Publishing happens via GitHub's built-in **`pages build and deployment`** workflow (`dynamic/pages/pages-build-deployment`), which runs automatically on every push to `main` — you can see it in the Actions tab. It is managed by GitHub, not defined as a workflow file in this repository (the only workflow file here is `.github/workflows/test.yml`, which runs the test suite and the lint/type gates).
+- The site content is whatever is committed to `main`: the built-in workflow runs Jekyll over the repo (`404.html` at the repo root carries Jekyll front matter) and deploys the result.
+- The generated results under `results/provisional/**` are therefore committed artefacts: once pushed to `main`, they are live on the site.
+- Automating results *generation* in CI (regenerating results when submissions land) is a separate, not-yet-implemented piece of work — see [docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md](./docs/planning/DEC2026-CI-AUTOMATED-RESULTS.md).
 
 ## Reference data
 
