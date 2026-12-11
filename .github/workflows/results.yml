@@ -248,12 +248,28 @@ jobs:
             {
               echo "### $season — Event #$event"
               echo "- Attendance: $(jq -r '.attendance.total' "results/provisional/$season/$event/meta.json")"
+              # Key results links. Absolute blob URLs on the results branch:
+              # relative links do not resolve in PR bodies/comments, and the
+              # live site 404s until merge. (HTML renders as source on blob
+              # URLs, but the files are viewable/downloadable pre-merge.)
+              html_dir="results/provisional/$season/$event/html"
+              blob="${{ github.server_url }}/${{ github.repository }}/blob/$BRANCH"
+              if [ -f "$html_dir/index.html" ]; then
+                echo "- [All results (index)]($blob/$html_dir/index.html)"
+              fi
+              race_links=""
+              for f in "$html_dir"/*.event.results.html; do
+                [ -e "$f" ] || continue
+                race="$(basename "${f%.event.results.html}")"
+                race_links="${race_links:+$race_links · }[$race]($blob/$f)"
+              done
+              if [ -n "$race_links" ]; then
+                echo "- Event results: $race_links"
+              fi
               missing="results/provisional/$season/$event/missingTeamSubmissions.csv"
               if [ -f "$missing" ]; then
                 rows=$(( $(wc -l < "$missing") - 1 ))
-                # Absolute blob URL on the results branch: relative links do
-                # not resolve to repo files in PR bodies.
-                echo "- [Missing team submissions](${{ github.server_url }}/${{ github.repository }}/blob/$BRANCH/$missing): $rows row(s)"
+                echo "- [Missing team submissions]($blob/$missing): $rows row(s)"
               fi
             } >> /tmp/pr-body-events.md
             echo "::endgroup::"

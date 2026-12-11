@@ -15,6 +15,7 @@ the per-season READMEs (`README.*.md`).
 ## [Unreleased]
 
 ### Added
+- The automated results PR notes (body on first run, comment on re-runs) now link each Event's key results — the all-results index page and every `*.event.results.html` race page — as absolute blob URLs on the results branch, alongside attendance and the missing-submissions list.
 - `docs/LINUX.md` — Linux (Ubuntu/Debian) setup guide covering local runs and GitHub CI runners, including `wkhtmltopdf` from apt with an `xvfb-run` headless note.
 - Automated results generation in CI (see `docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md` for the plan, decisions and full dry-run evidence): the `Generate results` workflow regenerates an Event's results and updates the README event block when Submissions or Adjustments land, committing to the results branch and opening a PR to `main` (merging publishes via Pages). PDFs are generated in a pinned Ubuntu 22.04 job container from a SHA-256-verified patched-Qt wkhtmltox build — byte-stable, which Ubuntu's stock build is not (font-subset nondeterminism, found by the dry-run). `ci-control.toml` lists the Seasons/Events it never processes (permissive default); with the `tools/ci-resolve-target.py` target resolver and `tools/readme-event-block.py` README renderer (both tested, 100% coverage).
 - `README.md` documents how results are published: GitHub Pages serves the repo from `main` via GitHub's built-in `pages build and deployment` workflow (custom domain via the root `CNAME`), and that CI does not generate results.
