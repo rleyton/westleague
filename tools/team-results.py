@@ -105,9 +105,7 @@ def lookup_club_position(
             # the event isn't indexed, so fetch it, with a new index
             standings = standings[ageCat][gender]
             try:
-                club_position = int(
-                    standings.loc[[club_number]]["position"].astype(int) + 1
-                )
+                club_position = int(standings.loc[club_number, "position"]) + 1
             except KeyError:
                 club_position = None
 
