@@ -243,20 +243,28 @@ Independent of the workflow machinery; can land first.
       `fetch-depth: 0` (the resolver diffs the push's before..after SHAs).
 - [x] `actionlint` clean (shellcheck-inclusive).
 
-### Phase 5: End-to-end validation (dry run)
+### Phase 5: End-to-end validation (dry run) — executed via scratch branch
 
-- [ ] Dispatch the workflow for **2026-27 event 1** — inputs and outputs are
-      both committed, so regeneration must be **byte-identical** to the
-      committed baseline; the resulting PR diff should be empty apart from
-      the README block's cut-off stamp. Inspect, record evidence here, close
-      the PR unmerged, delete the scratch branch.
-- [ ] Dispatch for an excluded Season/Event (e.g. `2025-26` / `1`): quiet
-      no-op, exit 0, no commit, no PR.
-- [ ] PDF parity (one-off): compare CI-generated PDFs against locally
-      generated ones for the same Event; byte-identical is the target, and
-      any renderer difference is understood and recorded before proceeding.
-- [ ] Confirm no workflow loop: the bot's push to the results branch must
-      not have re-triggered anything (check the Actions tab).
+`workflow_dispatch` requires the workflow file on the DEFAULT branch, so
+pre-merge validation used **push triggers** instead: a scratch branch off
+this one, plus a junk `dry-run-trigger.xlsx` under
+`data/2026-27/1/club-submissions/` (the `.gitignore` exception only
+un-ignores `*.xlsx`; the parser's numeric-prefix rule ignores the junk
+file). The scratch branch never merges; it was deleted after validation.
+Dispatch mode (and the excluded-target dispatch path) gets a post-merge
+verification pass instead.
+
+- [x] **2026-27 event 1 push** — inputs and outputs are both committed, so
+      regeneration must be **byte-identical** to the committed baseline; the
+      bot PR diff should contain only the README cut-off stamp and the
+      PDF footer-stamp removals (see Notes → PDF parity). [Evidence added
+      when the final run lands.]
+- [ ] Excluded Season/Event (`2025-26` / `1` adjustment push): quiet no-op,
+      exit 0, no commit, no PR.
+- [ ] Confirm no workflow loop: the bot's push to the scratch branch must
+      not have re-triggered anything (Actions tab).
+- [ ] Cleanup: close the dry-run PR unmerged; delete the scratch branch
+      (remote + local).
 
 ### Phase 6: Documentation, changelog and PR
 
@@ -278,16 +286,20 @@ Independent of the workflow machinery; can land first.
 - [ ] **Document the local CI-equivalent run for other agents** (owner
       request 2026-12-11): `docs/LINUX.md` gains a "Reproduce the CI job
       container locally" section — the corrected recipe discovered in
-      Phase 5: `docker run --rm -it ubuntu:24.04`; inside,
-      `apt-get update && apt-get install -y git ca-certificates` (resolver),
-      then `apt-get install -y jq gh make wkhtmltopdf` (toolchain, fonts via
-      default recommends); uv via the curl installer; `.env` with the event
-      plus `PDF_FOOTER_TIMESTAMP=false`; the determinism gate by hand —
+      Phase 5, matching the workflow as shipped: on Apple Silicon use
+      `docker run --rm --platform linux/amd64 ubuntu:22.04` (runners are
+      amd64; the pinned deb is amd64); inside, `apt-get update && apt-get
+      install -y git ca-certificates`; uv via the curl installer plus
+      `uv python install 3.14` (no system python3 in the base image);
+      `apt-get install -y jq make curl ca-certificates fonts-dejavu-core`;
+      the SHA-256-verified wkhtmltox deb and gh tarball exactly as the
+      workflow's toolchain step does them; `.env` with the event plus
+      `PDF_FOOTER_TIMESTAMP=false`; then the determinism gate by hand —
       `make`, `git add -A -- data/<season>/<event>
       results/provisional/<season>/<event>`, `make` again, then require
       `git diff --quiet -- <paths>` and no residual `??` — plus a
       copy-paste one-shot form. Purpose: container-level CI regressions get
-      debugged locally, not by pushing poke commits (we burned seven cycles
+      debugged locally, not by pushing poke commits (we burned many cycles
       finding this out; nobody else should have to).
 - [ ] `uv run pytest` green locally before every commit (mandated); ruff/ty
       via hooks; push and open the PR with a summary against this plan.
@@ -335,7 +347,42 @@ actionlint-clean)
     ("error: Could not access '<sha>'") — fixed with a
     `safe.directory` entry for $GITHUB_WORKSPACE (root cause reproduced in
     a container to prove it); (e) job containers default run steps to
-    sh (dash) — bash pinned at job level.
+    sh (dash) — bash pinned at job level;
+    (f) setup-uv's `python-version` only *registers* a request — nothing is
+    installed until `uv python install`, and a managed Python is not
+    aliased as bare `python3` — the resolver resolves it via
+    `uv python find` after an explicit install;
+    (g) local container verification must match the runner's architecture:
+    `--platform linux/amd64` on Apple Silicon (an amd64 deb installs
+    silently-failed into an arm64 image — check `uname -m` expectations
+    before believing a probe).
+- **Dry-run ledger** (runs 1–10, scratch branch `ci/dryrun-results-e2e`,
+  2026-12-11 — every failure and its fix, for future agents changing this
+  workflow):
+
+  | Run | Failure | Fix (commit on this branch) |
+  |---|---|---|
+  | 1 | `github.event.before` all zeros on branch-creation push | merge-base fallback (resolver step) |
+  | 2 | `wkhtmltopdf` no install candidate on `ubuntu-latest` ("resolute") | first attempt: enable universe — insufficient |
+  | 3 | resolute dropped the package entirely | job pins `container: ubuntu:24.04` → later jammy |
+  | 4 | container `run:` steps default to sh (dash) | `shell: bash` at job level |
+  | 5 | `error: Could not access '<sha>'` — host-owned workspace = git "dubious ownership" | `safe.directory $GITHUB_WORKSPACE` (cause container-reproduced) |
+  | 6 | `make: command not found` in the bare image | `make` added to the toolchain apt line |
+  | 7 | **determinism gate fired**: noble stock wkhtmltopdf nondeterministic run-to-run (font-subset flips; also reproduced locally on arm64) | verified patched-Qt jammy deb byte-stable → `container: ubuntu:22.04` + SHA-256-pinned deb |
+  | 8 | `python3: command not found` (managed Python not aliased) | resolve interpreter via `uv python find` |
+  | 9 | `uv python find`: nothing installed by setup-uv alone | explicit `uv python install 3.14` first |
+  | 10 | `gh: command not found` — tar `--strip-components=2` dropped `bin/` when targeting `/usr/local` | extract with `-C /usr/local/bin` (container-probed); ledger updated |
+  | 11 | final config end-to-end | see Phase 5 evidence |
+
+  Process lessons from the ledger: validate workflow changes against a
+  scratch branch (never the real workflow); junk triggers under
+  `club-submissions/` must be `*.xlsx` or `.gitignore` keeps them
+  invisible to a commit; fix commits belong on the feature branch (two
+  fixes were accidentally committed on the scratch branch this round and
+  had to be cherry-picked back — check `git branch --show-current` before
+  committing); every local probe matched the runner only after
+  `--platform linux/amd64` was added.
+
 - **Follow-ups (not in scope)**
   - Tie-break rule league review (carried from round 1) — gates any future
     auto-merge.

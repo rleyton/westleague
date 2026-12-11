@@ -161,7 +161,7 @@ jobs:
           curl -sfL -o /tmp/gh.tar.gz \
             https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz
           echo "3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270  /tmp/gh.tar.gz" | sha256sum -c -
-          tar -xzf /tmp/gh.tar.gz -C /usr/local --strip-components=2 gh_2.107.0_linux_amd64/bin/gh
+          tar -xzf /tmp/gh.tar.gz -C /usr/local/bin --strip-components=2 gh_2.107.0_linux_amd64/bin/gh
           jq --version && gh --version && make --version | head -1
 
       - name: Install dependencies
