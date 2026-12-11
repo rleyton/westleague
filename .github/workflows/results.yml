@@ -81,8 +81,15 @@ jobs:
             python3 ./tools/ci-resolve-target.py \
               --season "$INPUT_SEASON" --event "$INPUT_EVENT"
           else
-            python3 ./tools/ci-resolve-target.py \
-              --before "$PUSH_BEFORE" --after "$PUSH_AFTER"
+            # A branch-creation push has no 'before' SHA (all zeros): diff
+            # from main's merge-base instead, so a fresh results branch
+            # resolves from everything it adds.
+            BASE="$PUSH_BEFORE"
+            if [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+              git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+              BASE=$(git merge-base origin/main "$PUSH_AFTER")
+            fi
+            python3 ./tools/ci-resolve-target.py --before "$BASE" --after "$PUSH_AFTER"
           fi
 
       - name: Nothing eligible to process
