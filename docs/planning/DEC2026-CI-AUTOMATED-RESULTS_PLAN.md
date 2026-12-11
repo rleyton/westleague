@@ -302,7 +302,7 @@ verification pass instead.
       ruff/ty clean; `main` merged in (the PR #75 modify/delete conflict
       resolved in favour of the `_PLAN.md` rename); zero dry-run artefacts
       in the PR diff; zero Liquid-unsafe digraphs in any Markdown.
-- [ ] PR opened (body traces the four owner decisions, the dry-run
+- [x] PR opened — #77 (body traces the four owner decisions, the dry-run
       evidence, and the hygiene checks); on merge: post-merge dispatch
       verification, a Season-event README sanity check after the first
       live run, then this plan moves to `docs/planning/completed/`
