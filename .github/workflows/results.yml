@@ -12,12 +12,16 @@
 # quietly before anything heavy is installed.
 # Plan: docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
 #
-# PDFs in CI: Ubuntu's apt wkhtmltopdf 0.12.6 was verified (2026-12-11, in an
-# ubuntu:24.04 container) to run headless, exit 0, and render the text
-# header/footer options adapter_pdf.get_options() uses — no xvfb wrapper is
-# needed (a commented fallback is inline). The resolver runs under the
-# runner's system python3 (stdlib only) so an excluded target exits before
-# uv sync/apt install.
+# PDFs in CI: the job runs in an ubuntu:24.04 (noble) container — a pinned
+# distro, because ubuntu-latest moved to a newer Ubuntu ("resolute") whose
+# archive no longer carries wkhtmltopdf at all (dry-run, 2026-12-11).
+# Noble's wkhtmltopdf 0.12.6 was verified (2026-12-11, ubuntu:24.04
+# container) to run headless, exit 0, and render the text header/footer
+# options adapter_pdf.get_options() uses — no xvfb wrapper is needed (a
+# commented fallback is inline). git/jq/gh/ca-certificates are installed in
+# the image's first step (checkout needs git; the PR step needs gh). The
+# resolver runs under the container's system python3 (stdlib only) so an
+# excluded target exits before uv sync.
 
 name: Generate results
 
@@ -50,6 +54,9 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    # Pinned distro image: noble carries wkhtmltopdf and gh in universe;
+    # newer Ubuntu (ubuntu-latest) dropped wkhtmltopdf entirely.
+    container: ubuntu:24.04
     timeout-minutes: 20
     permissions:
       contents: write       # push the results commit back to the branch
@@ -57,6 +64,15 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: Install system packages
+        run: |
+          # Before checkout: the actions need git, and the PR step needs gh.
+          # (Default recommends: wkhtmltopdf pulls its fonts that way.)
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y git jq gh curl ca-certificates wkhtmltopdf
+          git --version && jq --version && gh --version && wkhtmltopdf --version
+
       - name: Checkout
         uses: actions/checkout@v7
         with:
@@ -102,19 +118,6 @@ jobs:
         with:
           python-version: "3.14"
           enable-cache: true
-
-      - name: Install wkhtmltopdf
-        if: steps.resolve.outputs.skip != 'true'
-        run: |
-          # GitHub's runner apt snapshot lacks universe metadata unless it's
-          # re-enabled explicitly ("Package 'wkhtmltopdf' has no installation
-          # candidate", dry-run 2026-12-11); add-apt-repository is a no-op
-          # where universe is already enabled.
-          sudo add-apt-repository -y universe
-          sudo apt-get update
-          apt-cache policy wkhtmltopdf
-          sudo apt-get install -y wkhtmltopdf
-          wkhtmltopdf --version
 
       - name: Install dependencies
         if: steps.resolve.outputs.skip != 'true'
