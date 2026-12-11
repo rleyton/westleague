@@ -81,8 +81,9 @@ and the test suite:
 uv run pytest
 ```
 
-To run ruff, ty and the tests automatically on every commit, install the
-pre-commit hooks once per clone (works fine from git-bash or PowerShell):
+To run ruff and ty automatically on every commit, install the
+pre-commit hooks once per clone (works fine from git-bash or PowerShell).
+The test suite is not run locally on commit — it runs in CI:
 
 ```powershell
 uv run pre-commit install

@@ -1,10 +1,10 @@
 # Local hooks only — they run through the project's uv environment, so the
-# exact lint/type/test versions from uv.lock are used (no separate hook
-# environments to drift). Requires `uv` and `uv sync` to have been run.
+# exact lint/type versions from uv.lock are used (no separately-versioned
+# hook environments). The test suite runs in CI, not on every commit.
 #
 # Setup:  uv run pre-commit install
 # Run on everything (as CI does):  uv run pre-commit run --all-files
-# Skip a hook for one commit:    SKIP=pytest git commit ...
+# Skip a hook for one commit:    SKIP=ty git commit ...
 repos:
   - repo: local
     hooks:
@@ -18,13 +18,6 @@ repos:
       - id: ty
         name: ty check
         entry: uv run ty check
-        language: system
-        pass_filenames: false
-        require_serial: true
-
-      - id: pytest
-        name: pytest
-        entry: uv run pytest -q
         language: system
         pass_filenames: false
         require_serial: true

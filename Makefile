@@ -8,7 +8,7 @@
 #   make lint | typecheck   # ruff linting / ty type checking
 #   make ingest | results | standings   # individual steps
 #   make clean    # remove generated results for this .env configuration
-#   make hooks    # install the pre-commit hooks (ruff, ty, pytest)
+#   make hooks    # install the pre-commit hooks (ruff, ty)
 #
 # Windows: `make` is not built in — install GNU make via chocolatey or
 # msys2, or run the tools directly (see docs/WINDOWS.md).
@@ -74,7 +74,7 @@ clean: check-env
 	done; \
 	rmdir "results/provisional/$$year" 2>/dev/null || true
 
-# Install the pre-commit hooks into .git/hooks (ruff, ty, pytest on every
+# Install the pre-commit hooks into .git/hooks (ruff, ty on every
 # commit). Run once per clone; hooks themselves come from uv.lock.
 hooks:
 	uv run pre-commit install
@@ -109,7 +109,7 @@ help:
 	@echo "  make results    merge -> event results"
 	@echo "  make standings  aggregate -> league standings"
 	@echo "  make clean      remove generated results for this configuration"
-	@echo "  make hooks      install the pre-commit hooks (ruff, ty, pytest)"
+	@echo "  make hooks      install the pre-commit hooks (ruff, ty)"
 	@echo "  make test       run the test suite"
 	@echo "  make lint       run ruff (linting)"
 	@echo "  make typecheck  run ty (type checking)"
