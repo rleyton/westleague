@@ -57,6 +57,11 @@ make lint       # ruff — curated F/E4/E7/E9/W6 rule set (configured in pyproje
 make typecheck  # ty — pre-existing diagnostics are baselined in ty-baseline.json
 ```
 
+**AI agents must always run the test suite (`uv run pytest`) before committing.**
+The pre-commit hooks intentionally run only ruff and ty (ruff+ty are the local
+fast gate); the suite runs in CI, but agents must not push a commit whose
+tests have not been run locally — "the hook will catch it" is not acceptable.
+
 Both run in CI (`test-quality` job) as hard gates, and both must be run
 before committing. The bar is **at least as good as it is now — new code is
 clean from day one**:
