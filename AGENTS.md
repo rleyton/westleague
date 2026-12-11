@@ -242,12 +242,12 @@ When a new season starts (eg. 2027-28):
 
 ### Issue tracker
 
-Issues are markdown files under `.scratch/<feature>/` in this repo. See `docs/agents/issue-tracker.md`.
+Issues are markdown files under `.scratch/<feature>/` in this repo (local-only, git-ignored). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
 Default five-role vocabulary, used as-is (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
 
-### Domain modelling
+### Domain docs
 
-The domain language lives in `GLOSSARY.md` at the repo root — use its terms, not `_Avoid_` synonyms, whenever you name a domain concept (code, docs, issues, test names). Reading conventions, working with the domain-modeling skill, and the rule that code/glossary mismatches are **always filed as issues**: `docs/agents/domain.md`.
+Single-context: `GLOSSARY.md` at the repo root plus `docs/adr/`. Use the glossary's terms, not `_Avoid_` synonyms; code/glossary mismatches are always filed as issues. See `docs/agents/domain.md`.
