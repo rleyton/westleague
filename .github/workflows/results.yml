@@ -69,14 +69,15 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Install system packages
+      - name: Install git (pre-checkout)
         run: |
-          # Before checkout: the actions need git, and the PR step needs gh.
-          # (Default recommends: wkhtmltopdf pulls its fonts that way.)
+          # git (+ TLS roots) is all checkout needs; the job toolchain
+          # installs AFTER the exclusion check so skipped runs stay cheap.
+          # Job containers share one filesystem across steps — the apt lists
+          # from here are still valid for the later install.
           export DEBIAN_FRONTEND=noninteractive
           apt-get update
-          apt-get install -y git jq gh curl ca-certificates make wkhtmltopdf
-          git --version && jq --version && gh --version && wkhtmltopdf --version
+          apt-get install -y git ca-certificates
           # Job-container gotcha: the workspace is owned by the host runner's
           # uid, so git calls in OUR steps hit the confused message
           # "error: Could not access '<sha>'" (dubious ownership).
@@ -130,6 +131,14 @@ jobs:
         with:
           python-version: "3.14"
           enable-cache: true
+
+      - name: Install job toolchain
+        if: steps.resolve.outputs.skip != 'true'
+        run: |
+          # apt lists persist across steps in the job container — no second
+          # apt-get update. (Default recommends: wkhtmltopdf pulls fonts.)
+          apt-get install -y jq gh make wkhtmltopdf
+          jq --version && gh --version && make --version | head -1 && wkhtmltopdf --version
 
       - name: Install dependencies
         if: steps.resolve.outputs.skip != 'true'
@@ -218,7 +227,9 @@ jobs:
               missing="results/provisional/$season/$event/missingTeamSubmissions.csv"
               if [ -f "$missing" ]; then
                 rows=$(( $(wc -l < "$missing") - 1 ))
-                echo "- [Missing team submissions](./results/provisional/$season/$event/missingTeamSubmissions.csv): $rows row(s)"
+                # Absolute blob URL on the results branch: relative links do
+                # not resolve to repo files in PR bodies.
+                echo "- [Missing team submissions](${{ github.server_url }}/${{ github.repository }}/blob/$BRANCH/$missing): $rows row(s)"
               fi
             } >> /tmp/pr-body-events.md
             echo "::endgroup::"
