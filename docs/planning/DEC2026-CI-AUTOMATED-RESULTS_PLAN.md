@@ -208,13 +208,18 @@ Independent of the workflow machinery; can land first.
 
 ### Phase 4: The workflow — `.github/workflows/results.yml` — ✅ Completed 2026-12-11
 
-- [x] Verify the apt `wkhtmltopdf` build against our usage — **done locally
-      in an `ubuntu:24.04` container (same base as `ubuntu-latest`):
-      wkhtmltopdf 0.12.6, exit 0 headless, `header-center`/`footer-center`
-      text rendered into the PDF** (we use no patched-Qt-only features —
-      see `adapter_pdf.py get_options()`). No `xvfb-run` wrapper needed; a
-      commented fallback line is in the workflow and the finding is recorded
-      in its header comment.
+- [x] Verify the apt `wkhtmltopdf` build against our usage — **verified in an
+      `ubuntu:24.04` container: 0.12.6, exit 0 headless,
+      `header-center`/`footer-center` text rendered into the PDF** (we use no
+      patched-Qt-only features — see `adapter_pdf.py get_options()`).
+      **Then the dry-run proved the runner itself unusable: `ubuntu-latest`
+      is now a newer Ubuntu ("resolute") whose archive dropped wkhtmltopdf
+      entirely** ("no installation candidate"). Resolution: the job runs in a
+      pinned `container: ubuntu:24.04` — which also shields the workflow from
+      future ubuntu-latest drift. System packages (`git jq gh curl
+      ca-certificates wkhtmltopdf`) install pre-checkout (actions need git;
+      the PR step needs gh — noble universe carries gh 2.45). No `xvfb-run`
+      wrapper needed; a commented fallback line is in the workflow.
 - [x] Determinism gate step: stage the committed paths
       (`data/{season}/{event}`, `results/provisional/{season}/{event}`),
       second `make`, then `git diff --quiet` (index vs worktree catches
@@ -304,6 +309,13 @@ actionlint-clean)
     Same-branch commits chosen over a sibling results branch. Auto-merge
     stays **off** until the provisional tie-break rule (club number
     ascending) gets league review — merging publishes.
+  - *2026-12-11 (dry-run findings):* (a) a branch-creation push has no
+    `before` SHA (all zeros) — the resolver diffs from the main merge-base
+    in that case; (b) `ubuntu-latest` no longer carries wkhtmltopdf (the
+    rolling tag moved to a newer Ubuntu) — the job pins
+    `container: ubuntu:24.04` rather than inheriting the runner's distro;
+    (c) GitHub Pages Liquid-processes every Markdown file — expression
+    syntax stays out of docs (hotfix PR #75).
 - **Follow-ups (not in scope)**
   - Tie-break rule league review (carried from round 1) — gates any future
     auto-merge.
