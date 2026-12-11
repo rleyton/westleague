@@ -277,54 +277,43 @@ verification pass instead.
 - [x] **Cleanup** — PR #76 closed unmerged with an evidence pointer; the
       scratch branch deleted (remote and local).
 
-### Phase 6: Documentation, changelog and PR
+### Phase 6: Documentation, changelog and PR — ✅ docs complete; PR opened
 
-- [ ] `README.md` — the "Publishing results" bullet that calls CI generation
-      "not-yet-implemented" becomes a short description of the live
+- [x] `README.md` — the "Publishing results" bullet now describes the live
       automation (triggers, control file, human merge = publish).
-- [ ] `docs/PROCESSING-A-NEW-EVENT.md` and `tools/README.md` — the
-      "Future direction" notes become "automated in CI; see
-      `docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md` and
-      `.github/workflows/results.yml`".
-- [ ] `AGENTS.md` — Important Notes gains the automation bullet (control
+- [x] `docs/PROCESSING-A-NEW-EVENT.md` and `tools/README.md` — the
+      "Future direction" notes are now "Automated in CI" (workflow,
+      control file, plan link).
+- [x] `AGENTS.md` — Important Notes gained the automation bullet (control
       file = exclusions; new-Season onboarding needs only the `.gitignore`
-      extension; offboarding a Season = add it to `ci-control.toml`), and the
-      "Adding a new event block" section notes that the mechanical block
-      fields are bot-maintained.
-- [ ] `CHANGELOG.md` — Unreleased entries (Added: workflow, control file,
-      README automation, `docs/LINUX.md`; Changed: CI now generates results
-      including PDFs). The era-cut decision is the owner's.
-- [ ] **Document the local CI-equivalent run for other agents** (owner
-      request 2026-12-11): `docs/LINUX.md` gains a "Reproduce the CI job
-      container locally" section — the corrected recipe discovered in
-      Phase 5, matching the workflow as shipped: on Apple Silicon use
-      `docker run --rm --platform linux/amd64 ubuntu:22.04` (runners are
-      amd64; the pinned deb is amd64); inside, `apt-get update && apt-get
-      install -y git ca-certificates`; uv via the curl installer plus
-      `uv python install 3.14` (no system python3 in the base image);
-      `apt-get install -y jq make curl ca-certificates fonts-dejavu-core`;
-      the SHA-256-verified wkhtmltox deb and gh tarball exactly as the
-      workflow's toolchain step does them; `.env` with the event plus
-      `PDF_FOOTER_TIMESTAMP=false`; then the determinism gate by hand —
-      `make`, `git add -A -- data/<season>/<event>
-      results/provisional/<season>/<event>`, `make` again, then require
-      `git diff --quiet -- <paths>` and no residual `??` — plus a
-      copy-paste one-shot form. Purpose: container-level CI regressions get
-      debugged locally, not by pushing poke commits (we burned many cycles
-      finding this out; nobody else should have to).
-- [ ] `uv run pytest` green locally before every commit (mandated); ruff/ty
-      via hooks; push and open the PR with a summary against this plan.
-- [ ] Update **Progress Tracking** and tick Completion Criteria; after merge,
-      this file moves to `docs/planning/completed/` (cross-references
-      updated in the same change).
+      extension; offboarding a Season = add it to `ci-control.toml`) AND
+      the Pages/Liquid digraph ban; the "Adding a new event block" section
+      notes the bot-maintained mechanical fields; the determinism note now
+      scopes the guarantee per environment (PDF font metrics).
+- [x] `CHANGELOG.md` — Unreleased entries (Added: workflow with pinned
+      jammy/patched-Qt detail, control file, README automation,
+      `docs/LINUX.md` incl. the CI-container recipe; Fixed: footer-test
+      ambient-.env isolation). The era-cut decision is the owner's.
+- [x] **Local CI-equivalent run documented for other agents** (owner
+      request 2026-12-11): `docs/LINUX.md` → "Reproduce the CI job
+      container locally" — full recipe matching the shipped workflow,
+      incl. `--platform linux/amd64` on Apple Silicon.
+- [x] `uv run pytest` green before every commit (376 passed throughout);
+      ruff/ty clean; `main` merged in (the PR #75 modify/delete conflict
+      resolved in favour of the `_PLAN.md` rename); zero dry-run artefacts
+      in the PR diff; zero Liquid-unsafe digraphs in any Markdown.
+- [ ] PR opened (body traces the four owner decisions, the dry-run
+      evidence, and the hygiene checks); on merge: post-merge dispatch
+      verification, a Season-event README sanity check after the first
+      live run, then this plan moves to `docs/planning/completed/`
+      (cross-references updated in the same change).
 
 ## Progress Tracking
 
-**Current Phase:** Phase 6 (documentation, changelog and PR) — Phases 0–5
-complete
-**Status:** In Progress
-**Last Updated:** 2026-12-11 (Phase 5 dry-run validated end-to-end: run
-48784860724 green, PR #76 evidence recorded, scratch branch cleaned up)
+**Current Phase:** Phase 6 complete pending merge — all implementation and
+documentation done
+**Status:** PR open; awaiting owner review
+**Last Updated:** 2026-12-11
 
 ## Notes
 
