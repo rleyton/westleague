@@ -53,8 +53,8 @@ results/provisional/<season>/teamStandings/   league tables
 ## Quick start
 
 The only prerequisite is [uv](https://docs.astral.sh/uv/) — it provisions
-Python 3.14 itself. Platform notes: [LINUX.md](LINUX.md) ·
-[WINDOWS.md](WINDOWS.md).
+Python 3.14 itself. Platform notes: [MACOS.md](MACOS.md) ·
+[LINUX.md](LINUX.md) · [WINDOWS.md](WINDOWS.md).
 
 ```bash
 git clone https://github.com/rleyton/westleague.git
@@ -69,7 +69,7 @@ The integration tests run the full pipeline in a scratch copy of the tracked
 reproduces the committed results.
 
 PDF generation needs a `wkhtmltopdf`-compatible executable (see
-[LINUX.md](LINUX.md) / [WINDOWS.md](WINDOWS.md)). Without one, set
+[MACOS.md](MACOS.md) / [LINUX.md](LINUX.md) / [WINDOWS.md](WINDOWS.md)). Without one, set
 `GENERATE_PDF=false` in `.env` — everything else is generated exactly the
 same.
 
@@ -100,7 +100,7 @@ data/<season>/<event>/                    ingested CSVs (generated, committed)
 data/adjustments/ manual corrections applied at process time — see data/adjustments/README.md
 data/reference/   clubs.csv, genders.csv — the club registry
 results/          generated, committed outputs (provisional/ and confirmed/)
-docs/             this guide, PROCESSING-A-NEW-EVENT, TESTING, LINUX/WINDOWS, planning/
+docs/             this guide, PROCESSING-A-NEW-EVENT, TESTING, MACOS/LINUX/WINDOWS, planning/
 .github/workflows/test.yml      suite + lint/type gates on push/PR to main
 .github/workflows/results.yml   automated results generation (see AGENTS.md)
 Makefile          single entry point
@@ -134,7 +134,7 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 | --- | --- |
 | Process an event end to end | [PROCESSING-A-NEW-EVENT.md](PROCESSING-A-NEW-EVENT.md) |
 | Write or run tests | [TESTING.md](TESTING.md) |
-| Set up on Linux or Windows | [LINUX.md](LINUX.md) · [WINDOWS.md](WINDOWS.md) |
+| Set up on macOS, Linux or Windows | [MACOS.md](MACOS.md) · [LINUX.md](LINUX.md) · [WINDOWS.md](WINDOWS.md) |
 | Look up what a term means | [GLOSSARY.md](../GLOSSARY.md) |
 | See what a tool does | [tools/README.md](../tools/README.md) |
 | Know how results reach the website | [README.md](../README.md) — "Results processing, technical notes" |

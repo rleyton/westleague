@@ -22,7 +22,7 @@
   * Run: `tools/process-results.py` and review initial output
     * Add adjustments if required
     * Review initial errors, eg. Time sequence/transcription issues, correct and re-download/process
-    * PDF outputs need a `wkhtmltopdf`-compatible executable (eg. PDFKiln on macOS; on Linux install it from the distro — see [docs/LINUX.md](../docs/LINUX.md); on Windows there is no shim — see [docs/WINDOWS.md](../docs/WINDOWS.md)); set `GENERATE_PDF=false` in `.env` to skip them where none exists
+    * PDF outputs need a `wkhtmltopdf`-compatible executable (on macOS the PDFKiln shim — see [docs/MACOS.md](../docs/MACOS.md); on Linux install it from the distro — see [docs/LINUX.md](../docs/LINUX.md); on Windows there is no shim — see [docs/WINDOWS.md](../docs/WINDOWS.md)); set `GENERATE_PDF=false` in `.env` to skip them where none exists
     * Set `PDF_FOOTER_TIMESTAMP=false` in `.env` to drop the footer's updated-time stamp, so regenerated PDFs are byte-identical between runs
 
 ## For totals across season
