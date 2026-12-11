@@ -243,28 +243,39 @@ Independent of the workflow machinery; can land first.
       `fetch-depth: 0` (the resolver diffs the push's before..after SHAs).
 - [x] `actionlint` clean (shellcheck-inclusive).
 
-### Phase 5: End-to-end validation (dry run) — executed via scratch branch
+### Phase 5: End-to-end validation (dry run) — ✅ Completed 2026-12-11
 
 `workflow_dispatch` requires the workflow file on the DEFAULT branch, so
-pre-merge validation used **push triggers** instead: a scratch branch off
-this one, plus a junk `dry-run-trigger.xlsx` under
+pre-merge validation used **push triggers**: a scratch branch off this one
+(`ci/dryrun-results-e2e`), plus a junk `dry-run-trigger.xlsx` under
 `data/2026-27/1/club-submissions/` (the `.gitignore` exception only
 un-ignores `*.xlsx`; the parser's numeric-prefix rule ignores the junk
-file). The scratch branch never merges; it was deleted after validation.
+file). The scratch branch never merged — deleted after validation.
 Dispatch mode (and the excluded-target dispatch path) gets a post-merge
 verification pass instead.
 
-- [x] **2026-27 event 1 push** — inputs and outputs are both committed, so
-      regeneration must be **byte-identical** to the committed baseline; the
-      bot PR diff should contain only the README cut-off stamp and the
-      PDF footer-stamp removals (see Notes → PDF parity). [Evidence added
-      when the final run lands.]
-- [ ] Excluded Season/Event (`2025-26` / `1` adjustment push): quiet no-op,
-      exit 0, no commit, no PR.
-- [ ] Confirm no workflow loop: the bot's push to the scratch branch must
-      not have re-triggered anything (Actions tab).
-- [ ] Cleanup: close the dry-run PR unmerged; delete the scratch branch
-      (remote + local).
+- [x] **2026-27 event 1 regeneration** — run 48784860724 fully green
+      (twelve dry-run cycles total; ledger in Notes). Determinism gate
+      passed **with PDFs** (the SHA-256-pinned patched-Qt build is
+      byte-stable in CI). Bot commit `7fcaaa9`; PR #76 auto-opened with the
+      designed body (attendance 358, missing-teams link + count,
+      in-workflow verification record, Provisional/tie-break/merge
+      caveats). **Commit diff vs baseline: exactly one README line (the
+      cut-off stamp) + the 19 PDFs; every CSV/markdown/HTML/meta/club-parsed
+      byte byte-identical.**
+- [x] **PDF parity** (one-off): CI (jammy, patched-Qt, DejaVu) vs macOS
+      (PDFKiln) — extracted text identical; only line *wrapping* differs
+      (font metrics). Understood and recorded; CI↔CI is byte-stable, which
+      is the property the gate enforces. Full engine parity is the
+      WeasyPrint follow-up's to settle.
+- [x] **Excluded-season no-op** — junk Adjustment under
+      `data/adjustments/2025-26/1/`: run 48785611786 succeeded in seconds,
+      "Nothing eligible to process", all heavy steps skipped; no commit,
+      no PR.
+- [x] **Loop avoidance** — the bot's push (12:43:44Z) triggered zero new
+      runs (`GITHUB_TOKEN` rule); the run list shows only human pushes.
+- [x] **Cleanup** — PR #76 closed unmerged with an evidence pointer; the
+      scratch branch deleted (remote and local).
 
 ### Phase 6: Documentation, changelog and PR
 
@@ -309,12 +320,11 @@ verification pass instead.
 
 ## Progress Tracking
 
-**Current Phase:** Phases 1–4 complete (docs, resolver, renderer, workflow);
-Phase 5 (dry-run validation) in progress
+**Current Phase:** Phase 6 (documentation, changelog and PR) — Phases 0–5
+complete
 **Status:** In Progress
-**Last Updated:** 2026-12-11 (Phase 4: wkhtmltopdf/apt verified headless in
-an ubuntu:24.04 container; `.github/workflows/results.yml` written and
-actionlint-clean)
+**Last Updated:** 2026-12-11 (Phase 5 dry-run validated end-to-end: run
+48784860724 green, PR #76 evidence recorded, scratch branch cleaned up)
 
 ## Notes
 
