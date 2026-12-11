@@ -1,0 +1,1 @@
+Dry-run: excluded-season no-op check (2025-26 adjustments path). Deleted with the scratch branch.
