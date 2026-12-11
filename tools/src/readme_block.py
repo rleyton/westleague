@@ -11,7 +11,7 @@ converted in place, carrying its venue/town/host wording across.
 Idempotent: a re-run with unchanged inputs produces a byte-identical block,
 and nothing outside the block is touched.
 
-Plan: docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
+Plan: docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md
 """
 
 from __future__ import annotations

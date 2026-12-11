@@ -150,7 +150,7 @@ implementation phases below are scoped for a later branch.
 
 ### Phase 2: Options for controlling automated CI results (Next item 2)
 
-- [x] Produce an **options document** — written as [docs/planning/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](../DEC2026-CI-AUTOMATED-RESULTS_PLAN.md) (since revised into the execution plan) — covering:
+- [x] Produce an **options document** — written as [docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](DEC2026-CI-AUTOMATED-RESULTS_PLAN.md) (since revised into the execution plan) — covering:
   - **Triggers:** `push`/`pull_request` with a `paths` filter on
     `data/*/*/club-submissions/**`; and/or `workflow_dispatch` with year/event
     inputs; (schedule was considered and rejected — events are

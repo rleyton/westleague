@@ -1,8 +1,14 @@
 # Task Plan: Automated results generation in CI
 
+**Status: ✅ Completed 2026-12-11 — implemented and merged via PR #77;
+post-merge dispatch smoke verified (run below).**
+
+Produced in the December 2026 round-2 tidy-up (see
+[DEC2026-TIDYUP2_PLAN.md](DEC2026-TIDYUP2_PLAN.md)).
+
 ## Overview
 
-Implement the GitHub Actions workflow that regenerates an Event's results —
+Implemented the GitHub Actions workflow that regenerates an Event's results —
 CSVs, markdown, HTML, **PDFs** and the README event block — whenever club
 **Submissions** or **Adjustments** land for a non-excluded **Season**/**Event**,
 committing to the results branch with an automatic PR to `main`; merging that
@@ -10,11 +16,9 @@ PR publishes via GitHub Pages. Companion deliverable: `docs/LINUX.md`
 (Ubuntu/Debian + GitHub CI runners) alongside `docs/WINDOWS.md`.
 
 This plan began life as an **options document** (December 2026 round-2
-tidy-up, `completed/DEC2026-TIDYUP2_PLAN.md` → Phase 2). The owner reviewed
+tidy-up, `DEC2026-TIDYUP2_PLAN.md` → Phase 2). The owner reviewed
 the options and gave direction on 2026-12-11; those decisions are recorded
-under **Notes → Decision record** and are now load-bearing requirements. This
-revision restructures the document into an executable plan; it is ready to
-build once the owner signs it off.
+under **Notes → Decision record**.
 
 > **Terminology.** Glossary vocabulary throughout: **Season** (e.g. 2026-27 —
 > the config key is still `PROCESS_YEAR`, a code/glossary mismatch tracked as
@@ -302,17 +306,17 @@ verification pass instead.
       ruff/ty clean; `main` merged in (the PR #75 modify/delete conflict
       resolved in favour of the `_PLAN.md` rename); zero dry-run artefacts
       in the PR diff; zero Liquid-unsafe digraphs in any Markdown.
-- [x] PR opened — #77 (body traces the four owner decisions, the dry-run
-      evidence, and the hygiene checks); on merge: post-merge dispatch
-      verification, a Season-event README sanity check after the first
-      live run, then this plan moves to `docs/planning/completed/`
-      (cross-references updated in the same change).
+- [x] PR opened — #77, **merged 2026-12-11**; post-merge dispatch smoke:
+      excluded-target dispatch (2022-23 event 1, workflow_dispatch) is a
+      quiet no-op — run 48787432114 green, all heavy steps skipped, no
+      commit/PR; this plan moved to `docs/planning/completed/` with all
+      cross-references updated (PR below).
 
 ## Progress Tracking
 
-**Current Phase:** Phase 6 complete pending merge — all implementation and
-documentation done
-**Status:** PR open; awaiting owner review
+**Current Phase:** all phases complete
+**Status:** ✅ Completed 2026-12-11 (PR #77 merged; this document archived
+to `docs/planning/completed/` per convention)
 **Last Updated:** 2026-12-11
 
 ## Notes
