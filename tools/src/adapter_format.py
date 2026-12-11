@@ -1,3 +1,5 @@
+import logging
+
 from .utils_config import RESULTS_DIR
 from .utils_consts import MARKDOWN_DIR, HTML_DIR
 from .adapter_pretty_html import render
@@ -17,20 +19,19 @@ def export_results(
     index: bool = False,
 ):
     check_dirs_exist(dir=results_dir)
+    assert base_file_name is not None and suffix is not None
     files = {
         "csv": results_dir + "/" + base_file_name + suffix + ".csv",
-        "markdown": results_dir
-        + "/"
-        + MARKDOWN_DIR
-        + "/"
-        + base_file_name
-        + suffix
-        + ".md",
+        "markdown": results_dir + MARKDOWN_DIR + "/" + base_file_name + suffix + ".md",
         "html": results_dir + HTML_DIR + "/" + base_file_name + suffix + ".html",
     }
     results.to_csv(files["csv"], index=index)
     results.to_markdown(files["markdown"], index=index)
     render(df=results, style="blue_light", filename=files["html"])
+
+    logging.debug(
+        "wrote %s, %s, %s", files["csv"], files["markdown"], files["html"]
+    )
 
     return files
 

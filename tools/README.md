@@ -9,7 +9,7 @@
 
 * Requires Python 3.14 — the only prerequisite is [uv](https://docs.astral.sh/uv/); `uv sync` provisions the interpreter and installs the dependencies
 * Run: `uv run python ./tools/<script>.py`
-* Single entry point: `make` (from the repo root) runs the whole pipeline; `make test` runs the test suite; `make help` lists the targets. The manual steps below are what `make` runs
+* Single entry point: `make` (from the repo root) runs the whole pipeline; `make test` runs the test suite; `make clean` removes the generated results for the configured event/season (it refuses if any of them have uncommitted changes); `make help` lists the targets. The manual steps below are what `make` runs
 * New to processing an event? Follow the step-by-step guide: [docs/PROCESSING-A-NEW-EVENT.md](../docs/PROCESSING-A-NEW-EVENT.md)
 * Processing steps:
   * Create [.env](../.env.example) from the template if you don't have one (`cp .env.example .env`); it is not tracked by git. Set `PROCESS_YEAR`/`PROCESS_EVENT` there
@@ -48,30 +48,37 @@
 
 # Example run
 
-Log from a previous season (age groups used before 2026-27):
+A full `make` run prints a compact transcript — step banners, per-step file
+counts, warnings/errors, and elapsed time (roughly 30 lines):
 
 ```
-(westleague) ➜  westleague git:(main) tools/process-results.py 
-DEBUG:root:Processing: U13_Boys
-DEBUG:root:No adjustments for U13_Boys
-DEBUG:root:Processing: U11_Boys
-INFO:root:Added new time record at 7
-DEBUG:root:Processing: U15_Combined
-DEBUG:root:No adjustments for U15_Combined
-DEBUG:root:Processing: U13_Girls
-DEBUG:root:Adjustment of remove ignored
-DEBUG:root:Processing: U11_Girls
-INFO:root:Added new time record at 20
-INFO:root:Added new time record at 20
-INFO:root:Added new time record at 32
-INFO:root:Added new time record at 38
-DEBUG:root:Processing: U17_Combined
-INFO:root:Changing recorded club for place 12 from 47M to 57M
-DEBUG:root:Adjustment of 57 ignored
-ERROR:root:Insufficient names for club 36 in event U17_Combined
-DEBUG:root:Processing: U20-Senior-Masters_Combined
-INFO:root:Changing recorded club for place 101 from 22M to 2M
-DEBUG:root:Adjustment of 2 ignored
-INFO:root:Remove finishing position 120
-INFO:root:Finished
+INFO: ==> Ingest event workbook (data/2026-27/1/club-submissions/event.xlsx)
+INFO: Processing race: U12_Girls
+...
+INFO: Wrote 22 files to data/2026-27/1
+INFO: ==> Ingest event workbook done in 0.2s
+INFO: ==> Parse club submissions (data/2026-27/1/club-submissions)
+INFO: No submissions found in 17.calderglen.xlsx
+INFO: Parsed 23 club files, wrote 82 race submissions to data/2026-27/1/club-parsed
+INFO: ==> Process results (data/2026-27/1)
+WARNING: Race U12_Boys: no club submission received for: 17 Calderglen Harriers, 34 Kilbarchan AAC, 37 Law & District AAC, 40 Motherwell AC
+...
+INFO: ==> Process results done in 11.1s — 7 races
+INFO: ==> Build league standings (results/provisional/2026-27)
+INFO: Wrote standings for 16 competitions, club position summary and 4 breakouts to results/provisional/2026-27/teamStandings
+INFO: ==> Build league standings done in 0.1s — 1 event(s), 16 competitions
 ```
+
+How to read it:
+
+- **INFO** lines are progress and counts — a healthy run is just these.
+- **WARNING** lines are problems with the *data*: usually a club that has not
+  submitted yet, or whose submission needs attention (too many submissions,
+  insufficient names, a mismatched gender). They do not stop the run — chase
+  the clubs, then re-run.
+- **ERROR** means the tool itself failed (unreadable workbook or submission
+  file, unexpected error). The tool exits non-zero and `make` stops, so the
+  later steps do not produce stale output.
+- Set `LOG_LEVEL=DEBUG` in the environment for per-record, per-file detail,
+  eg. `LOG_LEVEL=DEBUG uv run python ./tools/process-results.py`
+  (default: `INFO`).

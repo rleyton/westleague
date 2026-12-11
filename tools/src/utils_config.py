@@ -17,7 +17,7 @@ TEAMS = "data/reference/clubs.csv"
 GENDERS = "data/reference/genders.csv"
 ADJUSTMENTS_DIR = f"data/adjustments/{year}/{event}"
 YEAR_RESULTS = f"{BASE_RESULTS}/{year}/"
-YEAR_RESULTS_OUTPUT = f"{YEAR_RESULTS}/teamStandings"
+YEAR_RESULTS_OUTPUT = f"{YEAR_RESULTS}teamStandings"
 
 # Event workbook (.xlsx) for ingestion; optional EVENT_WORKBOOK override in
 # .env, otherwise derived from the event data directory. The workbook lives

@@ -9,11 +9,14 @@ from src.adapter_event_excel import (
 )
 from src.utils_consts import META_EVENT
 from src.utils_config import DATA_DIR, EVENT_WORKBOOK
+from src.utils_logging import init_logging, Step, exit_if_errors
 import pandas as pd
 import pathlib
 
-logging.basicConfig(level=logging.INFO)
+init_logging()
 config = dotenv_values(".env")
+
+step = Step("Ingest event workbook", str(EVENT_WORKBOOK))
 
 workbook = load_event_workbook(EVENT_WORKBOOK)
 
@@ -23,29 +26,32 @@ volunteers = []
 # Create output dir
 pathlib.Path(DATA_DIR).mkdir(parents=True, exist_ok=True)
 
+ignore_sheets = [s.strip() for s in (config.get("IGNORE_SHEETS") or "").split(",")]
+volunteer_sheets = [s.strip() for s in (config.get("VOLUNTEER_SHEETS") or "").split(",")]
+
 # Load the worksheets
 for worksheet in workbook.worksheets:
-    logging.info(f"Processing worksheet: {worksheet.title}")
-    if worksheet.title in config["IGNORE_SHEETS"].split(","):
-        logging.debug("Ignoring as in IGNORE_SHEETS")
+    if worksheet.title in ignore_sheets:
+        logging.debug("Ignoring worksheet %r (IGNORE_SHEETS)", worksheet.title)
         continue
-    if worksheet.title in config["VOLUNTEER_SHEETS"]:
-        logging.debug("Volunteer sheet")
+    if worksheet.title in volunteer_sheets:
+        logging.debug("Volunteer sheet: %r", worksheet.title)
         volunteers.append(worksheet)
     else:
-        logging.debug("Results sheet")
+        logging.debug("Results sheet: %r", worksheet.title)
         results.append(worksheet)
 
-logging.info("Loading volunteers")
-# Wrangle the worksheets
+logging.debug("Loading volunteers")
 volunteers = load_volunteers(volunteers)
-logging.info("Loading results")
+logging.debug("Loading results")
 race_results = load_results(results)
+
+files_written = 0
 
 # Process the event volunteers
 volunteers = pd.DataFrame({"volunteers": volunteers})
 volunteers.to_csv(DATA_DIR + "/" + "volunteers.csv", index=True)
-logging.info("Processing volunteers")
+files_written += 1
 
 # Wrangle each of the race data sets
 for race in race_results:
@@ -68,6 +74,8 @@ for race in race_results:
     # sort explicit to keep regenerated output byte-identical.
     meta = pd.DataFrame({"meta": meta}).sort_index()
     meta.to_csv(DATA_DIR + "/" + race_name + ".meta.csv", index=True)
+    files_written += 3
 
-
-logging.info("Finished")
+logging.info(f"Wrote {files_written} files to {DATA_DIR}")
+step.done()
+exit_if_errors()

@@ -81,9 +81,24 @@ and the test suite:
 uv run pytest
 ```
 
+To run ruff and ty automatically on every commit, install the
+pre-commit hooks once per clone (works fine from git-bash or PowerShell).
+The test suite is not run locally on commit — it runs in CI:
+
+```powershell
+uv run pre-commit install
+```
+
 The integration tests work as-is: they copy the tracked 2026-27 event 1
 submissions into a scratch workbench under the user temp directory and run
 the pipeline there with `GENERATE_PDF=false`.
+
+The tools print a compact log as they run: step banners with timings,
+per-file counts, and any problems found. `WARNING` lines are data issues to
+chase (usually clubs that haven't submitted yet); `ERROR` means the tool
+itself failed and it exits non-zero. Set `LOG_LEVEL=DEBUG` (PowerShell:
+`$env:LOG_LEVEL = "DEBUG"; uv run python ./tools/process-results.py`) for
+per-record/per-file detail.
 
 ## PDFs
 

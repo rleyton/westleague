@@ -57,6 +57,11 @@ make lint       # ruff — curated F/E4/E7/E9/W6 rule set (configured in pyproje
 make typecheck  # ty — pre-existing diagnostics are baselined in ty-baseline.json
 ```
 
+**AI agents must always run the test suite (`uv run pytest`) before committing.**
+The pre-commit hooks intentionally run only ruff and ty (ruff+ty are the local
+fast gate); the suite runs in CI, but agents must not push a commit whose
+tests have not been run locally — "the hook will catch it" is not acceptable.
+
 Both run in CI (`test-quality` job) as hard gates, and both must be run
 before committing. The bar is **at least as good as it is now — new code is
 clean from day one**:
@@ -85,6 +90,8 @@ make            # full pipeline: ingest -> results -> standings
 make test       # test suite (deliberately NOT part of the default target)
 make lint       # ruff (linting)
 make typecheck  # ty (type checking; pre-existing diagnostics are baselined)
+make clean      # remove generated results for this config (results/provisional/<year>/<event> and teamStandings); refuses if they have uncommitted changes
+make hooks      # install the pre-commit hooks (ruff, ty run on every commit)
 make help       # list targets
 ```
 
@@ -205,10 +212,22 @@ When a new season starts (eg. 2027-28):
 2. Point `README.md` at the new season and add the archived season to `PREVIOUS_SEASONS.md` — a `## {year}` heading whose link text names the right season (a copy-paste trap we have hit before).
 3. Revisit the `.gitignore` workbook-tracking exception (currently `!data/2026-27/*/club-submissions/**/*.xlsx`, 2026-27 only): extend it to the new season or drop it, per the owner's decision.
 
+## Changelog
+
+`CHANGELOG.md` at the repository root summarises notable changes over time. It uses [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions — entries grouped under `Added` / `Changed` / `Fixed` / `Removed` — but this project does not tag releases, so sections are dated eras (newest first), not versions. Keep it current:
+
+- **Update it in the same change** that lands user- or maintainer-visible work — features, fixes, tooling/infrastructure, behaviour changes. Add or amend bullets under `## [Unreleased]`, one high-level line per change.
+- **Do not list** routine per-event results corrections, late club submissions or README housekeeping — the changelog is a high-level summary, not a commit digest. When in doubt, ask whether a reader of the changelog would care.
+- **Cut a new era section** when a natural boundary closes (e.g. a season starts or ends, or a significant engineering round lands): rename `## [Unreleased]` to `## [YYYY-MM] - <Title>` (or `## [YYYY-MM – YYYY-MM] - <Title>` for a multi-month era), keep sections newest first, and leave a fresh `## [Unreleased]` above the new section.
+- **Only committed work goes in** — never list uncommitted or unmerged branch work.
+- Trace every entry back to the git history, keep entries high level, and use British English.
+
 ## Important Notes
 
+- `uv run pre-commit install` (or `make hooks`) installs the pre-commit hooks: ruff and ty run on every commit, using the exact versions in `uv.lock` (the pytest suite runs in CI, not on every commit). Skip a hook for one commit with `SKIP=ruff git commit ...` (or `SKIP=ty`, `SKIP=all`). This is not enforced on fresh clones until you run the install once.
 - Never commit directly to `main` — all work (including agent work) goes on a feature branch (e.g. `tidy/dec2027-entry-point`, `upgrade/dec2026-toolchain`) and reaches `main` via a pull request
 - Python 3.14 is required — provisioned by uv: `uv sync` uses a suitable 3.14 it finds (pyenv/Homebrew) or downloads a managed CPython 3.14; pyenv is optional
+- The pipeline prints a compact log: step banners with timings, counts, and `WARNING`s for data issues (missing/extra/mismatched submissions — chase the clubs, then re-run). `ERROR` means the tool itself failed and it exits non-zero, so `make` stops. `LOG_LEVEL=DEBUG` shows per-record/per-file detail (default `INFO`). Logging is configured once in `tools/src/utils_logging.py` (`init_logging()` at start-up) with data-quality findings as warnings and tool failures as errors — keep log lines terse, at the right level, and on the shared logger
 - The event workbook (`.xlsx`) is a local input at `data/{year}/{event}/club-submissions/event.xlsx`, alongside the club submission workbooks — no external credentials or network access needed
 - Submission workbooks (event.xlsx + club `<club number>.….xlsx` files under `club-submissions/`) are tracked in git for the **2026-27 season only** (narrow `.gitignore` exception — revisit the pattern when 2027-28 starts); non-workbook clutter (`.numbers`, large PDFs, `.DS_Store`) stays ignored
 - The `.env` file must be configured with `PROCESS_YEAR` and `PROCESS_EVENT` before running processing scripts; it is no longer tracked by git, so if it goes missing (e.g. after switching branches that still tracked it) recreate it with `cp .env.example .env`

@@ -3,6 +3,7 @@
 import logging
 from src.adapter_json import json_load
 from src.adapter_format import export_results, get_html
+from src.utils_logging import init_logging, Step, exit_if_errors
 from src.utils_consts import (
     GENDER_COMPETITION_MAP,
 )
@@ -21,13 +22,12 @@ from src.adapter_clubs import load_clubs
 import pandas as pd
 import numpy as np
 
-logging.basicConfig(level=logging.DEBUG)
+init_logging()
+step = Step("Build league standings", YEAR_RESULTS.rstrip("/"))
 
-# hard-coded to same location for now
 teams = load_clubs()
 genders = pd.read_csv(GENDERS, index_col="shortcode")
 
-logging.info(f"Processing year: {YEAR_RESULTS}")
 eventDirectories = fetch_events(dir=YEAR_RESULTS)
 
 events = {}
@@ -35,7 +35,7 @@ event_meta = {}
 # Load the club results from available events
 for event in eventDirectories:
     eventNumber = int(event.split("/")[-1:][0])
-    logging.info(f"Processing: {event}")
+    logging.debug(f"Loading results from {event}")
     events[eventNumber] = load_club_results(dir=event)
     event_meta[eventNumber] = json_load(filename=event + "/meta.json")
 
@@ -49,7 +49,7 @@ for ageCat in dict(sorted(events[baseEvent].items())):
         the_club_standings[ageCat] = {}
 
     for gender in GENDER_COMPETITION_MAP:
-        logging.info(f"Processing {ageCat}:{GENDER_COMPETITION_MAP[gender]}")
+        logging.debug(f"Processing {ageCat}/{gender}")
         raceResults = extract_race_results(
             allEvents=events,
             requiredAgeCat=ageCat,
@@ -71,8 +71,8 @@ for ageCat in dict(sorted(events[baseEvent].items())):
                     [totalClubParticipations, clubParticipations], axis=0
                 )
         else:
-            logging.info(
-                "Skipping OVERALL event for club participations, as combination of Senior and Masters"
+            logging.debug(
+                "Skipping OVERALL for club participations (combination of Senior and Masters)"
             )
 
         normalisedClubStandings = teamStandings.join(other=teams)
@@ -113,8 +113,7 @@ def lookup_club_position(
 
 
 club_table = {}
-for club_number, row in teams.iterrows():
-    club_name = row["Club name"]
+for club_number in teams.index:
     club_results = {}
     for ageCat in dict(sorted(events[baseEvent].items())):
         for gender in GENDER_COMPETITION_MAP:
@@ -128,9 +127,6 @@ for club_number, row in teams.iterrows():
             )
             if position is not None:
                 club_results[key] = int(position)
-                logging.info(
-                    f"{club_name} holds position {position} in {ageCat}:{gender}"
-                )
 
     if len(club_results) > 0:
         club_table[club_number] = club_results
@@ -223,6 +219,10 @@ filesDF.hide(axis="index").to_html(
 )
 
 
+competitions = sum(len(g) for g in the_club_standings.values())
 logging.info(
-    f"Finished processing year: {YEAR_RESULTS} - output to {YEAR_RESULTS_OUTPUT}"
+    f"Wrote standings for {competitions} competitions, club position summary "
+    f"and {len(breakouts)} breakouts to {YEAR_RESULTS_OUTPUT}"
 )
+step.done(f"{len(eventDirectories)} event(s), {competitions} competitions")
+exit_if_errors()

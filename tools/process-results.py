@@ -36,11 +36,14 @@ from src.utils_config import (
     GENDERS,
     RESULTS_DIR,
     GENERATE_PDF,
+    PDF_FOOTER_TIMESTAMP,
     year as event_year,
     event as event_number,
 )
+from src.utils_logging import init_logging, Step, exit_if_errors
 
-logging.basicConfig(level=logging.DEBUG)
+init_logging()
+step = Step("Process results", str(DATA_DIR))
 
 pathlib.Path(RESULTS_DIR).mkdir(parents=True, exist_ok=True)
 pathlib.Path(RESULTS_DIR + MARKDOWN_DIR).mkdir(parents=True, exist_ok=True)
@@ -50,6 +53,16 @@ pathlib.Path(RESULTS_DIR + PDF_DIR).mkdir(parents=True, exist_ok=True)
 
 teams = load_clubs()
 genders = pd.read_csv(GENDERS, index_col="shortcode")
+
+
+def club_label(clubs_df, club_number):
+    """'17 Calderglen Harriers' for log lines; falls back to the bare number."""
+    try:
+        name = clubs_df.loc[club_number, "Club name"]
+    except KeyError:
+        return str(club_number)
+    return f"{club_number} {name}"
+
 
 results = {}
 resultsHTML = {}
@@ -61,8 +74,6 @@ index = []
 eventTotalParticipants = 0
 totalGenderParticipants = {}
 pdfs = []
-
-logging.info(f"Processing: {DATA_DIR}")
 
 # for each race we have files for
 for race in sorted(fetch_races_from_dir(DATA_DIR)):
@@ -130,7 +141,11 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
         get_missing_clubs(results=results[race], submissions=clubSubmissions)
     )
     if len(raceMissingClubs) > 0:
-        logging.warning(f"Race submissions for {race}: {raceMissingClubs}")
+        club_list = ", ".join(f"{club_label(teams, n)}" for n in sorted(raceMissingClubs))
+        logging.warning(
+            f"Race {race}: no club submission received for: {club_list} "
+            f"(results recorded without club data)"
+        )
         missingClubs = missingClubs.union(raceMissingClubs)
 
     # Now we have a results DataFrame, so process the competition results
@@ -187,7 +202,9 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
                             "results": get_html(ageCatResultsPage),
                         }
                     )
-                    logging.info("Wrote: " + get_html(ageCatResultsPage))
+
+                    # index.html row is added here; the per-file write itself
+                    # is logged in export_results at DEBUG level
 
     # team results
     if teamResults[race] is not None:
@@ -239,13 +256,10 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
                         "results": get_html(resultPages),
                     }
                 )
-                logging.info("Wrote: " + get_html(resultPages))
     else:
         raise Exception(
             f"Unexpectedly no merged results for team results in race {race}"
         )
-
-logging.info(f"Finished processing: {DATA_DIR}")
 
 # TODO: This all needs refactoring/tidying up
 json_write(
@@ -332,9 +346,6 @@ indexDF.hide(axis="index").to_html(
     table_uuid="index",
 )
 
-datestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-
-
 summary = f"""
 <h1>Summary</h1>
 <p>Combined results PDF. Please see <a href="https://westleague.org.uk">westleague.org.uk</a></p>
@@ -356,7 +367,10 @@ summary = f"""
 <li>Volunteers
 </ul>
 <p>
-<h1>Last updated</h1>
+"""
+if PDF_FOOTER_TIMESTAMP:
+    datestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    summary += f"""<h1>Last updated</h1>
 <p>This file was last updated at: {datestamp}</p>
 """
 if GENERATE_PDF:
@@ -364,5 +378,10 @@ if GENERATE_PDF:
         pdf_list=pdfs, target=RESULTS_DIR + PDF_DIR + "/RESULTS.pdf", summary=summary
     )
 
-
-logging.info("Finished")
+logging.info(
+    f"Result artefacts in {RESULTS_DIR}: per-race event/agecat/team results "
+    f"(csv, markdown, html), index.html, meta.json, missingTeamSubmissions.*, "
+    f"volunteers.*" + (", PDFs" if GENERATE_PDF else "")
+)
+step.done(f"{len(results)} races")
+exit_if_errors()

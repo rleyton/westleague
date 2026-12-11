@@ -1,4 +1,5 @@
 import datetime
+import logging
 import pdfkit
 import tempfile
 from pypdf import PdfWriter, PdfReader
@@ -66,6 +67,7 @@ def generate_pdf(ageCat, gender, resultshtml, teamhtml, prefix=None):
     with open(output_file, "wb") as f:
         writer.write(f)
 
+    logging.debug("wrote %s", output_file)
     return output_file
 
 
@@ -87,6 +89,7 @@ def generate_single_pdf(filename, html, summary=None):
     with open(output_file, "wb") as f:
         writer.write(f)
 
+    logging.debug("wrote %s", output_file)
     return output_file
 
 
@@ -106,3 +109,5 @@ def combined_pdf(pdf_list, summary, target):
 
     with open(target, "wb") as f:
         writer.write(f)
+
+    logging.debug("wrote %s", target)

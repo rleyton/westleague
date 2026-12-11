@@ -519,7 +519,7 @@ class TestMergeRunners:
             })
         }
 
-        with caplog.at_level(logging.ERROR):
+        with caplog.at_level(logging.WARNING):
             result = merge_runners(
                 results=results,
                 clubSubmissions=club_submissions,

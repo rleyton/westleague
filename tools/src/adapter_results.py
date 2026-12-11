@@ -160,7 +160,7 @@ def merge_runners(results=None, clubSubmissions=None, race: str | None = None):
                             results.at[i, col] = newValue
 
                 except KeyError:
-                    logging.error(
+                    logging.warning(
                         f"Insufficient names for club {clubnum} in race {race}"
                     )
                     results.at[i, col] = "Unknown: {clubname}".format(
@@ -168,7 +168,7 @@ def merge_runners(results=None, clubSubmissions=None, race: str | None = None):
                     )
 
                 if genderMismatch is True:
-                    logging.error(
+                    logging.warning(
                         f"Race {race}: Mismatched gender for club {row['Club name']} at gendered result position {rowCount+1}, club submission position {clubPosition+1}, Name: {results.at[i,'Name']}. Results gender: {results.at[i,'gender']}, Submitted: {results.at[i,'Gender']}"
                     )
 
@@ -182,8 +182,8 @@ def merge_runners(results=None, clubSubmissions=None, race: str | None = None):
     for club in clubSubmissions:
         lastPosition = get_club_position(clubnum=club)
         if len(clubSubmissions[club]) > lastPosition:
-            logging.error(
-                f"Race {race}: Club number: {club} has too many submissions - position recording issue?"
+            logging.warning(
+                f"Race {race}: club number {club} has too many submissions - position recording issue?"
             )
 
     return results
@@ -201,7 +201,7 @@ def get_missing_clubs(results=None, submissions=None):
                     missingClubs.add(missingResult)
             return missingClubs
         except KeyError as e:
-            logging.error(f"No club submissions received yet? {e}")
+            logging.error(f"No club submissions received yet: {e}")
             return []
     else:
         return None
