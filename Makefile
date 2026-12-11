@@ -7,6 +7,7 @@
 #   make test     # run the test suite
 #   make lint | typecheck   # ruff linting / ty type checking
 #   make ingest | results | standings   # individual steps
+#   make fetch  # fetch new club submissions from the website (ARGS="--dry-run")
 #   make clean    # remove generated results for this .env configuration
 #   make hooks    # install the pre-commit hooks (ruff, ty)
 #
@@ -25,6 +26,13 @@ process: ingest results standings
 ingest: check-env
 	@$(PY) ./tools/event-to-csv.py
 	@$(PY) ./tools/club-submissions-to-csv.py
+
+# Fetch new club Submission workbooks from the website (rsync over SSH; reads
+# the upload log + form userdata). Defaults to uploads since the last run —
+# pass --since to backfill, --dry-run to preview, --help for all flags:
+#   make fetch ARGS="--dry-run"   make fetch ARGS="--since 2026-11-01"
+fetch:
+	$(PY) ./tools/fetch-submissions.py $(ARGS)
 
 # Merge timing data, finish places and club submissions into event results.
 results: check-env
@@ -108,6 +116,7 @@ help:
 	@echo "  make ingest     event workbook + club submissions -> CSVs"
 	@echo "  make results    merge -> event results"
 	@echo "  make standings  aggregate -> league standings"
+	@echo "  make fetch      fetch new club submissions from the website (ARGS=...)"
 	@echo "  make clean      remove generated results for this configuration"
 	@echo "  make hooks      install the pre-commit hooks (ruff, ty)"
 	@echo "  make test       run the test suite"
@@ -116,7 +125,7 @@ help:
 	@echo ""
 	@echo "Driven by .env (PROCESS_YEAR, PROCESS_EVENT); see .env.example."
 
-.PHONY: process ingest results standings clean test lint typecheck check-env help hooks
+.PHONY: process ingest results standings fetch clean test lint typecheck check-env help hooks
 
 # The pipeline steps have a strict order; never run them in parallel.
 .NOTPARALLEL:

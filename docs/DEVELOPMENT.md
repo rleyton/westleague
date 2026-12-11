@@ -40,6 +40,9 @@ results/provisional/<season>/teamStandings/   league tables
 
 - `tools/` holds the entry-point scripts; the logic lives in `tools/src/`
   (`adapter_*.py` per concern, `utils_*.py` for config, logging and helpers).
+- Submissions arrive via the league website's upload form; `tools/fetch-submissions.py`
+  pulls new ones from the server into `club-submissions/` (see `tools/README.md`);
+  reviewing, committing and pushing is still a human step.
 - `make` runs the four steps in order (`make help` lists everything).
 - Everything is driven by one `.env` file — see [Configuration](#configuration).
 - Outputs are deterministic: re-running on unchanged inputs produces
