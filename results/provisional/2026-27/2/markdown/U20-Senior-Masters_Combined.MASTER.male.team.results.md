@@ -1,0 +1,15 @@
+|   position | Club name             |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                                    |
+|-----------:|:----------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|:-------------------------------------------|
+|          1 | Bellahouston RR       |      3 | M        | 1,5,11              |           17 |               0 |            17 |                3 | https://www.bellahoustonroadrunners.co.uk/ |
+|          2 | Cambuslang Harriers   |      6 | M        | 4,12,17             |           33 |               0 |            33 |                3 | https://cambuslangharriers.org/            |
+|          3 | Bellahouston Harriers |      8 | M        | 6,9,22              |           37 |               0 |            37 |                6 | http://www.bellahoustonharriers.co.uk/     |
+|          4 | East Kilbride AC      |      1 | M        | 2,16,24             |           42 |               0 |            42 |                3 | http://www.ekac.org.uk/                    |
+|          5 | Westerlands CCC       |      5 | M        | 7,21,29             |           57 |               0 |            57 |                4 | https://westerlandsccc.co.uk/              |
+|          6 | Inverclyde AC         |      4 | M        | 8,10                |           18 |              43 |            61 |                2 | https://www.inverclydeac.org/              |
+|          7 | Troon Tortoises       |     53 | M        | 19,23,32            |           74 |               0 |            74 |                3 | http://troontortoises.co.uk                |
+|          8 | Ayr Seaforth AC       |     14 | M        | 3                   |            3 |              86 |            89 |                1 | https://www.ayrseaforth.co.uk/             |
+|          9 | Springburn Harriers   |     48 | M        | 15,31               |           46 |              43 |            89 |                2 | https://www.springburnharriers.co.uk/      |
+|         10 | Newton Road Runners   |     42 | M        | 20,28               |           48 |              43 |            91 |                2 | https://www.newton-roadrunners.com/        |
+|         11 | Shettleston Harriers  |     10 | M        | 18,33               |           51 |              43 |            94 |                2 | http://shettlestonharriers.org.uk/         |
+|         12 | Helensburgh AAC       |     32 | M        | 13                  |           13 |              86 |            99 |                1 | https://www.helensburghaac.com/            |
+|         13 | Irvine RC             |     33 | M        | 14                  |           14 |              86 |           100 |                1 | https://www.irvinerunningclub.co.uk/       |
