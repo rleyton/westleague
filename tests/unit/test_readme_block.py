@@ -36,7 +36,7 @@ README_FIXTURE = """# Results
   * [See list of teams missing](./results/provisional/2026-27/1/missingTeamSubmissions.csv) as of that time
   * Hosted by [Kilbarchan AAC](https://kilbarchanaac.org.uk/)
   * [Attendance: 358](./results/provisional/2026-27/1/meta.json)
-  * [Thanks to the volunteers](./results/provisional/2026-27/1/html/volunteers.html)
+  * [Thanks to the volunteers](./results/provisional/2026-27/1/markdown/volunteers.md)
   * Data variations: [CSV](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/1), [markdown](https://github.com/rleyton/westleague/tree/main/results/provisional/2026-27/1/markdown/)
 
 #### Event #2 (Future event)
@@ -130,7 +130,7 @@ class TestConversion:
         assert "**10pm, 11th January**" in block
         assert "[Attendance: 412](./results/provisional/2026-27/2/meta.json)" in block
         assert "./results/provisional/2026-27/2/missingTeamSubmissions.csv" in block
-        assert "./results/provisional/2026-27/2/html/volunteers.html" in block
+        assert "./results/provisional/2026-27/2/markdown/volunteers.md" in block
         assert "tree/main/results/provisional/2026-27/2)" in block
 
     def test_future_reference_link_is_consumed(self):

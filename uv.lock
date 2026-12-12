@@ -450,18 +450,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pretty-html-table"
-version = "0.9.16"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pandas" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/d5/cf/99ae7225dcd8ab44f80778fd4a1ef024f1535cad520df7b852a84fd0962a/pretty_html_table-0.9.16.tar.gz", hash = "sha256:c0de765ca9fd59cafc6912425eff3a4eff34607b96dddf9edf419718b77f9ae3", size = 7223, upload-time = "2022-04-25T12:41:49.526Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/02/19aea187d23304260b028554b155232cddc9fb94839f50854dbbafb2b86b/pretty_html_table-0.9.16-py3-none-any.whl", hash = "sha256:095e1ac72da0561905a904f23e6116a2072f943388087205ae1c3524902bb3b4", size = 6798, upload-time = "2022-04-25T12:41:48.101Z" },
-]
-
-[[package]]
 name = "pycodestyle"
 version = "2.15.0"
 source = { registry = "https://pypi.org/simple" }
@@ -729,7 +717,6 @@ dependencies = [
     { name = "openpyxl" },
     { name = "pandas" },
     { name = "pdfkit" },
-    { name = "pretty-html-table" },
     { name = "pypdf" },
     { name = "python-dotenv" },
     { name = "tabulate" },
@@ -754,7 +741,6 @@ requires-dist = [
     { name = "openpyxl" },
     { name = "pandas", specifier = ">=2.3,<3" },
     { name = "pdfkit" },
-    { name = "pretty-html-table" },
     { name = "pypdf" },
     { name = "python-dotenv" },
     { name = "tabulate" },

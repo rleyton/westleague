@@ -19,6 +19,9 @@ def get_options(header):
         "margin-bottom": "0.9in",
         "margin-left": "0.9in",
         "encoding": "UTF-8",
+        # Render with print CSS so tables shrink to page width instead of
+        # clipping at the simulated screen width.
+        "print-media-type": True,
         "header-center": f"{header}",
         "footer-center": footer,
         "custom-header": [("Accept-Encoding", "gzip")],

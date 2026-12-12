@@ -256,7 +256,7 @@ def render_block(
     block.extend(
         [
             f"  * [Attendance: {attendance}](./results/provisional/{season}/{event}/meta.json)",
-            f"  * [Thanks to the volunteers](./results/provisional/{season}/{event}/html/volunteers.html)",
+            f"  * [Thanks to the volunteers](./results/provisional/{season}/{event}/markdown/volunteers.md)",
             f"  * Data variations: [CSV]({GITHUB_TREE}/{season}/{event}), [markdown]({GITHUB_TREE}/{season}/{event}/markdown/)",
         ]
     )

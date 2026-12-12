@@ -1,8 +1,15 @@
 #!env python
 
 import logging
+import pathlib
 from src.adapter_json import json_load
 from src.adapter_format import export_results, get_html
+from src.adapter_html import render_page, render_table
+from src.adapter_index import (
+    build_standings_sections,
+    render_index_html,
+    render_index_markdown,
+)
 from src.utils_logging import init_logging, Step, exit_if_errors
 from src.utils_consts import (
     GENDER_COMPETITION_MAP,
@@ -11,7 +18,9 @@ from src.utils_config import (
     GENDERS,
     YEAR_RESULTS,
     YEAR_RESULTS_OUTPUT,
+    year as event_year,
 )
+from src.utils_consts import HTML_DIR, MARKDOWN_DIR
 from src.utils_functions import fetch_events
 from src.adapter_team_results import (
     load_club_results,
@@ -151,28 +160,21 @@ display_order = [
     "OVERALL:F",
 ]
 club_table_DF = (
-    (
-        pd.DataFrame.from_dict(club_table, orient="index")
-        .join(other=teams)[display_order]
-        .replace(np.nan, "n/a")
-    )
+    pd.DataFrame.from_dict(club_table, orient="index")
+    .join(other=teams)[display_order]
     .sort_index()
-    .style.format(precision=0)
 )
-pd.set_option("styler.format.precision", 0)
-club_table_DF.to_html(
-    f"{YEAR_RESULTS_OUTPUT}/html/club_position_summary.html",
-    index=True,
-    index_names=False,
-    render_links=True,
-    escape=False,
-    table_uuid="club_position_summary",
+pathlib.Path(
+    f"{YEAR_RESULTS_OUTPUT}/html/club_position_summary.html"
+).write_text(
+    render_page(
+        title="Club position summary",
+        body=render_table(
+            club_table_DF, index=True, index_label="Club", na_value="n/a"
+        ),
+    ),
+    encoding="utf-8",
 )
-
-
-# Render a basic HTML index
-def make_clickable(val):
-    return f'<a target="_blank" href="{val}">{val}</a>'
 
 
 # summaries
@@ -199,23 +201,57 @@ breakouts = {
     .sum()
     .drop(columns="club"),
 }
-for breakout in breakouts:
-    breakouts[breakout].style.format({"results": make_clickable}).to_html(
-        f"{YEAR_RESULTS_OUTPUT}/html/{breakout}.html",
-        table_uuid=breakout,
+breakout_titles = {
+    "by_club": "Participation by club",
+    "by_gender": "Participation by gender",
+    "by_competition": "Participation by competition",
+    "by_competition_gender": "Participation by competition and gender",
+}
+for breakout, breakout_df in breakouts.items():
+    is_club = breakout == "by_club"
+    pathlib.Path(f"{YEAR_RESULTS_OUTPUT}/html/{breakout}.html").write_text(
+        render_page(
+            title=breakout_titles[breakout],
+            body=render_table(
+                breakout_df,
+                index=is_club,
+                index_label="Club" if is_club else None,
+            ),
+        ),
+        encoding="utf-8",
     )
 
 
-filesDF = pd.DataFrame(theFiles)
-filesDF = filesDF.style.format({"results": make_clickable})
-
-filesDF.hide(axis="index").to_html(
-    f"{YEAR_RESULTS_OUTPUT}/html/index.html",
-    index=False,
-    index_names=False,
-    render_links=True,
-    escape=False,
-    table_uuid="index",
+# League standings index: HTML for the site, markdown for GitHub
+summary_files = [
+    "club_position_summary.html",
+    "by_club.html",
+    "by_gender.html",
+    "by_competition.html",
+    "by_competition_gender.html",
+]
+index_sections = build_standings_sections(theFiles, summary_files)
+index_title = f"League standings — {event_year}"
+index_lede = (
+    f"Team standings for the {event_year} season, by competition and gender, "
+    "plus club and participation summaries."
+)
+index_site_url = (
+    f"https://results.westleague.org.uk/results/provisional/"
+    f"{event_year}/teamStandings/html/"
+)
+pathlib.Path(YEAR_RESULTS_OUTPUT + HTML_DIR + "/index.html").write_text(
+    render_index_html(title=index_title, lede=index_lede, sections=index_sections),
+    encoding="utf-8",
+)
+pathlib.Path(YEAR_RESULTS_OUTPUT + MARKDOWN_DIR + "/index.md").write_text(
+    render_index_markdown(
+        title=index_title,
+        lede=index_lede,
+        sections=index_sections,
+        site_url=index_site_url,
+    ),
+    encoding="utf-8",
 )
 
 

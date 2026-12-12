@@ -27,6 +27,11 @@ from src.adapter_positions import adjust_positions, process_final_results
 from src.adapter_points import calculate_competition_points
 from src.adapter_json import json_write
 from src.adapter_format import export_results, get_html
+from src.adapter_index import (
+    build_event_sections,
+    render_index_html,
+    render_index_markdown,
+)
 from src.adapter_clubs import load_clubs
 import pandas as pd
 import pathlib
@@ -328,22 +333,28 @@ if GENERATE_PDF:
         ),
     )
 
-# Render a basic HTML index
+# Render the results index (HTML for the site, markdown for GitHub)
 
-
-def make_clickable(val):
-    return f'<a target="_blank" href="{val}">{val}</a>'
-
-
-indexDF = pd.DataFrame(index)
-indexDF = indexDF.style.format({"results": make_clickable})
-
-indexDF.hide(axis="index").to_html(
-    RESULTS_DIR + HTML_DIR + "/" + "index.html",
-    index=False,
-    render_links=True,
-    escape=False,
-    table_uuid="index",
+index_sections = build_event_sections(index)
+index_title = f"Event #{event_number} results — {event_year}"
+index_lede = (
+    f"All results for Event #{event_number} of the {event_year} season, "
+    "by race, age category and competition."
+)
+index_site_url = (
+    f"https://results.westleague.org.uk/results/provisional/"
+    f"{event_year}/{event_number}/html/"
+)
+pathlib.Path(RESULTS_DIR + HTML_DIR + "/index.html").write_text(
+    render_index_html(title=index_title, lede=index_lede, sections=index_sections),
+    encoding="utf-8",
+)
+pathlib.Path(RESULTS_DIR + MARKDOWN_DIR + "/index.md").write_text(
+    render_index_markdown(
+        title=index_title, lede=index_lede, sections=index_sections,
+        site_url=index_site_url,
+    ),
+    encoding="utf-8",
 )
 
 summary = f"""
