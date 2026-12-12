@@ -1,5 +1,12 @@
 # Alternative plan: README rewrite, tools/README rewrite and documentation health pass
 
+> **Archived 2026-12-12 — superseded.** This plan was merged into
+> `DEC2026-README-REWRITE_PLAN.md` (same directory) and executed from there;
+> the statuses below describe the plan as first written, before the owner
+> decisions and the merge. Its author's investigation findings (the CI
+> renderer contract, the Liquid-hazard grep, the standings-index and stray
+> workbook checks) were adopted.
+
 **Round:** December 2026
 **Status:** Proposed — awaiting owner decisions (see "Open questions"). Companion/alternative to `DEC2026-README-REWRITE_PLAN.md`; the owner should pick one (or a merge) before any execution begins.
 **Author:** separate working stream (produced read-only against the repo on 2026-12-12; no other files were read beyond these docs — see Notes).

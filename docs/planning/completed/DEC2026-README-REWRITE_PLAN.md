@@ -56,10 +56,14 @@ AI-tooling document, and completes a documentation health audit.
    "same directory" references accurate). `DEC2026-COVERAGE-PR-COMMENT.md`
    already carries a "deferred" status line — leave in place.
 6. **AGENTS.md slimming:** deferred — separate round.
-7. **Link style:** relative Markdown links throughout, including audience-1
-   links — GitHub resolves them correctly both on the repo view and during
-   Pages generation (owner decision; supersedes the ALT plan's absolute-URL
-   recommendation).
+7. **Link style:** Markdown links throughout, relative for repo navigation —
+   GitHub resolves them correctly both on the repo view and during Pages
+   generation (owner decision; supersedes the ALT plan's absolute-URL
+   recommendation). *Refined after review (2026-12-12):* links to the
+   published `.html` pages (the league standings) are absolute
+   `results.westleague.org.uk` URLs, so they render as pages on the GitHub
+   blob view too — consistent with the CI-owned event-block title links,
+   which must be absolute anyway.
 8. **Two plans:** merged into this one; the ALT plan is archived.
 
 ## Hard constraints (verified 2026-12-12)
@@ -124,48 +128,50 @@ language in `GLOSSARY.md`. Everything else signposts.
 
 ### Phase 1: Rewrite `README.md` (public front door)
 
-- [ ] Title + one-line description.
-- [ ] **Latest results** — `### 2026-27` with the CI-maintained event blocks
+- [x] Title + one-line description.
+- [x] **Latest results** — `### 2026-27` with the CI-maintained event blocks
       preserved (byte-compatible; verified by renderer re-run).
-- [ ] **Processing notes** — kept (Sunday processing, provisional caveat,
+- [x] **Processing notes** — kept (Sunday processing, provisional caveat,
       contact).
-- [ ] **League standings** — link to
+- [x] **League standings** — link to
       `./results/provisional/2026-27/teamStandings/html/index.html` with the
       provisional caveat.
-- [ ] **Submitting results** — signpost to the league website + "where do we
+- [x] **Submitting results** — signpost to the league website + "where do we
       stand?" standings link.
-- [ ] **How results work** — ~5 lines, pointer to `docs/RESULTS-EXPLAINED.md`
+- [x] **How results work** — ~5 lines, pointer to `docs/RESULTS-EXPLAINED.md`
       and the league website points page.
-- [ ] **Previous seasons** — `PREVIOUS_SEASONS.md` pointer (unchanged).
-- [ ] **Want to help?** — process an event → PROCESSING guide; change the
+- [x] **Previous seasons** — `PREVIOUS_SEASONS.md` pointer (unchanged).
+- [x] **Want to help?** — process an event → PROCESSING guide; change the
       tooling → DEVELOPMENT.md (+ USING-AI-TOOLING.md).
-- [ ] **Reference data / See also** — kept, compressed.
-- [ ] Relative Markdown links throughout (owner decision 7).
+- [x] **Reference data / See also** — kept, compressed.
+- [x] Markdown links throughout (owner decision 7, as refined: relative for
+      repo navigation; absolute `results.westleague.org.uk` URLs for the
+      published `.html` pages so they render on the GitHub blob view too).
 
 ### Phase 2: New `docs/RESULTS-EXPLAINED.md`
 
-- [ ] The pipeline in a few sentences + diagram (as DEVELOPMENT.md uses).
-- [ ] What "provisional" means; who to contact for corrections.
-- [ ] Filename grammar moved from README, including the 2026-27 age-group
+- [x] The pipeline in a few sentences + diagram (as DEVELOPMENT.md uses).
+- [x] What "provisional" means; who to contact for corrections.
+- [x] Filename grammar moved from README, including the 2026-27 age-group
       change note and the `A` gender code.
-- [ ] Result-file types explained (`missingTeamSubmissions`, `volunteers`,
+- [x] Result-file types explained (`missingTeamSubmissions`, `volunteers`,
       `agecat`/`team`/`event` results).
-- [ ] Points in one sentence + league website link; standings section.
-- [ ] Reciprocal links: README ↔ this doc; link from PROCESSING guide.
+- [x] Points in one sentence + league website link; standings section.
+- [x] Reciprocal links: README ↔ this doc; link from PROCESSING guide.
 
 ### Phase 3: Rewrite `tools/README.md` (pure tool reference)
 
-- [ ] Two-line intro + pointers (PROCESSING guide; DEVELOPMENT.md).
-- [ ] Tool table: every entry point — `event-to-csv.py`,
+- [x] Two-line intro + pointers (PROCESSING guide; DEVELOPMENT.md).
+- [x] Tool table: every entry point — `event-to-csv.py`,
       `club-submissions-to-csv.py`, `process-results.py`, `team-results.py`,
       `fetch-submissions.py`, `readme-event-block.py` — reads / writes /
       when to run. Warn that the four pipeline scripts have no `--help` and
       run immediately (observed trap).
-- [ ] Running the pipeline: `make`; the four manual commands; `.env`
+- [x] Running the pipeline: `make`; the four manual commands; `.env`
       pointer; uv prerequisite.
-- [ ] Automated in CI: short pointer paragraph (`results.yml`,
+- [x] Automated in CI: short pointer paragraph (`results.yml`,
       `ci-control.toml`); no duplication.
-- [ ] Remove "Coding apologies/TODO", "Still to do" (Datasette idea filed as
+- [x] Remove "Coding apologies/TODO", "Still to do" (Datasette idea filed as
       a `.scratch/` issue) and "Outline intent".
 
 ### Phase 4: New `docs/USING-AI-TOOLING.md`
@@ -174,60 +180,60 @@ Scoped as the **human companion** to AGENTS.md (which stays the authority
 for agents; this doc must not contradict it). Author with
 writing-for-agents discipline. Sections:
 
-- [ ] Who this is for; AGENTS.md is the authority for agents.
-- [ ] Golden rules a human must enforce when delegating: branch off `main`;
+- [x] Who this is for; AGENTS.md is the authority for agents.
+- [x] Golden rules a human must enforce when delegating: branch off `main`;
       `uv run pytest` before commit; ruff/ty gates; never `# noqa` to
       silence; never regenerate `ty-baseline.json` to absorb findings; never
       hand-edit generated files; determinism is a feature.
-- [ ] Repo-specific traps to brief an agent (and check in review): Jekyll
+- [x] Repo-specific traps to brief an agent (and check in review): Jekyll
       Liquid hazards; event-block idempotency; sorted file listings; the
       `--help` probe trap (PDF footer re-stamp); untracked `.env`;
       submissions tracked for 2026-27 only; CHANGELOG discipline.
-- [ ] How to review agent work: read the diff, not the prose; run the suite;
+- [x] How to review agent work: read the diff, not the prose; run the suite;
       the CHANGELOG must gain an entry if anything user-visible changed;
       merging the PR *is* the release.
-- [ ] What never to delegate silently: merging, `ci-control.toml`,
+- [x] What never to delegate silently: merging, `ci-control.toml`,
       `.gitignore` workbook exceptions, season archiving,
       `data/adjustments/` judgement calls.
-- [ ] When an agent goes wrong: revert, re-open; feed systemic failure modes
+- [x] When an agent goes wrong: revert, re-open; feed systemic failure modes
       back into AGENTS.md or GLOSSARY.md.
-- [ ] Cross-linked from DEVELOPMENT.md and README.md.
+- [x] Cross-linked from DEVELOPMENT.md and README.md.
 
 ### Phase 5: Documentation health pass
 
-- [ ] **DEVELOPMENT.md:** add the "Reading the pipeline output" section
+- [x] **DEVELOPMENT.md:** add the "Reading the pipeline output" section
       (transcript moved from tools/README.md); add a Publishing section
       (folded from README technical notes); extend "Where to next" with
       RESULTS-EXPLAINED.md and USING-AI-TOOLING.md; record the canonical-homes
       rule. No separate `docs/README.md` index (one home per fact).
-- [ ] **`docs/adr/README.md` stub** stating the convention (numbered files,
+- [x] **`docs/adr/README.md` stub** stating the convention (numbered files,
       status header); no retroactive ADRs.
-- [ ] Move the three `DEC2026-WEB-UPLOAD-RESEARCH-*` docs to `completed/`.
-- [ ] Delete the stray root `2026-27 WDL Event 1 - Paisley.xlsx` (verified
+- [x] Move the three `DEC2026-WEB-UPLOAD-RESEARCH-*` docs to `completed/`.
+- [x] Delete the stray root `2026-27 WDL Event 1 - Paisley.xlsx` (verified
       byte-identical to the tracked `data/2026-27/1/club-submissions/event.xlsx`).
-- [ ] File follow-up issues in `.scratch/`: pipeline scripts ignore
+- [x] File follow-up issues in `.scratch/`: pipeline scripts ignore
       `--help` and run (guard suggestion); optional CI link-check (lychee).
-- [ ] `reference/wordpress/` (~500 MB, git-ignored): leave as-is; one line
+- [x] `reference/wordpress/` (~500 MB, git-ignored): leave as-is; one line
       in DEVELOPMENT.md.
-- [ ] Spot-check PREVIOUS_SEASONS.md archive links resolve.
-- [ ] Update cross-references to moved content (DEVELOPMENT.md table row
+- [x] Spot-check PREVIOUS_SEASONS.md archive links resolve.
+- [x] Update cross-references to moved content (DEVELOPMENT.md table row
       pointing at README "technical notes"; anything linking the research
       docs).
-- [ ] CHANGELOG entry under `## [Unreleased]`.
+- [x] CHANGELOG entry under `## [Unreleased]`.
 
 ### Phase 6: Verification and close-out
 
-- [ ] The Liquid-digraph `git grep` (double-brace / tag-pair / dollar-brace
+- [x] The Liquid-digraph `git grep` (double-brace / tag-pair / dollar-brace
       sequences — see Hard constraint 2) returns nothing across committed
       `.md` files.
-- [ ] Renderer idempotency: `uv run python ./tools/readme-event-block.py
+- [x] Renderer idempotency: `uv run python ./tools/readme-event-block.py
       --season 2026-27 --event 1 --processed-at "10pm, 3rd November"` reports
       "already up to date" and `git diff --exit-code README.md` passes.
-- [ ] Every internal link in changed files resolves (scripted sweep);
+- [x] Every internal link in changed files resolves (scripted sweep);
       relative links work on both GitHub and Pages by construction.
-- [ ] `uv run pytest`, `make lint`, `make typecheck` all green.
-- [ ] This plan moved to `docs/planning/completed/`; cross-references updated.
-- [ ] PR opened; owner merges.
+- [x] `uv run pytest`, `make lint`, `make typecheck` all green.
+- [x] This plan moved to `docs/planning/completed/`; cross-references updated.
+- [x] PR opened; owner merges.
 
 ## Progress tracking
 
@@ -251,11 +257,11 @@ writing-for-agents discipline. Sections:
 
 ## Completion criteria
 
-- [ ] `README.md` rewritten for audiences 1–3; standings linked; event blocks
+- [x] `README.md` rewritten for audiences 1–3; standings linked; event blocks
       byte-compatible with the CI renderer.
-- [ ] `docs/RESULTS-EXPLAINED.md` added; README explainer material relocated.
-- [ ] `tools/README.md` rewritten as a pure tool reference.
-- [ ] `docs/USING-AI-TOOLING.md` added and cross-linked.
-- [ ] Phase 5 health items done or filed as issues.
-- [ ] Phase 6 verification green; CHANGELOG updated; plan in `completed/`;
+- [x] `docs/RESULTS-EXPLAINED.md` added; README explainer material relocated.
+- [x] `tools/README.md` rewritten as a pure tool reference.
+- [x] `docs/USING-AI-TOOLING.md` added and cross-linked.
+- [x] Phase 5 health items done or filed as issues.
+- [x] Phase 6 verification green; CHANGELOG updated; plan in `completed/`;
       PR opened for owner review.

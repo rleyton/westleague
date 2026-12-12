@@ -39,7 +39,7 @@ provisional until all club submissions are received.
 
 ## League standings
 
-- [2026-27 league standings](./results/provisional/2026-27/teamStandings/html/index.html) —
+- [2026-27 league standings](https://results.westleague.org.uk/results/provisional/2026-27/teamStandings/html/index.html) —
   club placings across the season, by age category and gender
 - Standings are provisional until all club submissions are received; see the
   [league website's results and points page](https://westleague.org.uk/what-do-i-need-to-know/results-and-points-system/)
@@ -49,7 +49,7 @@ provisional until all club submissions are received.
 
 - Team managers/club captains, please see the [league website for details on submitting results](https://westleague.org.uk/results/submission/)
   - Note that this is event/weather/volunteer dependent. Please follow social media/news for cancellation notes.
-- Want to see where your club stands? [League standings](./results/provisional/2026-27/teamStandings/html/index.html)
+- Want to see where your club stands? [League standings](https://results.westleague.org.uk/results/provisional/2026-27/teamStandings/html/index.html)
 
 ## How results work
 
