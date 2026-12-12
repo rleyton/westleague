@@ -14,13 +14,15 @@ the per-season READMEs (`README.*.md`).
 
 ## [Unreleased]
 
-### Changed
-- Documentation restructured around its audiences: `README.md` is now the public front door (latest results, league standings link, submission signpost, short "how results work"), with the results explainer moved to a new `docs/RESULTS-EXPLAINED.md` and the publishing/CI notes folded into `docs/DEVELOPMENT.md`; `tools/README.md` is now a pure tool reference (stale TODO sections removed; the annotated run transcript moved to `docs/DEVELOPMENT.md`). Canonical homes for each fact are recorded in the developer guide.
-
 ### Added
+- Markdown twins for both results indexes (`markdown/index.md` next to each `index.html`), listing the same links with human-friendly labels, so the event and league-standings indexes render on GitHub like the per-page markdown tables; READMEs and guides now link generated artefacts at their markdown/CSV siblings (volunteers page, standings, indexes) instead of raw `.html` paths, and the CI-owned event block links the volunteers page as markdown.
 - `docs/USING-AI-TOOLING.md` — the human companion to `AGENTS.md`: golden rules to enforce when delegating to AI coding agents, repo-specific traps, how to review agent work, and what never to delegate silently.
 - `docs/adr/` convention stub (numbered ADRs, status headers) — the directory `docs/agents/domain.md` references.
 - `docs/DEVELOPMENT.md`: "Reading the pipeline output" (annotated transcript, INFO/WARNING/ERROR, the no-`--help` trap) and "Publishing results (GitHub Pages)" sections.
+
+### Changed
+- Generated results HTML rebuilt on one shared, self-contained renderer (`tools/src/adapter_html.py`; `pretty_html_table` and the `pandas.Styler` `to_html` paths are gone): proper doctype/head/title, inline CSS, no JavaScript or external assets, deterministic bytes, print/PDF-friendly output (CI PDFs now render with print media CSS so tables fit A4 portrait). Event and standings index pages are grouped by race/competition with human-readable link text; every page carries the league header/footer and a link back to the index; the 2026-27 provisional artefacts were regenerated with the new renderer.
+- Documentation restructured around its audiences: `README.md` is now the public front door (latest results, league standings link, submission signpost, short "how results work"), with the results explainer moved to a new `docs/RESULTS-EXPLAINED.md` and the publishing/CI notes folded into `docs/DEVELOPMENT.md`; `tools/README.md` is now a pure tool reference (stale TODO sections removed; the annotated run transcript moved to `docs/DEVELOPMENT.md`). Canonical homes for each fact are recorded in the developer guide.
 
 ## [2026-12-11] - Automated results and developer documentation
 

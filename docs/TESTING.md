@@ -222,7 +222,8 @@ The project currently has (December 2026 — check the CI run for the live numbe
 - adapter_places.py
 - adapter_points.py
 - adapter_positions.py
-- adapter_pretty_html.py
+- adapter_html.py
+- adapter_index.py
 - adapter_team.py
 - adapter_team_results.py
 - adapter_times.py

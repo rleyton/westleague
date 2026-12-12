@@ -83,7 +83,9 @@ winners. See
 [the league website](https://westleague.org.uk/what-do-i-need-to-know/results-and-points-system/)
 for the full scoring rules.
 
-- [Current season standings](https://results.westleague.org.uk/results/provisional/2026-27/teamStandings/html/index.html)
+- [Current season standings](../results/provisional/2026-27/teamStandings/markdown/index.md)
+  (GitHub-rendered; the styled pages live at
+  [results.westleague.org.uk](https://results.westleague.org.uk/results/provisional/2026-27/teamStandings/html/))
 
 ## Corrections
 
