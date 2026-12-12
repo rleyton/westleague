@@ -14,7 +14,8 @@ understand or change the code, see
 | [club-submissions-to-csv.py](club-submissions-to-csv.py) | Parses the club submission workbooks | `data/<season>/<event>/club-submissions/*.xlsx` | normalised CSVs in `data/<season>/<event>/club-parsed/` |
 | [process-results.py](process-results.py) | Merges timing with submissions, applies adjustments, calculates points | the CSVs above + `data/adjustments/<season>/<event>/` | `results/provisional/<season>/<event>/` (CSV, markdown, HTML, PDF) |
 | [team-results.py](team-results.py) | Aggregates the season's event results into league tables | `results/provisional/<season>/*/` | `results/provisional/<season>/teamStandings/` |
-| [fetch-submissions.py](fetch-submissions.py) | Pulls newly-uploaded club workbooks from the league website (rsync over SSH), matches each to a club and stages it under `club-submissions/`; never commits or pushes. Run directly or via `make fetch` (see the [guide's §3b](../docs/PROCESSING-A-NEW-EVENT.md#3-collect-the-submissions)) | the WordPress upload log + `data/reference/clubs.csv` | staged `<club>.<stem>.xlsx` files, `git add`ed |
+| [fetch-submissions.py](fetch-submissions.py) | Pulls newly-uploaded club workbooks from the league website (rsync over SSH), matches each to a club and stages it under `club-submissions/`; never commits or pushes. Club uploads carrying the `N - Club` dropdown userdata field are matched on that declared number; uploads from the Timing file submission page (`FETCH_SUBMISSIONS_EVENT_PAGE`, default 1376) are reported separately and staged as `event.xlsx` only with `--stage-event-file` (never overwrites). Run directly or via `make fetch` (see the [guide's §3b](../docs/PROCESSING-A-NEW-EVENT.md#3-collect-the-submissions)) | the WordPress upload log + `data/reference/clubs.csv` | staged `<club>.<stem>.xlsx` (+ optionally `event.xlsx`) files, `git add`ed |
+| [clubs-dropdown.py](clubs-dropdown.py) | Prints the club picklist for the WordPress submission form's dropdown (or the full `userdata` shortcode fragment with `--attribute`); validates `data/reference/clubs.csv` for characters the Iptanus uploader can't express | `data/reference/clubs.csv` | stdout |
 | [readme-event-block.py](readme-event-block.py) | Adds or updates the README's `#### Event #N` block for a processed event (idempotent); used by the CI results workflow, not usually run by hand | the event's `meta.json` and `*.meta.csv` | the `README.md` event block |
 
 The logic behind these entry points lives in `tools/src/` (`adapter_*.py`
@@ -22,7 +23,7 @@ per concern, `utils_*.py` for config, logging and helpers).
 
 > **Note:** the four pipeline scripts take no options and run immediately
 > against the event configured in `.env` — they do **not** support `--help`.
-> Only `fetch-submissions.py` and `readme-event-block.py` accept `--help`.
+> Only `fetch-submissions.py`, `readme-event-block.py` and `clubs-dropdown.py` accept `--help`.
 > Re-running the pipeline is safe but re-stamps PDF footers unless
 > `PDF_FOOTER_TIMESTAMP=false` is set in `.env`.
 

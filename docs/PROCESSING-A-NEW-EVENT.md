@@ -78,7 +78,9 @@ principle is the same, the mechanics are kinder now.)
     or by hand — the WordPress admin panel, the plugin's notification-email
     attachments, or SFTP (the pre-tool routes — still valid)
 - The event's `event.xlsx` — transcribed by a race-day volunteer from the
-  manual recording sheets; it reaches the repo out-of-band (usually by email)
+  manual recording sheets, then uploaded to the password-protected
+  [timing-file submission page](https://westleague.org.uk/results/timing-file-submission/)
+  (or, failing that, sent by email as before)
 - For PDF outputs only: a `wkhtmltopdf`-compatible executable
   ([PDFs](#pdfs))
 
@@ -369,9 +371,27 @@ known-good results. See [docs/TESTING.md](TESTING.md) for details.
 ## The event workbook (`event.xlsx`)
 
 The event workbook is transcribed by a race-day volunteer from the manual
-recording sheets. It is not submitted through the web form; it is handed over
-directly (usually by email) and committed by hand into
-`data/<season>/<event>/club-submissions/event.xlsx` — event 1's lives in
+recording sheets. It is **not** submitted through the public submission form;
+it goes through its own password-protected page — **Timing file submission**
+(`https://westleague.org.uk/results/timing-file-submission/`) — which accepts
+a single `.xlsx` and stores it on the web server (not in the repo). The page
+is not linked from the site navigation; the transcribers get the link and
+password directly from the league. An email attachment still works as a
+fallback.
+
+To collect it: either ask the league admin to grab it from wp-admin (**Uploaded
+Files**, Iptanus File Upload), fetch it over SSH/SFTP from
+`wp-content/uploads/wdl-results/1376/`, or let the tool do it —
+`fetch-submissions.py --stage-event-file` (optionally with `--dry-run` to see
+first) stages it as `data/<season>/<event>/club-submissions/event.xlsx`,
+never overwriting an existing file. `fetch-submissions.py` never treats it as
+a club submission; without `--stage-event-file` it is reported and left alone.
+Event 1's committed copy lives in
 [`data/2026-27/1/club-submissions/event.xlsx`](../data/2026-27/1/club-submissions/event.xlsx).
-It is rich in personal data and should not go anywhere near the public
-submission form; treat it as mail until committed.
+If the transcriber says they've uploaded but nothing shows up, check that
+folder first.
+
+Two cautions: the file becomes directly addressable by URL once uploaded
+(password gates the upload *form*, not the stored file), so don't reuse
+predictable filenames, and delete the server copy once it is committed to the
+repo. It is rich in personal data — treat it as mail until committed.

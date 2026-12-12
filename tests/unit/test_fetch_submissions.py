@@ -136,7 +136,7 @@ class TestLedger:
 class TestRowParsing:
     def test_plain_row(self):
         assert fs._parse_row("id1\t1720000000\tfile.xlsx\tACME\ta@b.c") == (
-            "id1", "1720000000", "file.xlsx", "ACME", "a@b.c")
+            "id1", "1720000000", "file.xlsx", "ACME", "a@b.c", 0)
 
     def test_tabs_inside_club_name_absorbed(self):
         row = fs._parse_row("id2\t1720000001\tf.xlsx\tGiffnock\tNorth\ta@b.c")
@@ -185,6 +185,7 @@ def _ns(tmp_path, **overrides):
         host=None, wp_root=None, remote_dir=None, php=None, wpcli=None,
         table_prefix=None, ledger=str(tmp_path / "ledger.json"),
         staging_dir=str(tmp_path / "staging"), target_root=str(tmp_path),
+        event_page=1376, event_remote="fake-remote/events", stage_event_file=False,
     )
     base.update(overrides)
     return argparse.Namespace(**base)
@@ -646,3 +647,106 @@ class TestAliasValidation:
             aliases = fs.load_aliases(path)
         assert aliases == {"bellahouston rr": 3}
         assert not any("alias" in r.message for r in caplog.records)
+
+
+class TestDropdownDeclaration:
+    def test_declared_club_number_wins(self, clubs):
+        m = fs.match_club(_club_upload(club_name="9 - Garscube Harriers"), clubs, {})
+        assert m.club_number == 9
+        assert m.method == "dropdown"
+        assert m.score == 0.99
+        assert m.verified is True
+
+    def test_declared_number_with_other_text_falls_back_to_fuzzy(self, clubs):
+        m = fs.match_club(_club_upload(club_name="99 - Garscube Harriers"), clubs, {})
+        assert m.club_number == 9  # 99 is not a known club; fuzzy match on the remainder
+        assert m.method != "dropdown"
+
+    def test_other_not_listed_is_not_declared(self, clubs):
+        m = fs.match_club(_club_upload(filename="???", club_name="Other - not listed"), clubs, {})
+        assert m.club_number is None
+
+
+class TestParseRowWithPageId:
+    def test_six_column_row(self):
+        row = fs._parse_row("u\t1800000000\tf.xlsx\tGarscube\tx@y.example\t470")
+        assert row == ("u", "1800000000", "f.xlsx", "Garscube", "x@y.example", 470)
+
+    def test_six_column_row_with_tab_in_club_name(self):
+        row = fs._parse_row("u\t1800000000\tf.xlsx\tGiffnock\tNorth\tg@y.example\t470")
+        assert row[3] == "Giffnock\tNorth"
+        assert row[4] == "g@y.example"
+        assert row[5] == 470
+
+    def test_five_column_legacy_row_gets_pageid_zero(self):
+        row = fs._parse_row("u\t1800000000\tf.xlsx\tGarscube\tg@y.example")
+        assert row[5] == 0
+
+
+TSV_WITH_EVENT = (
+    "upld010\t1800000000\tCalderglen-Harriers-Paisley.xlsx\t17 - Calderglen Harriers\tclub@example.org\t470\n"
+    "upld011\t1800000100\tWDL-2026-Strathaven.xlsx\t\t\t1376\n"
+)
+
+
+class TestEventUploadSeparation:
+    def _run(self, tmp_path, monkeypatch, argv_extra):
+        club_csv = tmp_path / "clubs.csv"
+        club_csv.write_text(CLUBS_CSV, encoding="utf-8")
+        monkeypatch.setattr(fs, "DEFAULT_CLUBS_CSV", club_csv)
+        fixture = {
+            "Calderglen-Harriers-Paisley.xlsx": b"xlsx-club",
+            "WDL-2026-Strathaven.xlsx": b"xlsx-event",
+        }
+
+        def fake_run(argv, **kwargs):
+            if argv[0] == "ssh":
+                return subprocess.CompletedProcess(argv, 0, stdout=TSV_WITH_EVENT, stderr="")
+            if argv[0] == "rsync":
+                staging = Path(argv[-1])
+                for name, content in fixture.items():
+                    (staging / name).write_bytes(content)
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+            if argv[0] == "git":
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+            raise AssertionError(f"unexpected argv {argv}")
+
+        monkeypatch.setattr(fs, "_run", fake_run)
+        monkeypatch.setattr(fs, "dotenv_values", lambda *a, **k: {})
+        argv = [
+            "--season", "2026-27", "--event", "99",
+            "--since", "2027-01-01",
+            "--target-root", str(tmp_path),
+            "--staging-dir", str(tmp_path / "staging"),
+            "--ledger", str(tmp_path / "ledger.json"),
+            "--no-add",
+        ] + argv_extra
+        return fs.main(argv)
+
+    def test_timing_file_is_not_a_club_submission(self, tmp_path, monkeypatch, capsys):
+        code = self._run(tmp_path, monkeypatch, [])
+        assert code == 0  # timing-file upload does not count as unmatched
+        target = tmp_path / "data" / "2026-27" / "99" / "club-submissions"
+        assert [p.name for p in target.iterdir()] == ["17.Calderglen-Harriers-Paisley.xlsx"]
+        out = capsys.readouterr().out
+        assert "timing-file upload not staged" in out
+        ledger = json.loads((tmp_path / "ledger.json").read_text())
+        assert "upld011" in ledger["pending"]
+
+    def test_stage_event_file_flag_stages_as_event_xlsx(self, tmp_path, monkeypatch, capsys):
+        code = self._run(tmp_path, monkeypatch, ["--stage-event-file"])
+        assert code == 0
+        target = tmp_path / "data" / "2026-27" / "99" / "club-submissions"
+        assert (target / "event.xlsx").read_bytes() == b"xlsx-event"
+        assert (target / "17.Calderglen-Harriers-Paisley.xlsx").exists()
+        ledger = json.loads((tmp_path / "ledger.json").read_text())
+        assert ledger["processed"]["upld011"]["staged_as"].endswith("event.xlsx")
+
+    def test_stage_event_file_never_overwrites(self, tmp_path, monkeypatch):
+        target = tmp_path / "data" / "2026-27" / "99" / "club-submissions"
+        target.mkdir(parents=True)
+        (target / "event.xlsx").write_bytes(b"pre-existing")
+        code = self._run(tmp_path, monkeypatch, ["--stage-event-file"])
+        assert code == 0
+        assert (target / "event.xlsx").read_bytes() == b"pre-existing"
+        assert (target / "event-2.xlsx").read_bytes() == b"xlsx-event"
