@@ -243,6 +243,11 @@ When a new season starts (eg. 2027-28):
 
 ## Agent skills
 
+Humans working alongside agents have their own guide —
+[docs/USING-AI-TOOLING.md](docs/USING-AI-TOOLING.md) — recording these rules
+from the delegating-and-reviewing side. Keep the two consistent; this file
+remains the authority for agents.
+
 ### Issue tracker
 
 Issues are markdown files under `.scratch/<feature>/` in this repo (local-only, git-ignored). See `docs/agents/issue-tracker.md`.

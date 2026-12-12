@@ -49,6 +49,12 @@ results/provisional/<season>/teamStandings/   league tables
   byte-identical files, so diffs in `results/` always reflect a real input or
   code change. Never hand-edit generated files; change the inputs or the code
   and re-run.
+- **Canonical homes** (one home per fact; everything else signposts):
+  pipeline steps live in [PROCESSING-A-NEW-EVENT.md](PROCESSING-A-NEW-EVENT.md);
+  setup and code structure in this guide; agent rules in
+  [AGENTS.md](../AGENTS.md); domain language in
+  [GLOSSARY.md](../GLOSSARY.md); how the published results read in
+  [RESULTS-EXPLAINED.md](RESULTS-EXPLAINED.md).
 
 ## Quick start
 
@@ -72,6 +78,81 @@ PDF generation needs a `wkhtmltopdf`-compatible executable (see
 [MACOS.md](MACOS.md) / [LINUX.md](LINUX.md) / [WINDOWS.md](WINDOWS.md)). Without one, set
 `GENERATE_PDF=false` in `.env` — everything else is generated exactly the
 same.
+
+## Reading the pipeline output
+
+A full `make` run prints a compact transcript — step banners, per-step file
+counts, warnings/errors, and elapsed time (roughly 30 lines):
+
+```
+INFO: ==> Ingest event workbook (data/2026-27/1/club-submissions/event.xlsx)
+INFO: Processing race: U12_Girls
+...
+INFO: Wrote 22 files to data/2026-27/1
+INFO: ==> Ingest event workbook done in 0.2s
+INFO: ==> Parse club submissions (data/2026-27/1/club-submissions)
+INFO: No submissions found in 17.calderglen.xlsx
+INFO: Parsed 23 club files, wrote 82 race submissions to data/2026-27/1/club-parsed
+INFO: ==> Process results (data/2026-27/1)
+WARNING: Race U12_Boys: no club submission received for: 17 Calderglen Harriers, 34 Kilbarchan AAC, 37 Law & District AAC, 40 Motherwell AC
+...
+INFO: ==> Process results done in 11.1s — 7 races
+INFO: ==> Build league standings (results/provisional/2026-27)
+INFO: Wrote standings for 16 competitions, club position summary and 4 breakouts to results/provisional/2026-27/teamStandings
+INFO: ==> Build league standings done in 0.1s — 1 event(s), 16 competitions
+```
+
+How to read it:
+
+- **INFO** lines are progress and counts — a healthy run is just these.
+- **WARNING** lines are problems with the *data*: usually a club that has not
+  submitted yet, or whose submission needs attention (too many submissions,
+  insufficient names, a mismatched gender). They do not stop the run — chase
+  the clubs, then re-run.
+- **ERROR** means the tool itself failed (unreadable workbook or submission
+  file, unexpected error). The tool exits non-zero and `make` stops, so the
+  later steps do not produce stale output.
+- Set `LOG_LEVEL=DEBUG` in the environment for per-record, per-file detail,
+  eg. `LOG_LEVEL=DEBUG uv run python ./tools/process-results.py`
+  (default: `INFO`).
+
+One trap worth knowing: the four pipeline scripts take no options and run
+immediately against the configured event — they do **not** support `--help`.
+An exploratory `--help` run regenerates the event's results and re-stamps PDF
+footers (unless `PDF_FOOTER_TIMESTAMP=false`); check `git status` afterwards
+and `git restore` any stray output.
+
+## Publishing results (GitHub Pages)
+
+The results are served from this repository via
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages)
+at [results.westleague.org.uk](https://results.westleague.org.uk/):
+
+- Pages is enabled in the repository settings (Settings → Pages), serving the
+  `main` branch root ("deploy from a branch"), with the custom domain set via
+  the `CNAME` file at the repo root. HTTPS is enforced.
+- Publishing happens via GitHub's built-in **`pages build and deployment`**
+  workflow (`dynamic/pages/pages-build-deployment`), which runs automatically
+  on every push to `main`. It is managed by GitHub, not defined as a workflow
+  file in this repository. (The workflow files here are
+  `.github/workflows/test.yml`, which runs the test suite and the lint/type
+  gates, and `.github/workflows/results.yml`, which regenerates results.)
+- The site content is whatever is committed to `main`: the built-in workflow
+  runs Jekyll over the repo (`404.html` at the repo root carries Jekyll front
+  matter) and deploys the result. Jekyll runs Liquid over **every Markdown
+  file** — see [AGENTS.md](../AGENTS.md) for the digraph ban that keeps the
+  site build working.
+- The generated results under `results/provisional/**` are committed
+  artefacts: once pushed to `main`, they are live on the site.
+- Automating results *generation* in CI is the
+  [`Generate results` workflow](../.github/workflows/results.yml): when
+  submissions (or adjustments) land on a branch, it regenerates the event's
+  results — CSVs, markdown, HTML and PDFs — and the README event block,
+  commits them back to the branch, and opens a PR to `main`; merging that PR
+  publishes via Pages. Seasons/Events it must never touch are excluded in
+  [`ci-control.toml`](../ci-control.toml) (anything unlisted *is* processed —
+  previous seasons are listed). Plan and dry-run evidence:
+  [planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md).
 
 ## Configuration
 
@@ -100,7 +181,10 @@ data/<season>/<event>/                    ingested CSVs (generated, committed)
 data/adjustments/ manual corrections applied at process time — see data/adjustments/README.md
 data/reference/   clubs.csv, genders.csv — the club registry
 results/          generated, committed outputs (provisional/ and confirmed/)
-docs/             this guide, PROCESSING-A-NEW-EVENT, TESTING, MACOS/LINUX/WINDOWS, planning/
+docs/             this guide, PROCESSING-A-NEW-EVENT, RESULTS-EXPLAINED,
+                  USING-AI-TOOLING, TESTING, MACOS/LINUX/WINDOWS, agents/, planning/
+reference/        local-only, git-ignored (eg. reference/wordpress/ — a mirror of
+                  the league website used for the fetch-submissions research)
 .github/workflows/test.yml      suite + lint/type gates on push/PR to main
 .github/workflows/results.yml   automated results generation (see AGENTS.md)
 Makefile          single entry point
@@ -137,5 +221,7 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 | Set up on macOS, Linux or Windows | [MACOS.md](MACOS.md) · [LINUX.md](LINUX.md) · [WINDOWS.md](WINDOWS.md) |
 | Look up what a term means | [GLOSSARY.md](../GLOSSARY.md) |
 | See what a tool does | [tools/README.md](../tools/README.md) |
-| Know how results reach the website | [README.md](../README.md) — "Results processing, technical notes" |
+| Read how the published results work | [RESULTS-EXPLAINED.md](RESULTS-EXPLAINED.md) |
+| Know how results reach the website | this guide — [Publishing results](#publishing-results-github-pages) |
 | See how the CI automation works | [AGENTS.md](../AGENTS.md) and [docs/planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md](planning/completed/DEC2026-CI-AUTOMATED-RESULTS_PLAN.md) |
+| Work with AI coding agents on this repo | [USING-AI-TOOLING.md](USING-AI-TOOLING.md) (humans) and [AGENTS.md](../AGENTS.md) (agents) |

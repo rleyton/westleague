@@ -14,6 +14,14 @@ the per-season READMEs (`README.*.md`).
 
 ## [Unreleased]
 
+### Changed
+- Documentation restructured around its audiences: `README.md` is now the public front door (latest results, league standings link, submission signpost, short "how results work"), with the results explainer moved to a new `docs/RESULTS-EXPLAINED.md` and the publishing/CI notes folded into `docs/DEVELOPMENT.md`; `tools/README.md` is now a pure tool reference (stale TODO sections removed; the annotated run transcript moved to `docs/DEVELOPMENT.md`). Canonical homes for each fact are recorded in the developer guide.
+
+### Added
+- `docs/USING-AI-TOOLING.md` — the human companion to `AGENTS.md`: golden rules to enforce when delegating to AI coding agents, repo-specific traps, how to review agent work, and what never to delegate silently.
+- `docs/adr/` convention stub (numbered ADRs, status headers) — the directory `docs/agents/domain.md` references.
+- `docs/DEVELOPMENT.md`: "Reading the pipeline output" (annotated transcript, INFO/WARNING/ERROR, the no-`--help` trap) and "Publishing results (GitHub Pages)" sections.
+
 ## [2026-12-11] - Automated results and developer documentation
 
 ### Added
