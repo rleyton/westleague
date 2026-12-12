@@ -56,6 +56,13 @@ def test_empty_name_rejected():
         cd.validate_clubs([("1", "")])
 
 
+def test_main_default_prints_items(clubs_file, capsys):
+    assert cd.main(["--clubs", str(clubs_file)]) == 0
+    out = capsys.readouterr().out.strip()
+    assert out.startswith("3 - Bellahouston RR,4 - Inverclyde AC,58 - Queen's Park AC")
+    assert out.endswith("Other - not listed")
+
+
 def test_main_check_ok(clubs_file, capsys):
     assert cd.main(["--clubs", str(clubs_file), "--check"]) == 0
     out = capsys.readouterr().out

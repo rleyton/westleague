@@ -750,3 +750,59 @@ class TestEventUploadSeparation:
         assert code == 0
         assert (target / "event.xlsx").read_bytes() == b"pre-existing"
         assert (target / "event-2.xlsx").read_bytes() == b"xlsx-event"
+
+class TestEventUploadDryRunAndVanished:
+    def _argv(self, tmp_path):
+        return [
+            "--season", "2026-27", "--event", "99",
+            "--since", "2027-01-01", "--dry-run",
+            "--target-root", str(tmp_path),
+            "--staging-dir", str(tmp_path / "staging"),
+            "--ledger", str(tmp_path / "ledger.json"),
+            "--no-add",
+        ]
+
+    def test_dry_run_reports_event_upload_without_staging(self, tmp_path, monkeypatch, capsys):
+        club_csv = tmp_path / "clubs.csv"
+        club_csv.write_text(CLUBS_CSV, encoding="utf-8")
+        monkeypatch.setattr(fs, "DEFAULT_CLUBS_CSV", club_csv)
+
+        def fake_run(argv, **kwargs):
+            return subprocess.CompletedProcess(argv, 0, stdout=TSV_WITH_EVENT, stderr="")
+
+        monkeypatch.setattr(fs, "_run", fake_run)
+        monkeypatch.setattr(fs, "dotenv_values", lambda *a, **k: {})
+        code = fs.main(self._argv(tmp_path))
+        out = capsys.readouterr().out
+        assert code == 0
+        assert "timing-file upload" in out
+        assert "--stage-event-file" in out
+        assert not (tmp_path / "data").exists()
+
+    def test_event_file_vanishing_from_remote_is_not_staged(self, tmp_path, monkeypatch):
+        club_csv = tmp_path / "clubs.csv"
+        club_csv.write_text(CLUBS_CSV, encoding="utf-8")
+        monkeypatch.setattr(fs, "DEFAULT_CLUBS_CSV", club_csv)
+
+        def fake_run(argv, **kwargs):
+            if argv[0] == "ssh":
+                return subprocess.CompletedProcess(argv, 0, stdout=TSV_WITH_EVENT, stderr="")
+            if argv[0] == "rsync":
+                if "fake-remote/events" in argv:
+                    return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")  # nothing copied
+                staging = Path(argv[-1])
+                (staging / "Calderglen-Harriers-Paisley.xlsx").write_bytes(b"xlsx-club")
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+            if argv[0] == "git":
+                return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+            raise AssertionError(f"unexpected argv {argv}")
+
+        monkeypatch.setattr(fs, "_run", fake_run)
+        monkeypatch.setattr(fs, "dotenv_values", lambda *a, **k: {})
+        argv = [a for a in self._argv(tmp_path) if a != "--dry-run"] + ["--stage-event-file"]
+        code = fs.main(argv)
+        assert code == 0
+        ledger = json.loads((tmp_path / "ledger.json").read_text())
+        assert "upld011" in ledger["pending"]          # stayed pending, not silently dropped
+        assert "upld011" not in ledger["processed"]
+        assert not (tmp_path / "data" / "2026-27" / "99" / "club-submissions" / "event.xlsx").exists()
