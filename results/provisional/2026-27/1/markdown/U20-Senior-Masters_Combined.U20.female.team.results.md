@@ -1,3 +1,3 @@
-|   position | Club name             |   team | gender   |   finisherPositions |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                                |
-|-----------:|:----------------------|-------:|:---------|--------------------:|-------------:|----------------:|--------------:|-----------------:|:---------------------------------------|
-|          1 | Bellahouston Harriers |      8 | F        |                   1 |            1 |              22 |            23 |                1 | http://www.bellahoustonharriers.co.uk/ |
+|   position | Club name                                                         |   team | gender   |   finisherPositions |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers |
+|-----------:|:------------------------------------------------------------------|-------:|:---------|--------------------:|-------------:|----------------:|--------------:|-----------------:|
+|          1 | [Bellahouston Harriers](<http://www.bellahoustonharriers.co.uk/>) |      8 | F        |                   1 |            1 |              22 |            23 |                1 |

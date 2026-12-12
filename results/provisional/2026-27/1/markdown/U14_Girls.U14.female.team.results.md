@@ -1,14 +1,14 @@
-|   position | Club name             |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                                |
-|-----------:|:----------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|:---------------------------------------|
-|          1 | Law & District AAC    |     37 | F        | 1,4,5               |           10 |               0 |            10 |                5 | http://www.lawaac.co.uk/               |
-|          2 | Ayr Seaforth AC       |     14 | F        | 2,3,13              |           18 |               0 |            18 |                5 | https://www.ayrseaforth.co.uk/         |
-|          3 | Airdrie Harriers      |     11 | F        | 6,12,14             |           32 |               0 |            32 |                5 | http://airdrieharriers.org/            |
-|          4 | Giffnock North AC     |      7 | F        | 7,8,19              |           34 |               0 |            34 |                4 | https://www.giffnocknorth.co.uk/       |
-|          5 | Garscube Harriers     |      9 | F        | 10,15,16            |           41 |               0 |            41 |                4 | https://www.garscubeharriers.org.uk/   |
-|          6 | Kilmarnock H&AC       |      2 | F        | 18,22,23            |           63 |               0 |            63 |                5 | http://www.kilmarnockharriers.com/     |
-|          7 | Kilbarchan AAC        |     34 | F        | 17,26,28            |           71 |               0 |            71 |                6 | https://kilbarchanaac.org.uk/          |
-|          8 | Bellahouston Harriers |      8 | F        | 11                  |           11 |              98 |           109 |                1 | http://www.bellahoustonharriers.co.uk/ |
-|          9 | East Kilbride AC      |      1 | F        | 20                  |           20 |              98 |           118 |                1 | http://www.ekac.org.uk/                |
-|         10 | Inverclyde AC         |      4 | F        | 25                  |           25 |              98 |           123 |                1 | https://www.inverclydeac.org/          |
-|         11 | VP-Glasgow            |     54 | F        | 29                  |           29 |              98 |           127 |                1 | https://www.vp-glasgow.com             |
-|         12 | Motherwell AC         |     40 | F        | 35                  |           35 |              98 |           133 |                1 | https://motherwellac.com/              |
+|   position | Club name                                                         |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers |
+|-----------:|:------------------------------------------------------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|
+|          1 | [Law & District AAC](<http://www.lawaac.co.uk/>)                  |     37 | F        | 1,4,5               |           10 |               0 |            10 |                5 |
+|          2 | [Ayr Seaforth AC](<https://www.ayrseaforth.co.uk/>)               |     14 | F        | 2,3,13              |           18 |               0 |            18 |                5 |
+|          3 | [Airdrie Harriers](<http://airdrieharriers.org/>)                 |     11 | F        | 6,12,14             |           32 |               0 |            32 |                5 |
+|          4 | [Giffnock North AC](<https://www.giffnocknorth.co.uk/>)           |      7 | F        | 7,8,19              |           34 |               0 |            34 |                4 |
+|          5 | [Garscube Harriers](<https://www.garscubeharriers.org.uk/>)       |      9 | F        | 10,15,16            |           41 |               0 |            41 |                4 |
+|          6 | [Kilmarnock H&AC](<http://www.kilmarnockharriers.com/>)           |      2 | F        | 18,22,23            |           63 |               0 |            63 |                5 |
+|          7 | [Kilbarchan AAC](<https://kilbarchanaac.org.uk/>)                 |     34 | F        | 17,26,28            |           71 |               0 |            71 |                6 |
+|          8 | [Bellahouston Harriers](<http://www.bellahoustonharriers.co.uk/>) |      8 | F        | 11                  |           11 |              98 |           109 |                1 |
+|          9 | [East Kilbride AC](<http://www.ekac.org.uk/>)                     |      1 | F        | 20                  |           20 |              98 |           118 |                1 |
+|         10 | [Inverclyde AC](<https://www.inverclydeac.org/>)                  |      4 | F        | 25                  |           25 |              98 |           123 |                1 |
+|         11 | [VP-Glasgow](<https://www.vp-glasgow.com>)                        |     54 | F        | 29                  |           29 |              98 |           127 |                1 |
+|         12 | [Motherwell AC](<https://motherwellac.com/>)                      |     40 | F        | 35                  |           35 |              98 |           133 |                1 |

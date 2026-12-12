@@ -56,7 +56,11 @@ Filenames are of the form `RACE`.`AGECAT`.`GENDER`.`TYPE`.results.`FILETYPE`:
   - Non-binary participants are _currently_ included in the `male`
     competition results
   - A participant's gender is displayed on an individual race result
-    (`M`, `F`, `A`)
+    (`M`, `F`, `A`); pages listing a non-binary finisher carry a footnote
+    saying so
+  - `meta.json` → `attendance.gender` counts `M`, `F` and `A` separately
+    (the counts sum to `attendance.total`); older events predate the `A`
+    count and only carry `M` and `F`
 - `TYPE` is the type of results — one of `agecat`, `team`, `event` (see
   below)
 - `FILETYPE` is the file type, eg. `md`, `csv`, `pdf`, `html`

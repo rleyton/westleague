@@ -19,6 +19,10 @@ the per-season READMEs (`README.*.md`).
 - `docs/USING-AI-TOOLING.md` — the human companion to `AGENTS.md`: golden rules to enforce when delegating to AI coding agents, repo-specific traps, how to review agent work, and what never to delegate silently.
 - `docs/adr/` convention stub (numbered ADRs, status headers) — the directory `docs/agents/domain.md` references.
 - `docs/DEVELOPMENT.md`: "Reading the pipeline output" (annotated transcript, INFO/WARNING/ERROR, the no-`--help` trap) and "Publishing results (GitHub Pages)" sections.
+- Markdown twins for the league-summary pages (`club_position_summary.md`, `by_*.md`) so the standings index renders on GitHub without 404s; club names in tables link to the club website (new tab) and the raw "Website" column is gone from rendered output; every generated page carries a one-line recap of what it shows; standings pages label the per-event points columns `Event N` (the committed CSV keeps raw event numbers) and the wide club-summary table fits the page width.
+
+### Fixed
+- Consistency fixes: `meta.json` attendance counters are now computed from the finisher records and reconcile exactly with the reported attendance total; pages listing the affected finishers carry an explanatory footnote.
 
 ### Changed
 - Generated results HTML rebuilt on one shared, self-contained renderer (`tools/src/adapter_html.py`; `pretty_html_table` and the `pandas.Styler` `to_html` paths are gone): proper doctype/head/title, inline CSS, no JavaScript or external assets, deterministic bytes, print/PDF-friendly output (CI PDFs now render with print media CSS so tables fit A4 portrait). Event and standings index pages are grouped by race/competition with human-readable link text; every page carries the league header/footer and a link back to the index; the 2026-27 provisional artefacts were regenerated with the new renderer.

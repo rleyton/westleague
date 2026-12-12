@@ -1,12 +1,12 @@
-|   position | Club name            |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                            |
-|-----------:|:---------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|:-----------------------------------|
-|          1 | Law & District AAC   |     37 | M        | 1,2,4               |            7 |               0 |             7 |                4 | http://www.lawaac.co.uk/           |
-|          2 | Kilmarnock H&AC      |      2 | M        | 9,13,19             |           41 |               0 |            41 |                3 | http://www.kilmarnockharriers.com/ |
-|          3 | Motherwell AC        |     40 | M        | 3,6                 |            9 |              32 |            41 |                2 | https://motherwellac.com/          |
-|          4 | Shettleston Harriers |     10 | M        | 11,12,20            |           43 |               0 |            43 |                3 | http://shettlestonharriers.org.uk/ |
-|          5 | Ayr Seaforth AC      |     14 | M        | 5,7                 |           12 |              32 |            44 |                2 | https://www.ayrseaforth.co.uk/     |
-|          6 | Kilbarchan AAC       |     34 | M        | 8,15,21             |           44 |               0 |            44 |                3 | https://kilbarchanaac.org.uk/      |
-|          7 | East Kilbride AC     |      1 | M        | 10,16               |           26 |              32 |            58 |                2 | http://www.ekac.org.uk/            |
-|          8 | Helensburgh AAC      |     32 | M        | 14                  |           14 |              64 |            78 |                1 | https://www.helensburghaac.com/    |
-|          9 | Giffnock North AC    |      7 | M        | 18                  |           18 |              64 |            82 |                1 | https://www.giffnocknorth.co.uk/   |
-|         10 | Cambuslang Harriers  |      6 | M        | 22                  |           22 |              64 |            86 |                1 | https://cambuslangharriers.org/    |
+|   position | Club name                                                    |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers |
+|-----------:|:-------------------------------------------------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|
+|          1 | [Law & District AAC](<http://www.lawaac.co.uk/>)             |     37 | M        | 1,2,4               |            7 |               0 |             7 |                4 |
+|          2 | [Kilmarnock H&AC](<http://www.kilmarnockharriers.com/>)      |      2 | M        | 9,13,19             |           41 |               0 |            41 |                3 |
+|          3 | [Motherwell AC](<https://motherwellac.com/>)                 |     40 | M        | 3,6                 |            9 |              32 |            41 |                2 |
+|          4 | [Shettleston Harriers](<http://shettlestonharriers.org.uk/>) |     10 | M        | 11,12,20            |           43 |               0 |            43 |                3 |
+|          5 | [Ayr Seaforth AC](<https://www.ayrseaforth.co.uk/>)          |     14 | M        | 5,7                 |           12 |              32 |            44 |                2 |
+|          6 | [Kilbarchan AAC](<https://kilbarchanaac.org.uk/>)            |     34 | M        | 8,15,21             |           44 |               0 |            44 |                3 |
+|          7 | [East Kilbride AC](<http://www.ekac.org.uk/>)                |      1 | M        | 10,16               |           26 |              32 |            58 |                2 |
+|          8 | [Helensburgh AAC](<https://www.helensburghaac.com/>)         |     32 | M        | 14                  |           14 |              64 |            78 |                1 |
+|          9 | [Giffnock North AC](<https://www.giffnocknorth.co.uk/>)      |      7 | M        | 18                  |           18 |              64 |            82 |                1 |
+|         10 | [Cambuslang Harriers](<https://cambuslangharriers.org/>)     |      6 | M        | 22                  |           22 |              64 |            86 |                1 |

@@ -59,6 +59,7 @@ tbody tr:last-child { border-bottom: none; }
 a { color: #0b5cad; }
 a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
 .back { margin: 1.25rem 0 1.5rem; font-size: 0.9rem; }
+.note { color: #5a6a7d; font-size: 0.85rem; margin: 0.6rem 0 0; font-style: italic; }
 .site-footer { border-top: 1px solid #dbe2ea; background: #ffffff;
   color: #5a6a7d; font-size: 0.85rem; }
 .site-footer .container { padding: 0.8rem 1rem; }
@@ -77,6 +78,12 @@ a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
   .back { display: none; }
   a { color: #000000; text-decoration: none; }
 }
+.table-wrap.compact table { font-size: 0.7rem; table-layout: fixed; width: 100%; }
+.table-wrap.compact thead th { font-size: 0.6rem; padding: 0.25rem 0.2rem; white-space: normal; }
+.table-wrap.compact th, .table-wrap.compact td { padding: 0.22rem 0.3rem; overflow-wrap: anywhere; }
+@media print {
+  .table-wrap.compact table { font-size: 0.62rem; }
+}
 @media (max-width: 40rem) {
   .link-list { columns: 1; }
 }
@@ -87,8 +94,10 @@ def render_page(
     *,
     title: str,
     body: str,
+    lede: str | None = None,
     back_href: str | None = "index.html",
     back_label: str = "All results",
+    footnote: str | None = None,
 ) -> str:
     """Render a complete, standalone HTML document."""
     back = (
@@ -97,6 +106,8 @@ def render_page(
         if back_href
         else ""
     )
+    lede_html = f'<p class="lede">{escape(lede)}</p>\n' if lede else ""
+    note_html = f'<p class="note">{escape(footnote)}</p>\n' if footnote else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -110,8 +121,8 @@ def render_page(
 <header class="site-header"><div class="container"><a class="brand" href="{LEAGUE_URL}">{LEAGUE_NAME}</a><span class="tagline">Results</span></div></header>
 <main class="container">
 <h1>{escape(title)}</h1>
-{body}
-{back}
+{lede_html}{body}
+{note_html}{back}
 </main>
 <footer class="site-footer"><div class="container">Results are provisional until all team submissions are received &middot; <a href="{LEAGUE_URL}">westleague.org.uk</a> &middot; <a href="{RESULTS_URL}">results.westleague.org.uk</a></div></footer>
 </body>
@@ -134,23 +145,68 @@ def _format_cell(value: object, na_value: str) -> str:
     return str(value)
 
 
+def safe_url(url: object) -> str | None:
+    """Return the URL if it is http(s), else None (never trust raw markup)."""
+    if isinstance(url, str):
+        candidate = url.strip()
+        if candidate.lower().startswith(("http://", "https://")):
+            return candidate
+    return None
+
+
 def render_table(
     df: pd.DataFrame,
     *,
     index: bool = False,
     index_label: str | None = None,
     na_value: str = "",
+    link: tuple[str, str] | None = None,
+    columns: dict[str, str] | None = None,
 ) -> str:
-    """Render a DataFrame as an accessible, self-contained table."""
+    """Render a DataFrame as an accessible, self-contained table.
+
+    ``link=(label_col, url_col)`` renders label cells as external links and
+    omits the url column. ``columns`` renames column headers for display
+    only (the DataFrame itself is untouched).
+    """
+    shown = [c for c in df.columns if not (link and c == link[1])]
+    columns = columns or {}
+    labels = {c: columns.get(str(c), columns.get(c, c)) for c in shown}
     numeric = {
-        col: pd.api.types.is_numeric_dtype(df[col]) for col in df.columns
+        col: pd.api.types.is_numeric_dtype(df[col]) for col in shown
     }
-    head = ["<div class=\"table-wrap\"><table>", "<thead><tr>"]
+    compact = (len(shown) + (1 if index else 0)) > 12
+
+    def cell_breaks(text: str) -> str:
+        # allow a line break after a colon so "SENIOR:M" wraps cleanly
+        return text.replace(":", ":\u200b") if compact else text
+
+    colgroup = ""
+    if compact and index:
+        # leading row-header column and first data column get fixed widths;
+        # the rest share what's left equally
+        colgroup = (
+            '<colgroup><col style="width:3rem"><col style="width:8rem">'
+            + "".join('<col>' for _ in shown[1:])
+            + "</colgroup>"
+        )
+    elif compact:
+        colgroup = "<colgroup>" + "".join("<col>" for _ in shown) + "</colgroup>"
+
+    head = [
+        '<div class="table-wrap compact"><table>'
+        if compact
+        else '<div class="table-wrap"><table>',
+        colgroup,
+        "<thead><tr>",
+    ]
     if index:
         head.append(f'<th scope="col">{escape(index_label or "")}</th>')
-    for col in df.columns:
+    for col in shown:
         cls = ' class="num"' if numeric[col] else ""
-        head.append(f'<th scope="col"{cls}>{escape(str(col))}</th>')
+        head.append(
+            f'<th scope="col"{cls}>{cell_breaks(escape(str(labels[col])))}</th>'
+        )
     head.append("</tr></thead><tbody>")
 
     rows = []
@@ -160,8 +216,19 @@ def render_table(
             cells.append(
                 f'<th scope="row">{escape(_format_cell(row_label, na_value))}</th>'
             )
-        for col in df.columns:
+        for col in shown:
             cls = ' class="num"' if numeric[col] else ""
+            if link and col == link[0]:
+                url = safe_url(row[link[1]])
+                text = escape(_format_cell(row[col], na_value))
+                if url:
+                    cells.append(
+                        f'<td><a href="{escape(url, quote=True)}" '
+                        f'target="_blank" rel="noopener noreferrer">{text}</a></td>'
+                    )
+                else:
+                    cells.append(f"<td>{text}</td>")
+                continue
             cells.append(
                 f"<td{cls}>{escape(_format_cell(row[col], na_value))}</td>"
             )

@@ -1,10 +1,10 @@
-|   position | Club name             |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                                |
-|-----------:|:----------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|:---------------------------------------|
-|          1 | Bellahouston Harriers |      8 | F        | 4,5,6               |           15 |               0 |            15 |                8 | http://www.bellahoustonharriers.co.uk/ |
-|          2 | Westerlands CCC       |      5 | F        | 9,13,20             |           42 |               0 |            42 |                3 | https://westerlandsccc.co.uk/          |
-|          3 | Cambuslang Harriers   |      6 | F        | 2,12                |           14 |              31 |            45 |                2 | https://cambuslangharriers.org/        |
-|          4 | Newton Road Runners   |     42 | F        | 3,14                |           17 |              31 |            48 |                2 | https://www.newton-roadrunners.com/    |
-|          5 | Troon Tortoises       |     53 | F        | 11,16               |           27 |              31 |            58 |                2 | http://troontortoises.co.uk            |
-|          6 | East Kilbride AC      |      1 | F        | 15,17               |           32 |              31 |            63 |                2 | http://www.ekac.org.uk/                |
-|          7 | Giffnock North AC     |      7 | F        | 1                   |            1 |              62 |            63 |                1 | https://www.giffnocknorth.co.uk/       |
-|          8 | Larkhall YMCA         |     36 | F        | 7                   |            7 |              62 |            69 |                1 | https://www.larkhallymcaharriers.org   |
+|   position | Club name                                                         |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers |
+|-----------:|:------------------------------------------------------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|
+|          1 | [Bellahouston Harriers](<http://www.bellahoustonharriers.co.uk/>) |      8 | F        | 4,5,6               |           15 |               0 |            15 |                8 |
+|          2 | [Westerlands CCC](<https://westerlandsccc.co.uk/>)                |      5 | F        | 9,13,20             |           42 |               0 |            42 |                3 |
+|          3 | [Cambuslang Harriers](<https://cambuslangharriers.org/>)          |      6 | F        | 2,12                |           14 |              31 |            45 |                2 |
+|          4 | [Newton Road Runners](<https://www.newton-roadrunners.com/>)      |     42 | F        | 3,14                |           17 |              31 |            48 |                2 |
+|          5 | [Troon Tortoises](<http://troontortoises.co.uk>)                  |     53 | F        | 11,16               |           27 |              31 |            58 |                2 |
+|          6 | [East Kilbride AC](<http://www.ekac.org.uk/>)                     |      1 | F        | 15,17               |           32 |              31 |            63 |                2 |
+|          7 | [Giffnock North AC](<https://www.giffnocknorth.co.uk/>)           |      7 | F        | 1                   |            1 |              62 |            63 |                1 |
+|          8 | [Larkhall YMCA](<https://www.larkhallymcaharriers.org>)           |     36 | F        | 7                   |            7 |              62 |            69 |                1 |

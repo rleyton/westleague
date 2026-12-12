@@ -3,7 +3,7 @@
 import logging
 import pathlib
 from src.adapter_json import json_load
-from src.adapter_format import export_results, get_html
+from src.adapter_format import export_results, get_html, dataframe_to_markdown
 from src.adapter_html import render_page, render_table
 from src.adapter_index import (
     build_standings_sections,
@@ -85,12 +85,25 @@ for ageCat in dict(sorted(events[baseEvent].items())):
             )
 
         normalisedClubStandings = teamStandings.join(other=teams)
+        event_columns = {
+            str(col): f"Event {col}"
+            for col in normalisedClubStandings.columns
+            if str(col).isdigit()
+        }
 
         resultPages = export_results(
             results=normalisedClubStandings,
             results_dir=YEAR_RESULTS_OUTPUT,
             base_file_name=f"{ageCat}_{gender}",
             suffix=".team.standings",
+            description=(
+                f"{ageCat} {GENDER_COMPETITION_MAP[gender]} league standings "
+                "for the season. One column per event (points scored there) "
+                "and a Total (points across the season) — lowest wins; "
+                "ties are broken by club number, lower first."
+            ),
+            back_label="All standings",
+            columns=event_columns,
         )
 
         theFiles.append(
@@ -159,21 +172,63 @@ display_order = [
     "OVERALL:M",
     "OVERALL:F",
 ]
-club_table_DF = (
+def write_summary_page(stem, title, lede, df, *, index=False, index_label=None,
+                       na_value="", link=None):
+    """Write an HTML page and its GitHub-renderable markdown twin."""
+    pathlib.Path(f"{YEAR_RESULTS_OUTPUT}/html").mkdir(parents=True, exist_ok=True)
+    pathlib.Path(f"{YEAR_RESULTS_OUTPUT}/markdown").mkdir(
+        parents=True, exist_ok=True
+    )
+    pathlib.Path(f"{YEAR_RESULTS_OUTPUT}/html/{stem}.html").write_text(
+        render_page(
+            title=title,
+            lede=lede,
+            body=render_table(
+                df,
+                index=index,
+                index_label=index_label,
+                na_value=na_value,
+                link=link,
+            ),
+            back_label="All standings",
+        ),
+        encoding="utf-8",
+    )
+    pathlib.Path(f"{YEAR_RESULTS_OUTPUT}/markdown/{stem}.md").write_text(
+        dataframe_to_markdown(
+            df,
+            index=index,
+            index_label=index_label,
+            na_value=na_value,
+            link=link,
+        ),
+        encoding="utf-8",
+    )
+
+
+competition_cols = [c for c in display_order if c != "Club name"]
+club_position_summary_df = (
     pd.DataFrame.from_dict(club_table, orient="index")
-    .join(other=teams)[display_order]
+    .join(other=teams[["Club name", "Website"]])[
+        ["Club name", *competition_cols, "Website"]
+    ]
     .sort_index()
 )
-pathlib.Path(
-    f"{YEAR_RESULTS_OUTPUT}/html/club_position_summary.html"
-).write_text(
-    render_page(
-        title="Club position summary",
-        body=render_table(
-            club_table_DF, index=True, index_label="Club", na_value="n/a"
-        ),
+write_summary_page(
+    "club_position_summary",
+    "Club position summary",
+    (
+        "One row per club. Each column is a competition (U12:M = U12 male, "
+        "U20:F, SENIOR:M, OVERALL:M, and so on); the number is the club's "
+        "league position there — 1 is best. n/a means the club did not "
+        "score in that competition. Club names link to the club website "
+        "where known."
     ),
-    encoding="utf-8",
+    club_position_summary_df,
+    index=True,
+    index_label="Club no.",
+    na_value="n/a",
+    link=("Club name", "Website"),
 )
 
 
@@ -201,24 +256,43 @@ breakouts = {
     .sum()
     .drop(columns="club"),
 }
-breakout_titles = {
-    "by_club": "Participation by club",
-    "by_gender": "Participation by gender",
-    "by_competition": "Participation by competition",
-    "by_competition_gender": "Participation by competition and gender",
+breakout_pages = {
+    "by_club": (
+        "Participation by club",
+        "How many athletes each club entered across every competition "
+        "this season (OVERALL is not double-counted).",
+        True,
+        ("Club name", "Website"),
+    ),
+    "by_gender": (
+        "Participation by gender",
+        "Entries by competition gender. Non-binary athletes compete in "
+        "the male competition.",
+        False,
+        None,
+    ),
+    "by_competition": (
+        "Participation by competition",
+        "Entries by competition (age category).",
+        False,
+        None,
+    ),
+    "by_competition_gender": (
+        "Participation by competition and gender",
+        "Entries by competition (age category) and gender.",
+        False,
+        None,
+    ),
 }
-for breakout, breakout_df in breakouts.items():
-    is_club = breakout == "by_club"
-    pathlib.Path(f"{YEAR_RESULTS_OUTPUT}/html/{breakout}.html").write_text(
-        render_page(
-            title=breakout_titles[breakout],
-            body=render_table(
-                breakout_df,
-                index=is_club,
-                index_label="Club" if is_club else None,
-            ),
-        ),
-        encoding="utf-8",
+for breakout, (title, lede, is_club, link) in breakout_pages.items():
+    write_summary_page(
+        breakout,
+        title,
+        lede,
+        breakouts[breakout],
+        index=is_club,
+        index_label="Club no." if is_club else None,
+        link=link,
     )
 
 

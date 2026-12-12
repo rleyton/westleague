@@ -35,6 +35,13 @@ class TestRenderPage:
         html = render_page(title="t", body="", back_href=None)
         assert 'class="back"' not in html
 
+    def test_lede_is_rendered_and_escaped(self):
+        html = render_page(title="t", body="", lede="What <b>this</b> is")
+        assert '<p class="lede">What &lt;b&gt;this&lt;/b&gt; is</p>' in html
+
+    def test_no_lede_by_default(self):
+        assert 'class="lede"' not in render_page(title="t", body="")
+
     def test_deterministic(self):
         assert render_page(title="t", body="x") == render_page(title="t", body="x")
 
@@ -86,3 +93,35 @@ class TestRenderTable:
     def test_deterministic(self):
         df = pd.DataFrame({"a": [1, 2], "b": ["x", "y"]})
         assert render_table(df) == render_table(df)
+
+    def test_club_name_linked_and_url_column_dropped(self):
+        df = pd.DataFrame(
+            {
+                "Club name": ["Kilmarnock H&AC", "No Site Club"],
+                "Website": ["https://kilmarnock.example/", ""],
+                "pts": [10, 4],
+            }
+        )
+        html = render_table(df, link=("Club name", "Website"))
+        assert 'href="https://kilmarnock.example/"' in html
+        assert 'target="_blank"' in html
+        assert ">Kilmarnock H&amp;AC</a>" in html
+        # club without a URL renders as plain text, no anchor
+        assert "No Site Club" in html
+        # the raw URL column is not shown
+        assert "kilmarnock.example/\">https" not in html
+        assert ">Website<" not in html
+
+    def test_url_column_values_are_escaped_and_only_http(self):
+        df = pd.DataFrame(
+            {"Club name": ["X"], "Website": ["javascript:alert(1)"]}
+        )
+        html = render_table(df, link=("Club name", "Website"))
+        assert "javascript:" not in html
+        assert "<a" not in html
+
+    def test_columns_rename_display_only(self):
+        df = pd.DataFrame({"1": [22], "Total": [22]})
+        html = render_table(df, columns={"1": "Event 1"})
+        assert ">Event 1</th>" in html
+        assert ">1</th>" not in html
