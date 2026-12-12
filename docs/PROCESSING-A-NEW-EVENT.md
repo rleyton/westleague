@@ -75,7 +75,8 @@ principle is the same, the mechanics are kinder now.)
   provisions Python 3.14 itself
 - Access to the submitted files:
   - `uv run python tools/fetch-submissions.py` (see [step 3](#3-collect-the-submissions)),
-    or manually via the WordPress admin / SFTP (the pre-tool route — still valid)
+    or by hand — the WordPress admin panel, the plugin's notification-email
+    attachments, or SFTP (the pre-tool routes — still valid)
 - The event's `event.xlsx` — transcribed by a race-day volunteer from the
   manual recording sheets; it reaches the repo out-of-band (usually by email)
 - For PDF outputs only: a `wkhtmltopdf`-compatible executable
@@ -113,7 +114,9 @@ and **contact email** fields (typo-prone — expect anything).
 
 Filenames are **not** reliable: clubs upload whatever their file manager
 hands them. Club identity has to be matched from the form fields (and
-filename clues) against `data/reference/clubs.csv`.
+filename clues) against `data/reference/clubs.csv`. The plugin also emails a
+notification per submission with the file attached — one of the ways to
+collect files by hand (see [step 3a](#3a-by-hand-wordpress-admin-notification-emails-or-sftp)).
 
 ## 3. Collect the submissions
 
@@ -145,18 +148,27 @@ even empty, "No submissions found in 17.calderglen.xlsx"). Missing
 submissions are *chased, not blocked*: the pipeline processes what it has and
 reports the gaps (see [step 6](#6-review-the-outputs)).
 
-### 3a. Today: download by hand
+### 3a. By hand: WordPress admin, notification emails, or SFTP
 
-1. Sign in to the WordPress admin (or use SFTP to
-   `jones.mythic-beasts.com`, base path `www/www.westleague.org.uk/wordpress`,
-   uploads under `wp-content/uploads/wdl-results/470/`).
-2. Download each new file.
-3. Rename each to `<club number>.<something>.xlsx` using the club name from
+Three manual routes, all still valid:
+
+- **WordPress admin panel** — sign in and download the uploaded files.
+- **The plugin's notification emails** — the upload plugin emails a
+  notification for each submission with the file attached; save the
+  attachment from the email.
+- **SFTP** — `jones.mythic-beasts.com`, base path
+  `www/www.westleague.org.uk/wordpress`, uploads under
+  `wp-content/uploads/wdl-results/470/`.
+
+Whichever route you use:
+
+1. Download each new file.
+2. Rename each to `<club number>.<something>.xlsx` using the club name from
    the form entry (see `data/reference/clubs.csv` for numbers). If a name is
    ambiguous, use the filename as a clue; if still stuck, email the club
    using the contact email from the form.
-4. Copy the renamed files into `data/<season>/<event>/club-submissions/`.
-5. Note the contact details somewhere ephemeral (not in the repo) if you need
+3. Copy the renamed files into `data/<season>/<event>/club-submissions/`.
+4. Note the contact details somewhere ephemeral (not in the repo) if you need
    to chase anyone; do not commit them.
 
 ### 3b. Fetching uploads from the server: `tools/fetch-submissions.py`
