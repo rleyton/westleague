@@ -15,6 +15,14 @@ tool refuses to run without an explicit ``--since YYYY-MM-DD`` or ``--all`` —
 the historical back catalogue is hundreds of files and is not fetched by
 accident.
 
+The club submission form submits a ``Club`` dropdown whose value is
+``N - Club Name`` (see tools/clubs-dropdown.py); the declared number is
+matched directly. Uploads to the *Timing file submission* page (page id from
+``FETCH_SUBMISSIONS_EVENT_PAGE``, default 1376) are the race-day event
+workbook, **not** club submissions: they are reported separately and never
+staged as club files. Pass ``--stage-event-file`` to stage them as
+``club-submissions/event.xlsx`` (never overwriting) instead.
+
 See docs/planning/completed/DEC2026-WEB-UPLOAD_PLAN.md for the design and the server
 specifics (host, paths, plugin layout).
 """
@@ -46,6 +54,9 @@ DEFAULT_UPLOAD_PATH = "wp-content/uploads/wdl-results/470"
 DEFAULT_PHP = "php8.3"
 DEFAULT_WPCLI = "/usr/bin/wp"
 DEFAULT_TABLE_PREFIX = "wp_west_"
+# Page id of the "Timing file submission" uploader (page 1376) — uploads there are
+# the race-day event workbook, not club submissions. 0 disables the distinction.
+DEFAULT_EVENT_PAGE = 1376
 
 DEFAULT_CLUBS_CSV = REPO_ROOT / "data" / "reference" / "clubs.csv"
 # Club aliases live in the "Aliases" column of data/reference/clubs.csv
@@ -65,6 +76,8 @@ _TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
 _CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 _SAFE_STEM = re.compile(r"[^A-Za-z0-9._-]+")
 _UPLOADID_SAFE = re.compile(r"^[A-Za-z0-9]+$")
+# Submission-form dropdown submits "N - Club Name" (see clubs-dropdown.py)
+_DECLARED_CLUB_NUM = re.compile(r"^(\d{1,3})\s*[-–—]\s*(.+)$")
 
 log = logging.getLogger(__name__)
 
@@ -80,6 +93,7 @@ class Upload:
     filename: str  # basename as stored on the server
     club_name: str
     email: str
+    pageid: int = 0  # uploader page id; 1376 = the timing-file (event workbook) uploader
 
 
 @dataclass
@@ -123,6 +137,13 @@ def load_config(args: argparse.Namespace, env_file: dict[str, str | None] | None
     remote_dir = args.remote_dir or get(
         "FETCH_SUBMISSIONS_REMOTE", f"{wp_root.rstrip('/')}/{DEFAULT_UPLOAD_PATH}"
     )
+    _event_page_arg = getattr(args, "event_page", None)
+    event_page = int(_event_page_arg if _event_page_arg is not None
+                     else get("FETCH_SUBMISSIONS_EVENT_PAGE", str(DEFAULT_EVENT_PAGE)) or str(DEFAULT_EVENT_PAGE))
+    event_remote = getattr(args, "event_remote", None) or get(
+        "FETCH_SUBMISSIONS_EVENT_REMOTE",
+        f"{wp_root.rstrip('/')}/wp-content/uploads/wdl-results/{event_page}",
+    )
     season = args.season or get("PROCESS_YEAR") or get("PROCESS_SEASON")
     event = args.event or get("PROCESS_EVENT")
     if not season or not event:
@@ -141,6 +162,9 @@ def load_config(args: argparse.Namespace, env_file: dict[str, str | None] | None
         "ledger": Path(args.ledger or get("FETCH_SUBMISSIONS_LEDGER", str(DEFAULT_LEDGER))),
         "staging": Path(args.staging_dir or get("FETCH_SUBMISSIONS_STAGING", str(DEFAULT_STAGING))),
         "clubs_csv": Path(get("FETCH_SUBMISSIONS_CLUBS_CSV", str(DEFAULT_CLUBS_CSV))),
+        "event_page": event_page,
+        "event_remote": event_remote,
+        "stage_event_file": bool(getattr(args, "stage_event_file", False)),
 
         "target_root": Path(getattr(args, "target_root", None) or REPO_ROOT),
         "dry_run": args.dry_run,
@@ -199,14 +223,15 @@ def fetch_uploads(cfg: dict, marker: int | None, pending_ids: list[str], since: 
     if use_userdata:
         select = (
             f"l.uploadid, l.uploadtime, SUBSTRING_INDEX(l.filepath,'/',-1), "
-            f"IFNULL(MAX(IF(u.property='Club name',u.propvalue,NULL)),''), "
-            f"IFNULL(MAX(IF(u.property='Contact email',u.propvalue,NULL)),'') "
+            f"IFNULL(MAX(IF(LOWER(u.property) LIKE 'club%',u.propvalue,NULL)),''), "
+            f"IFNULL(MAX(IF(LOWER(u.property) LIKE '%email%',u.propvalue,NULL)),''), "
+            f"l.pageid "
             f"FROM {prefix}wfu_log l LEFT JOIN {prefix}wfu_userdata u ON u.uploadid = l.uploadid "
         )
     else:
         select = (
             f"l.uploadid, l.uploadtime, SUBSTRING_INDEX(l.filepath,'/',-1), "
-            f"'', '' "
+            f"'', '', l.pageid "
             f"FROM {prefix}wfu_log l "
         )
     sql = f"SELECT {select}{where} GROUP BY l.uploadid, l.filepath ORDER BY l.uploadtime ASC"
@@ -223,11 +248,11 @@ def fetch_uploads(cfg: dict, marker: int | None, pending_ids: list[str], since: 
             if line.strip() and not line.startswith("Success:"):
                 log.warning("skipping unparseable wp-cli line: %r", line)
             continue
-        uploadid, ts, filename, club_name, email = parsed
+        uploadid, ts, filename, club_name, email, pageid = parsed
         try:
             upload = Upload(uploadid=uploadid, uploadtime=int(float(ts)),
                             filename=filename.strip(), club_name=club_name.strip(),
-                            email=email.strip())
+                            email=email.strip(), pageid=pageid)
         except ValueError:
             log.warning("skipping row with bad uploadtime: %r", line)
             continue
@@ -241,32 +266,40 @@ def fetch_uploads(cfg: dict, marker: int | None, pending_ids: list[str], since: 
 def _parse_row(line: str):
     """Split a TSV wp-cli line tolerating tabs/newlines inside userdata.
 
-    Layout: uploadid \\t uploadtime \\t filename \\t club_name \\t email —
+    Layout: uploadid \\t uploadtime \\t filename \\t club_name \\t email [\\t pageid] —
     a tab inside club_name/email shows up as extra fields, so the email is
-    taken as the last field and the club name as the middle, greedy.
+    taken second-to-last and the club name as the middle, greedy. A trailing
+    all-digit field is the pageid; without one the row is treated as legacy
+    (pageid 0).
     """
     if not line.strip():
         return None
     parts = line.split("\t")
+    if len(parts) >= 6 and parts[-1].strip().isdigit():
+        pageid = int(parts[-1].strip())
+        parts = parts[:-1]
+    else:
+        pageid = 0
     if len(parts) < 5:
         return None
     uploadid, ts = parts[0], parts[1]
     filename = parts[2]
     email = parts[-1]
     club_name = "\t".join(parts[3:-1])
-    return uploadid.strip(), ts.strip(), filename, club_name, email
+    return uploadid.strip(), ts.strip(), filename, club_name, email, pageid
 
 
-def rsync_pull(cfg: dict, uploads: list[Upload]) -> list[Path]:
+def rsync_pull(cfg: dict, uploads: list[Upload], remote: str | None = None) -> list[Path]:
     """Pull the given filenames into the staging dir; returns staged paths."""
+    remote_dir = (remote or cfg["remote_dir"]).rstrip("/")
     cfg["staging"].mkdir(parents=True, exist_ok=True)
     list_file = cfg["staging"] / ".files-from.txt"
     list_file.write_text("\n".join(u.filename for u in uploads) + "\n", encoding="utf-8")
-    remote = f"{cfg['host']}:{cfg['remote_dir'].rstrip('/')}/"
+    remote_path = f"{cfg['host']}:{remote_dir}/"
     proc = _run([
         "rsync", "-az", "--ignore-missing-args",
         "-e", "ssh -o BatchMode=yes",
-        f"--files-from={list_file}", remote, str(cfg["staging"]) + "/",
+        f"--files-from={list_file}", remote_path, str(cfg["staging"]) + "/",
     ])
     if proc.returncode != 0:
         raise RuntimeError(f"rsync failed (exit {proc.returncode}): {proc.stderr.strip()}")
@@ -423,6 +456,17 @@ def score_against_club(club_name: str, club_number: int, up: Upload, stem_tokens
 
 
 def match_club(up: Upload, clubs: list[tuple[int, str]], aliases: dict[str, int]) -> Match:
+    club_numbers = {number for number, _ in clubs}
+    # strongest signal: the form's dropdown declares the club number outright
+    declared = _DECLARED_CLUB_NUM.match((up.club_name or "").strip())
+    if declared and int(declared.group(1)) in club_numbers:
+        number = int(declared.group(1))
+        name = dict(clubs)[number]
+        return Match(up, number, name, 0.99, 0.0, "dropdown", True)
+    # else the rest is fuzzy as before; strip the "Other - " prefix if present
+    rest = declared.group(2).strip() if declared else up.club_name
+    up = Upload(up.uploadid, up.uploadtime, up.filename, rest, up.email, up.pageid)
+
     stem = re.sub(r"\.(xlsx|xls|ods)$", "", up.filename, flags=re.IGNORECASE)
     numeric = re.match(r"^(\d{1,3})[\s._-]", up.filename)
     stem_tokens = tokens(re.sub(r"[_.\-]+", " ", stem))
@@ -462,6 +506,17 @@ def sanitise_stem(stem: str) -> str:
     stem = _SAFE_STEM.sub("-", stem)
     stem = re.sub(r"-{2,}", "-", stem).strip("-.")
     return stem or "submission"
+
+
+def event_target_path(target_dir: Path, filename: str) -> Path:
+    """Timing-file uploads stage as event.xlsx (never overwriting)."""
+    ext = Path(filename).suffix.lower() or ".xlsx"
+    candidate = target_dir / f"event{ext}"
+    counter = 2
+    while candidate.exists():
+        candidate = target_dir / f"event-{counter}{ext}"
+        counter += 1
+    return candidate
 
 
 def target_path(staging_target_dir: Path, match: Match) -> Path:
@@ -522,6 +577,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--ledger", help=f"Ledger path (default: {DEFAULT_LEDGER})")
     p.add_argument("--staging-dir", help=f"Staging dir (default: {DEFAULT_STAGING})")
     p.add_argument("--target-root", help=argparse.SUPPRESS)  # used by tests
+    p.add_argument("--event-page", type=int, default=None,
+                   help=f"uploader page id for the timing-file (event workbook) uploader; "
+                        f"uploads from it are reported separately, 0 disables (default: {DEFAULT_EVENT_PAGE})")
+    p.add_argument("--stage-event-file", action="store_true",
+                   help="stage timing-file upload(s) as data/<season>/<event>/club-submissions/event.xlsx "
+                        "(never overwrites; suffixes -2, -3, ... on collision)")
+    p.add_argument("--event-remote",
+                   help="remote dir for the timing-file uploader "
+                        "(default: <wp-root>/wp-content/uploads/wdl-results/<event-page>)")
     return p.parse_args(argv)
 
 
@@ -580,25 +644,50 @@ def main(argv: list[str] | None = None) -> int:
         print("Nothing new to fetch.")
         return 0
 
+    event_page = cfg["event_page"]
+    club_uploads = [u for u in fresh if not (event_page and u.pageid == event_page)]
+    event_uploads = [u for u in fresh if event_page and u.pageid == event_page]
+    if event_uploads:
+        log.info("%d timing-file upload(s) from the event uploader (page %d) — not club submissions",
+                 len(event_uploads), event_page)
+
     if args.dry_run:
-        for u in fresh:
+        for u in club_uploads:
             print(f"  would fetch: {u.filename}  uploadid={u.uploadid}  club-hint={u.club_name!r}")
-        _print_plan(args, cfg, fresh, clubs, aliases, mappings)
+        for u in event_uploads:
+            verb = ("would stage as event.xlsx" if cfg["stage_event_file"]
+                    else "timing-file upload — NOT staged (pass --stage-event-file)")
+            print(f"  {u.filename}  uploadid={u.uploadid}  [{verb}]")
+        _print_plan(args, cfg, club_uploads, clubs, aliases, mappings)
         return 0
 
     # --- fetch -------------------------------------------------------------
-    fetchable = [u for u in fresh if Path(u.filename).suffix.lower() in SUPPORTED_EXTS]
-    unsupported = [u for u in fresh if Path(u.filename).suffix.lower() not in SUPPORTED_EXTS]
+    fetchable = [u for u in club_uploads if Path(u.filename).suffix.lower() in SUPPORTED_EXTS]
+    unsupported = [u for u in club_uploads if Path(u.filename).suffix.lower() not in SUPPORTED_EXTS]
     for u in unsupported:
         log.warning("skipping unsupported file type: %s (club hint %r)", u.filename, u.club_name)
     staged_files = rsync_pull(cfg, fetchable) if fetchable else []
     staged_by_name = {p.name: p for p in staged_files}
 
-    # --- match + stage ------------------------------------------------------
+    # --- event (timing-file) uploads ---------------------------------------
     target_dir = cfg["target_root"] / "data" / cfg["season"] / cfg["event"] / "club-submissions"
     target_dir.mkdir(parents=True, exist_ok=True)
+    event_staged: list[tuple[Upload, Path]] = []
+    if event_uploads and cfg["stage_event_file"]:
+        event_staged_files = rsync_pull(cfg, event_uploads, remote=cfg["event_remote"])
+        by_name = {p.name: p for p in event_staged_files}
+        for u in event_uploads:
+            src = by_name.get(u.filename)
+            if src is None:
+                log.warning("timing-file remote file vanished or unreadable: %s", u.filename)
+                continue
+            dest = event_target_path(target_dir, u.filename)
+            _move_into_place(src, dest)
+            event_staged.append((u, dest))
+
+    # --- match + stage ------------------------------------------------------
     result = FetchResult()
-    for u in fresh:
+    for u in club_uploads:
         if u in unsupported:
             result.skipped.append((u, "unsupported file type"))
             continue
@@ -618,14 +707,24 @@ def main(argv: list[str] | None = None) -> int:
         result.staged.append((match, dest))
 
     # --- git add ------------------------------------------------------------
-    if result.staged and not cfg["no_add"]:
-        rel = [str(p.relative_to(cfg["target_root"])) for _, p in result.staged]
+    add_paths = [p for _, p in result.staged] + [p for _, p in event_staged]
+    if add_paths and not cfg["no_add"]:
+        rel = [str(p.relative_to(cfg["target_root"])) for p in add_paths]
         proc = _run(["git", "-C", str(cfg["target_root"]), "add", "--"] + rel)
         if proc.returncode != 0:
             log.error("git add failed: %s", proc.stderr.strip())
             return 1
 
     # --- ledger update ------------------------------------------------------
+    for u, dest in event_staged:
+        ledger["processed"][u.uploadid] = {
+            "filename": u.filename,
+            "staged_as": str(dest.relative_to(cfg["target_root"])),
+            "uploadtime": u.uploadtime,
+            "sha256": sha256_file(dest),
+            "at": datetime.now().isoformat(timespec="seconds"),
+            "kind": "event-file",
+        }
     for match, dest in result.staged:
         ledger["processed"][match.upload.uploadid] = {
             "filename": match.upload.filename,
@@ -643,19 +742,22 @@ def main(argv: list[str] | None = None) -> int:
             "at": datetime.now().isoformat(timespec="seconds"),
         }
     # advance the marker only past uploads that reached a terminal state this
-    # run (staged or deliberately skipped); unmatched uploads stay pending and
-    # are re-included next run regardless of the marker
+    # run (staged or deliberately skipped); unmatched and unstaged event uploads
+    # stay pending and are re-included next run regardless of the marker
     unmatched_ids = {m.upload.uploadid for m in result.unmatched}
-    terminal_times = [u.uploadtime for u in fresh if u.uploadid not in unmatched_ids]
+    unstaged_event_ids = {u.uploadid for u in event_uploads} - {u.uploadid for u, _ in event_staged}
+    terminal_times = [u.uploadtime for u in fresh
+                      if u.uploadid not in unmatched_ids and u.uploadid not in unstaged_event_ids]
     new_marker = ledger.get("last_uploadtime") or 0
     for t in terminal_times:
         new_marker = max(new_marker, t)
     ledger["last_uploadtime"] = new_marker or None
-    ledger["pending"] = sorted((set(ledger.get("pending", [])) | unmatched_ids) - {m.upload.uploadid for m, _ in result.staged})
+    staged_ids = {m.upload.uploadid for m, _ in result.staged} | {u.uploadid for u, _ in event_staged}
+    ledger["pending"] = sorted((set(ledger.get("pending", [])) | unmatched_ids | unstaged_event_ids) - staged_ids)
     save_ledger(cfg["ledger"], ledger)
 
     # --- report ---------------------------------------------------------------
-    _report(result, target_dir, cfg["target_root"])
+    _report(result, target_dir, cfg["target_root"], event_uploads=event_uploads, event_staged=event_staged)
     return 0 if not result.unmatched else 2
 
 
@@ -682,7 +784,15 @@ def _print_plan(args, cfg, uploads, clubs, aliases, mappings) -> None:
             print(f"  would stage {u.filename} -> {dest.relative_to(cfg["target_root"])}  (club {m.club_number} {m.club_name}, score {m.score:.2f})")
 
 
-def _report(result: FetchResult, target_dir: Path, target_root: Path) -> None:
+def _report(result: FetchResult, target_dir: Path, target_root: Path,
+            event_uploads: list[Upload] | None = None,
+            event_staged: list[tuple[Upload, Path]] | None = None) -> None:
+    for u, dest in event_staged or []:
+        print(f"  ✓ timing file {u.filename} -> {dest.relative_to(target_root)}")
+    for u in event_uploads or []:
+        if all(u.uploadid != s.uploadid for s, _ in (event_staged or [])):
+            print(f"  timing-file upload not staged: {u.filename}  uploadid={u.uploadid}  "
+                  f"(re-run with --stage-event-file, or collect from the server manually)")
     for match, dest in result.staged:
         print(f"  ✓ {match.upload.filename} -> {dest.relative_to(target_root)}  "
               f"(club {match.club_number} {match.club_name}, score {match.score:.2f}{'' if match.verified else ', filename-only'})")
