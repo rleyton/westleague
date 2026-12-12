@@ -1,9 +1,12 @@
 import logging
+import pathlib
 
+import pandas as pd
+
+from .adapter_html import render_page, render_table
+from .adapter_index import page_title
 from .utils_config import RESULTS_DIR
 from .utils_consts import MARKDOWN_DIR, HTML_DIR
-from .adapter_pretty_html import render
-import pathlib
 
 
 def check_dirs_exist(dir: str):
@@ -12,7 +15,7 @@ def check_dirs_exist(dir: str):
 
 
 def export_results(
-    results=None,
+    results: pd.DataFrame,
     results_dir: str = RESULTS_DIR,
     base_file_name: str | None = None,
     suffix: str | None = None,
@@ -20,14 +23,20 @@ def export_results(
 ):
     check_dirs_exist(dir=results_dir)
     assert base_file_name is not None and suffix is not None
+    stem = base_file_name + suffix
     files = {
-        "csv": results_dir + "/" + base_file_name + suffix + ".csv",
-        "markdown": results_dir + MARKDOWN_DIR + "/" + base_file_name + suffix + ".md",
-        "html": results_dir + HTML_DIR + "/" + base_file_name + suffix + ".html",
+        "csv": results_dir + "/" + stem + ".csv",
+        "markdown": results_dir + MARKDOWN_DIR + "/" + stem + ".md",
+        "html": results_dir + HTML_DIR + "/" + stem + ".html",
     }
     results.to_csv(files["csv"], index=index)
     results.to_markdown(files["markdown"], index=index)
-    render(df=results, style="blue_light", filename=files["html"])
+    title = page_title(stem + ".html")
+    html = render_page(
+        title=title,
+        body=render_table(results, index=index),
+    )
+    pathlib.Path(files["html"]).write_text(html, encoding="utf-8")
 
     logging.debug(
         "wrote %s, %s, %s", files["csv"], files["markdown"], files["html"]

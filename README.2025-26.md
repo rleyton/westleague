@@ -10,7 +10,7 @@
     * Giffnock North - missing Seniors
   * Hosted by [East Kilbride AC](http://www.ekac.org.uk/)
   * [Attendance: 409](./results/confirmed/2025-26/1/meta.json)
-  * [Thanks to the volunteers](./results/confirmed/2025-26/1/html/volunteers.html)
+  * [Thanks to the volunteers](./results/confirmed/2025-26/1/markdown/volunteers.md)
     * [Attendance](./results/confirmed/2025-26/1/meta.json)
   * Data variations: [CSV](https://github.com/rleyton/westleague/tree/main/results/confirmed/2025-26/1), [markdown](https://github.com/rleyton/westleague/tree/main/results/confirmed/2025-26/1/markdown/)
 

@@ -1,93 +1,130 @@
-<style type="text/css">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>League standings — 2026-27 · West District XC League</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  color: #1c2733;
+  background: #eef1f5;
+  line-height: 1.45;
+}
+.container { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+.site-header { background: #14324f; border-bottom: 4px solid #c9a227; }
+.site-header .container { padding: 0.55rem 1rem; }
+.brand { color: #ffffff; text-decoration: none; font-weight: 700;
+  letter-spacing: 0.02em; }
+.brand:hover { text-decoration: underline; }
+.tagline { color: #c9a227; font-size: 0.8rem; margin-left: 0.6rem;
+  letter-spacing: 0.06em; text-transform: uppercase; }
+h1 { color: #14324f; font-size: 1.45rem; margin: 1.1rem 0 0.7rem; }
+h2 { color: #14324f; font-size: 1.05rem; margin: 1.4rem 0 0.4rem;
+  border-bottom: 2px solid #c9a227; padding-bottom: 0.2rem; }
+.lede { color: #5a6a7d; margin: -0.35rem 0 1rem; }
+.table-wrap { overflow-x: auto; background: #ffffff;
+  border: 1px solid #dbe2ea; border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08); }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { padding: 0.4rem 0.7rem; text-align: left; overflow-wrap: break-word; }
+thead th { background: #14324f; color: #ffffff; font-size: 0.8rem;
+  letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+tbody tr:nth-child(even) { background: #f3f6fa; }
+tbody tr { border-bottom: 1px solid #dbe2ea; }
+tbody tr:last-child { border-bottom: none; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.link-list { list-style: none; padding: 0; margin: 0.25rem 0 1rem;
+  columns: 2; column-gap: 2rem; }
+.link-list li { break-inside: avoid; margin: 0.25rem 0;
+  background: #ffffff; border: 1px solid #dbe2ea; border-radius: 6px; }
+.link-list a { display: block; padding: 0.4rem 0.7rem; text-decoration: none;
+  color: #0b5cad; }
+.link-list a:hover { text-decoration: underline; background: #f3f6fa; }
+a { color: #0b5cad; }
+a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
+.back { margin: 1.25rem 0 1.5rem; font-size: 0.9rem; }
+.site-footer { border-top: 1px solid #dbe2ea; background: #ffffff;
+  color: #5a6a7d; font-size: 0.85rem; }
+.site-footer .container { padding: 0.8rem 1rem; }
+@media print {
+  body { background: #ffffff; font-size: 10px; }
+  .site-header { background: #ffffff; border-bottom: 2px solid #000000; }
+  .brand { color: #000000; }
+  .tagline { color: #000000; }
+  .container { max-width: none; padding: 0; }
+  .table-wrap { border: none; box-shadow: none; overflow: visible; }
+  table { font-size: 0.68rem; }
+  th, td { padding: 0.15rem 0.3rem; overflow-wrap: anywhere; }
+  thead th { white-space: normal; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  .back { display: none; }
+  a { color: #000000; text-decoration: none; }
+}
+@media (max-width: 40rem) {
+  .link-list { columns: 1; }
+}
 </style>
-<table id="T_index">
-  <thead>
-    <tr>
-      <th id="T_index_level0_col0" class="col_heading level0 col0" >competition</th>
-      <th id="T_index_level0_col1" class="col_heading level0 col1" >gender</th>
-      <th id="T_index_level0_col2" class="col_heading level0 col2" >results</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td id="T_index_row0_col0" class="data row0 col0" >MASTER</td>
-      <td id="T_index_row0_col1" class="data row0 col1" >M</td>
-      <td id="T_index_row0_col2" class="data row0 col2" ><a target="_blank" href="MASTER_M.team.standings.html">MASTER_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row1_col0" class="data row1 col0" >MASTER</td>
-      <td id="T_index_row1_col1" class="data row1 col1" >F</td>
-      <td id="T_index_row1_col2" class="data row1 col2" ><a target="_blank" href="MASTER_F.team.standings.html">MASTER_F.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row2_col0" class="data row2 col0" >OVERALL</td>
-      <td id="T_index_row2_col1" class="data row2 col1" >M</td>
-      <td id="T_index_row2_col2" class="data row2 col2" ><a target="_blank" href="OVERALL_M.team.standings.html">OVERALL_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row3_col0" class="data row3 col0" >OVERALL</td>
-      <td id="T_index_row3_col1" class="data row3 col1" >F</td>
-      <td id="T_index_row3_col2" class="data row3 col2" ><a target="_blank" href="OVERALL_F.team.standings.html">OVERALL_F.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row4_col0" class="data row4 col0" >SENIOR</td>
-      <td id="T_index_row4_col1" class="data row4 col1" >M</td>
-      <td id="T_index_row4_col2" class="data row4 col2" ><a target="_blank" href="SENIOR_M.team.standings.html">SENIOR_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row5_col0" class="data row5 col0" >SENIOR</td>
-      <td id="T_index_row5_col1" class="data row5 col1" >F</td>
-      <td id="T_index_row5_col2" class="data row5 col2" ><a target="_blank" href="SENIOR_F.team.standings.html">SENIOR_F.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row6_col0" class="data row6 col0" >U12</td>
-      <td id="T_index_row6_col1" class="data row6 col1" >M</td>
-      <td id="T_index_row6_col2" class="data row6 col2" ><a target="_blank" href="U12_M.team.standings.html">U12_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row7_col0" class="data row7 col0" >U12</td>
-      <td id="T_index_row7_col1" class="data row7 col1" >F</td>
-      <td id="T_index_row7_col2" class="data row7 col2" ><a target="_blank" href="U12_F.team.standings.html">U12_F.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row8_col0" class="data row8 col0" >U14</td>
-      <td id="T_index_row8_col1" class="data row8 col1" >M</td>
-      <td id="T_index_row8_col2" class="data row8 col2" ><a target="_blank" href="U14_M.team.standings.html">U14_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row9_col0" class="data row9 col0" >U14</td>
-      <td id="T_index_row9_col1" class="data row9 col1" >F</td>
-      <td id="T_index_row9_col2" class="data row9 col2" ><a target="_blank" href="U14_F.team.standings.html">U14_F.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row10_col0" class="data row10 col0" >U16</td>
-      <td id="T_index_row10_col1" class="data row10 col1" >M</td>
-      <td id="T_index_row10_col2" class="data row10 col2" ><a target="_blank" href="U16_M.team.standings.html">U16_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row11_col0" class="data row11 col0" >U16</td>
-      <td id="T_index_row11_col1" class="data row11 col1" >F</td>
-      <td id="T_index_row11_col2" class="data row11 col2" ><a target="_blank" href="U16_F.team.standings.html">U16_F.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row12_col0" class="data row12 col0" >U18</td>
-      <td id="T_index_row12_col1" class="data row12 col1" >M</td>
-      <td id="T_index_row12_col2" class="data row12 col2" ><a target="_blank" href="U18_M.team.standings.html">U18_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row13_col0" class="data row13 col0" >U18</td>
-      <td id="T_index_row13_col1" class="data row13 col1" >F</td>
-      <td id="T_index_row13_col2" class="data row13 col2" ><a target="_blank" href="U18_F.team.standings.html">U18_F.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row14_col0" class="data row14 col0" >U20</td>
-      <td id="T_index_row14_col1" class="data row14 col1" >M</td>
-      <td id="T_index_row14_col2" class="data row14 col2" ><a target="_blank" href="U20_M.team.standings.html">U20_M.team.standings.html</a></td>
-    </tr>
-    <tr>
-      <td id="T_index_row15_col0" class="data row15 col0" >U20</td>
-      <td id="T_index_row15_col1" class="data row15 col1" >F</td>
-      <td id="T_index_row15_col2" class="data row15 col2" ><a target="_blank" href="U20_F.team.standings.html">U20_F.team.standings.html</a></td>
-    </tr>
-  </tbody>
-</table>
+</head>
+<body>
+<header class="site-header"><div class="container"><a class="brand" href="https://westleague.org.uk/">West District XC League</a><span class="tagline">Results</span></div></header>
+<main class="container">
+<h1>League standings — 2026-27</h1>
+<p class="lede">Team standings for the 2026-27 season, by competition and gender, plus club and participation summaries.</p>
+<h2>U12</h2>
+<ul class="link-list">
+<li><a href="U12_M.team.standings.html">Male standings</a></li>
+<li><a href="U12_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>U14</h2>
+<ul class="link-list">
+<li><a href="U14_M.team.standings.html">Male standings</a></li>
+<li><a href="U14_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>U16</h2>
+<ul class="link-list">
+<li><a href="U16_M.team.standings.html">Male standings</a></li>
+<li><a href="U16_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>U18</h2>
+<ul class="link-list">
+<li><a href="U18_M.team.standings.html">Male standings</a></li>
+<li><a href="U18_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>U20</h2>
+<ul class="link-list">
+<li><a href="U20_M.team.standings.html">Male standings</a></li>
+<li><a href="U20_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>SENIOR</h2>
+<ul class="link-list">
+<li><a href="SENIOR_M.team.standings.html">Male standings</a></li>
+<li><a href="SENIOR_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>MASTER</h2>
+<ul class="link-list">
+<li><a href="MASTER_M.team.standings.html">Male standings</a></li>
+<li><a href="MASTER_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>OVERALL</h2>
+<ul class="link-list">
+<li><a href="OVERALL_M.team.standings.html">Male standings</a></li>
+<li><a href="OVERALL_F.team.standings.html">Female standings</a></li>
+</ul>
+<h2>Summaries</h2>
+<ul class="link-list">
+<li><a href="club_position_summary.html">Club position summary</a></li>
+<li><a href="by_club.html">Participation by club</a></li>
+<li><a href="by_gender.html">Participation by gender</a></li>
+<li><a href="by_competition.html">Participation by competition</a></li>
+<li><a href="by_competition_gender.html">Participation by competition and gender</a></li>
+</ul>
+
+</main>
+<footer class="site-footer"><div class="container">Results are provisional until all team submissions are received &middot; <a href="https://westleague.org.uk/">westleague.org.uk</a> &middot; <a href="https://results.westleague.org.uk/">results.westleague.org.uk</a></div></footer>
+</body>
+</html>

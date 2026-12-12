@@ -9,7 +9,6 @@ dependencies = [
     "python-dotenv",
     "openpyxl",
     "tabulate",
-    "pretty-html-table",
     "jinja2",
     "pdfkit",
     "pypdf",

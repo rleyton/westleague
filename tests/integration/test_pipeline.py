@@ -91,6 +91,7 @@ class TestProcessResults:
         assert sorted(results_dir.glob("*.team.results.csv"))
         assert sorted(results_dir.glob("*.agecat.results.csv"))
         assert (results_dir / "html" / "index.html").is_file()
+        assert (results_dir / "markdown" / "index.md").is_file()
         assert (results_dir / "missingTeamSubmissions.csv").is_file()
         assert (results_dir / "html" / "volunteers.html").is_file()
 
@@ -122,6 +123,7 @@ class TestTeamStandings:
         assert produced == EXPECTED_STANDINGS
         assert (standings / "html" / "club_position_summary.html").is_file()
         assert (standings / "html" / "index.html").is_file()
+        assert (standings / "markdown" / "index.md").is_file()
 
 
 class TestRegressionVsCommittedBaseline:
