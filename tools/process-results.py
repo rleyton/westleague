@@ -14,7 +14,7 @@ from src.utils_consts import (
 )
 from src.adapter_pdf import generate_pdf, combined_pdf, generate_single_pdf
 from src.utils_functions import fetch_races_from_dir, fetch_volunteers_from_dir
-from src.adapter_gender import gender_process
+from src.adapter_gender import gender_process, attendance_by_gender
 from src.adapter_team import process_clubs, load_club_submissions
 from src.adapter_results import (
     results_merge,
@@ -77,7 +77,8 @@ missingClubs = set()
 eventMeta = {}
 index = []
 eventTotalParticipants = 0
-totalGenderParticipants = {}
+# attendance by gender is computed from the raw merged results below
+# (see attendance_by_gender) so it always reconciles with the attendance total
 pdfs = []
 
 # for each race we have files for
@@ -153,6 +154,8 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
         )
         missingClubs = missingClubs.union(raceMissingClubs)
 
+    pretty_race = race.replace("_", " ")
+
     # Now we have a results DataFrame, so process the competition results
     (racemeta, teamResults[race], ageCatResults[race]) = calculate_competition_points(
         results=results[race], teams=teams, race=race
@@ -163,7 +166,13 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
     # core results (the "event results" artefact suffix is unchanged)
     if results[race] is not None:
         resultsPages = export_results(
-            results=results[race], base_file_name=race, suffix=".event.results"
+            results=results[race],
+            base_file_name=race,
+            suffix=".event.results",
+            description=(
+                f"Every finisher in {pretty_race} at Event #{event_number}, in "
+                "finishing order, with club and age category."
+            ),
         )
         # the index keys below ("event", "competition") are the published column
         # names of results index.html — unchanged artefacts
@@ -194,6 +203,11 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
                         results=ageCatResults[race][gender][ageCat],
                         base_file_name=baseFileName,
                         suffix=".agecat.results",
+                        description=(
+                            f"{ageCat} {GENDER_COMPETITION_MAP[gender]} "
+                            f"placings for {pretty_race} — positions within the "
+                            "age category."
+                        ),
                     )
                     resultsHTML[gender][ageCat] = (
                         RESULTS_DIR + "/html/" + get_html(ageCatResultsPage)
@@ -214,23 +228,11 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
     # team results
     if teamResults[race] is not None:
         for gender in teamResults[race]:
-
-            if gender not in totalGenderParticipants:
-                totalGenderParticipants[gender] = 0
-
             for ageCat in teamResults[race][gender]:
                 if ageCat not in eventMeta:
                     eventMeta[ageCat] = {}
 
                 eventMeta[ageCat][gender] = racemeta[ageCat][gender]
-                # for n_gender in racemeta["totals"]["gender"]:
-                #     if n_gender in ageCat[n_gender]:
-                #         eventMeta[ageCat][n_gender]["breakout"]=racemeta["totals"]["gender"][n_gender]
-
-                if ageCat != "OVERALL":
-                    totalGenderParticipants[gender] += racemeta[ageCat][gender][
-                        "participants"
-                    ]
 
                 baseFileName = (
                     race + "." + ageCat + "." + GENDER_COMPETITION_MAP[gender]
@@ -240,6 +242,10 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
                     results=teamResults[race][gender][ageCat],
                     base_file_name=baseFileName,
                     suffix=".team.results",
+                    description=(
+                        f"{ageCat} {GENDER_COMPETITION_MAP[gender]} team scores "
+                        f"for {pretty_race} — clubs ranked by total points (lowest wins)."
+                    ),
                 )
 
                 if GENERATE_PDF:
@@ -266,6 +272,10 @@ for race in sorted(fetch_races_from_dir(DATA_DIR)):
             f"Unexpectedly no merged results for team results in race {race}"
         )
 
+# Attendance by gender: raw finisher counts (M/F/A/unknown). Non-binary
+# runners are counted under "A"; sums to attendance.total.
+totalGenderParticipants = attendance_by_gender(results)
+
 # TODO: This all needs refactoring/tidying up
 json_write(
     object={
@@ -286,7 +296,14 @@ theMissingTeams = missing.join(
 )
 
 missing_teams = export_results(
-    results=theMissingTeams, base_file_name="", suffix="missingTeamSubmissions"
+    results=theMissingTeams,
+    base_file_name="",
+    suffix="missingTeamSubmissions",
+    description=(
+        f"Clubs that had not submitted results for Event #{event_number} "
+        "when these pages were generated — results are provisional until "
+        "every club is in."
+    ),
 )
 
 index.append(
@@ -304,7 +321,14 @@ if volunteersFile:
 
     volunteers.columns = ["Name", "Role"]
 
-    vols = export_results(results=volunteers, base_file_name="", suffix="volunteers")
+    vols = export_results(
+        results=volunteers,
+        base_file_name="",
+        suffix="volunteers",
+        description=(
+            f"Everyone who helped make Event #{event_number} happen. Thank you!"
+        ),
+    )
 
     index.append(
         {

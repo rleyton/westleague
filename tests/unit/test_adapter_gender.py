@@ -156,3 +156,45 @@ class TestGenderProcess:
         result = gender_process(df, genderdf)
 
         assert result["gender"].dtype == object  # pandas string type
+
+
+class TestAttendanceByGender:
+    """Tests for attendance_by_gender"""
+
+    def test_counts_finishers_per_gender(self):
+        import pandas as pd
+        from tools.src.adapter_gender import attendance_by_gender
+
+        race = pd.DataFrame({"gender": ["M", "F", "M", "A"]})
+        counts = attendance_by_gender({"race": race})
+        assert counts == {"M": 2, "F": 1, "A": 1}
+
+    def test_sums_across_races(self):
+        import pandas as pd
+        from tools.src.adapter_gender import attendance_by_gender
+
+        races = {
+            "U12_Boys": pd.DataFrame({"gender": ["M", "M", "M"]}),
+            "U12_Girls": pd.DataFrame({"gender": ["F", "A"]}),
+        }
+        counts = attendance_by_gender(races)
+        assert counts == {"M": 3, "F": 1, "A": 1}
+
+    def test_always_has_m_f_a_keys(self):
+        import pandas as pd
+        from tools.src.adapter_gender import attendance_by_gender
+
+        counts = attendance_by_gender({"race": pd.DataFrame({"gender": ["M"]})})
+        assert counts == {"M": 1, "F": 0, "A": 0}
+
+    def test_unknown_codes_collapse_to_unknown(self):
+        import pandas as pd
+        from tools.src.adapter_gender import attendance_by_gender
+
+        counts = attendance_by_gender({"race": pd.DataFrame({"gender": ["Q", "Q", ""]})})
+        assert counts["unknown"] == 3
+
+    def test_empty_results(self):
+        from tools.src.adapter_gender import attendance_by_gender
+
+        assert attendance_by_gender({}) == {"M": 0, "F": 0, "A": 0}

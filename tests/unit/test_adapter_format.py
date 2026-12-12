@@ -5,6 +5,7 @@ import pandas as pd
 from tools.src.adapter_format import (
     check_dirs_exist,
     export_results,
+    dataframe_to_markdown,
     get_html
 )
 
@@ -108,3 +109,57 @@ class TestGetHtml:
         result = get_html(data)
 
         assert result == "file.html"
+
+class TestDataframeToMarkdown:
+    """Tests for dataframe_to_markdown"""
+
+    def test_club_name_linked_and_url_column_dropped(self):
+        df = pd.DataFrame(
+            {
+                "Club name": ["Airdrie Harriers", "No Site Club"],
+                "Website": ["https://example.com/", ""],
+                "pts": [10, 4],
+            }
+        )
+        md = dataframe_to_markdown(df, link=("Club name", "Website"))
+        assert "[Airdrie Harriers](<https://example.com/>)" in md
+        assert "No Site Club" in md
+        assert "Website" not in md
+
+    def test_columns_rename_header(self):
+        df = pd.DataFrame({"1": [22], "Total": [22]})
+        md = dataframe_to_markdown(df, columns={"1": "Event 1"})
+        assert "Event 1" in md
+
+    def test_nan_renders_blank_not_literal(self):
+        df = pd.DataFrame({"x": [float("nan"), 1.0]})
+        md = dataframe_to_markdown(df)
+        assert "nan" not in md
+
+
+class TestNonBinaryFootnote:
+    """Tests for the A = non-binary footnote"""
+
+    def test_footnote_present_when_a_finisher_present(self, tmp_path):
+        df = pd.DataFrame({"gender": ["M", "A"], "name": ["Sam", "Alex"]})
+        files = export_results(
+            results=df,
+            results_dir=str(tmp_path),
+            base_file_name="test",
+            suffix=".event.results",
+        )
+        html = open(files["html"]).read()
+        md = open(files["markdown"]).read()
+        assert "A = non-binary" in html
+        assert "A = non-binary" in md
+
+    def test_footnote_absent_without_a_finisher(self, tmp_path):
+        df = pd.DataFrame({"gender": ["M", "F"], "name": ["Sam", "Jo"]})
+        files = export_results(
+            results=df,
+            results_dir=str(tmp_path),
+            base_file_name="test",
+            suffix=".event.results",
+        )
+        assert "non-binary" not in open(files["html"]).read()
+        assert "non-binary" not in open(files["markdown"]).read()

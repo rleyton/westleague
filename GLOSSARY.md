@@ -41,7 +41,7 @@ The age grouping a **Runner** competes in (U12, U14, U16, U18, U20, SENIOR, MAST
 _Avoid_: age group, agegroup
 
 **Gender Competition**:
-The male or female competition the league runs; non-binary **Runners** compete in the male competition, and are shown as non-binary in results.
+The male or female competition the league runs; non-binary **Runners** compete in the male competition, are shown as `A` in results (with an explanatory footnote on pages where they appear), and are counted separately in the attendance breakdown (`attendance.gender` in `meta.json`).
 _Avoid_: gender category
 
 ### Scoring

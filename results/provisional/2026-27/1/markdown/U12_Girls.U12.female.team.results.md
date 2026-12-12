@@ -1,12 +1,12 @@
-|   position | Club name             |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                                |
-|-----------:|:----------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|:---------------------------------------|
-|          1 | Law & District AAC    |     37 | F        | 3,4,9               |           16 |               0 |            16 |                4 | http://www.lawaac.co.uk/               |
-|          2 | Kilbarchan AAC        |     34 | F        | 5,8,16              |           29 |               0 |            29 |               10 | https://kilbarchanaac.org.uk/          |
-|          3 | Kilmarnock H&AC       |      2 | F        | 7,11,12             |           30 |               0 |            30 |                5 | http://www.kilmarnockharriers.com/     |
-|          4 | Garscube Harriers     |      9 | F        | 1,2                 |            3 |              40 |            43 |                2 | https://www.garscubeharriers.org.uk/   |
-|          5 | VP-Glasgow            |     54 | F        | 10,21,24            |           55 |               0 |            55 |                3 | https://www.vp-glasgow.com             |
-|          6 | Airdrie Harriers      |     11 | F        | 13,22               |           35 |              40 |            75 |                2 | http://airdrieharriers.org/            |
-|          7 | East Kilbride AC      |      1 | F        | 6                   |            6 |              80 |            86 |                1 | http://www.ekac.org.uk/                |
-|          8 | Ayr Seaforth AC       |     14 | F        | 14                  |           14 |              80 |            94 |                1 | https://www.ayrseaforth.co.uk/         |
-|          9 | Bellahouston Harriers |      8 | F        | 15                  |           15 |              80 |            95 |                1 | http://www.bellahoustonharriers.co.uk/ |
-|         10 | West End RR           |     56 | F        | 18                  |           18 |              80 |            98 |                1 | https://www.westendroadrunners.co.uk/  |
+|   position | Club name                                                         |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers |
+|-----------:|:------------------------------------------------------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|
+|          1 | [Law & District AAC](<http://www.lawaac.co.uk/>)                  |     37 | F        | 3,4,9               |           16 |               0 |            16 |                4 |
+|          2 | [Kilbarchan AAC](<https://kilbarchanaac.org.uk/>)                 |     34 | F        | 5,8,16              |           29 |               0 |            29 |               10 |
+|          3 | [Kilmarnock H&AC](<http://www.kilmarnockharriers.com/>)           |      2 | F        | 7,11,12             |           30 |               0 |            30 |                5 |
+|          4 | [Garscube Harriers](<https://www.garscubeharriers.org.uk/>)       |      9 | F        | 1,2                 |            3 |              40 |            43 |                2 |
+|          5 | [VP-Glasgow](<https://www.vp-glasgow.com>)                        |     54 | F        | 10,21,24            |           55 |               0 |            55 |                3 |
+|          6 | [Airdrie Harriers](<http://airdrieharriers.org/>)                 |     11 | F        | 13,22               |           35 |              40 |            75 |                2 |
+|          7 | [East Kilbride AC](<http://www.ekac.org.uk/>)                     |      1 | F        | 6                   |            6 |              80 |            86 |                1 |
+|          8 | [Ayr Seaforth AC](<https://www.ayrseaforth.co.uk/>)               |     14 | F        | 14                  |           14 |              80 |            94 |                1 |
+|          9 | [Bellahouston Harriers](<http://www.bellahoustonharriers.co.uk/>) |      8 | F        | 15                  |           15 |              80 |            95 |                1 |
+|         10 | [West End RR](<https://www.westendroadrunners.co.uk/>)            |     56 | F        | 18                  |           18 |              80 |            98 |                1 |

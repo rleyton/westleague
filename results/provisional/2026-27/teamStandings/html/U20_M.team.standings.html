@@ -47,6 +47,7 @@ tbody tr:last-child { border-bottom: none; }
 a { color: #0b5cad; }
 a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
 .back { margin: 1.25rem 0 1.5rem; font-size: 0.9rem; }
+.note { color: #5a6a7d; font-size: 0.85rem; margin: 0.6rem 0 0; font-style: italic; }
 .site-footer { border-top: 1px solid #dbe2ea; background: #ffffff;
   color: #5a6a7d; font-size: 0.85rem; }
 .site-footer .container { padding: 0.8rem 1rem; }
@@ -65,6 +66,12 @@ a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
   .back { display: none; }
   a { color: #000000; text-decoration: none; }
 }
+.table-wrap.compact table { font-size: 0.7rem; table-layout: fixed; width: 100%; }
+.table-wrap.compact thead th { font-size: 0.6rem; padding: 0.25rem 0.2rem; white-space: normal; }
+.table-wrap.compact th, .table-wrap.compact td { padding: 0.22rem 0.3rem; overflow-wrap: anywhere; }
+@media print {
+  .table-wrap.compact table { font-size: 0.62rem; }
+}
 @media (max-width: 40rem) {
   .link-list { columns: 1; }
 }
@@ -74,8 +81,9 @@ a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
 <header class="site-header"><div class="container"><a class="brand" href="https://westleague.org.uk/">West District XC League</a><span class="tagline">Results</span></div></header>
 <main class="container">
 <h1>U20 Male — league standings</h1>
-<div class="table-wrap"><table><thead><tr><th scope="col" class="num">1</th><th scope="col" class="num">Total</th><th scope="col">Club name</th><th scope="col">Website</th></tr></thead><tbody><tr><td class="num">23</td><td class="num">23</td><td>Queen&#x27;s Park AC</td><td>https://queensparkac-org-uk.l.ink</td></tr></tbody></table></div>
-<p class="back"><a href="index.html">&larr; All results</a></p>
+<p class="lede">U20 male league standings for the season. One column per event (points scored there) and a Total (points across the season) — lowest wins; ties are broken by club number, lower first.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col" class="num">Event 1</th><th scope="col" class="num">Total</th><th scope="col">Club name</th></tr></thead><tbody><tr><td class="num">23</td><td class="num">23</td><td><a href="https://queensparkac-org-uk.l.ink" target="_blank" rel="noopener noreferrer">Queen&#x27;s Park AC</a></td></tr></tbody></table></div>
+<p class="back"><a href="index.html">&larr; All standings</a></p>
 </main>
 <footer class="site-footer"><div class="container">Results are provisional until all team submissions are received &middot; <a href="https://westleague.org.uk/">westleague.org.uk</a> &middot; <a href="https://results.westleague.org.uk/">results.westleague.org.uk</a></div></footer>
 </body>

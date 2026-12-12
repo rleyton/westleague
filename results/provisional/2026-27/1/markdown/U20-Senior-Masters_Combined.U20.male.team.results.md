@@ -1,3 +1,3 @@
-|   position | Club name       |   team | gender   |   finisherPositions |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                           |
-|-----------:|:----------------|-------:|:---------|--------------------:|-------------:|----------------:|--------------:|-----------------:|:----------------------------------|
-|          1 | Queen's Park AC |     58 | M        |                   1 |            1 |              22 |            23 |                1 | https://queensparkac-org-uk.l.ink |
+|   position | Club name                                              |   team | gender   |   finisherPositions |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers |
+|-----------:|:-------------------------------------------------------|-------:|:---------|--------------------:|-------------:|----------------:|--------------:|-----------------:|
+|          1 | [Queen's Park AC](<https://queensparkac-org-uk.l.ink>) |     58 | M        |                   1 |            1 |              22 |            23 |                1 |

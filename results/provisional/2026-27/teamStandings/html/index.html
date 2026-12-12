@@ -47,6 +47,7 @@ tbody tr:last-child { border-bottom: none; }
 a { color: #0b5cad; }
 a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
 .back { margin: 1.25rem 0 1.5rem; font-size: 0.9rem; }
+.note { color: #5a6a7d; font-size: 0.85rem; margin: 0.6rem 0 0; font-style: italic; }
 .site-footer { border-top: 1px solid #dbe2ea; background: #ffffff;
   color: #5a6a7d; font-size: 0.85rem; }
 .site-footer .container { padding: 0.8rem 1rem; }
@@ -64,6 +65,12 @@ a:focus-visible { outline: 3px solid #c9a227; outline-offset: 2px; }
   tr { break-inside: avoid; }
   .back { display: none; }
   a { color: #000000; text-decoration: none; }
+}
+.table-wrap.compact table { font-size: 0.7rem; table-layout: fixed; width: 100%; }
+.table-wrap.compact thead th { font-size: 0.6rem; padding: 0.25rem 0.2rem; white-space: normal; }
+.table-wrap.compact th, .table-wrap.compact td { padding: 0.22rem 0.3rem; overflow-wrap: anywhere; }
+@media print {
+  .table-wrap.compact table { font-size: 0.62rem; }
 }
 @media (max-width: 40rem) {
   .link-list { columns: 1; }

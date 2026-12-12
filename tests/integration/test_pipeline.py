@@ -27,6 +27,18 @@ from tests.integration.workbench import (
 DATA_EVENT_DIR = REPO_ROOT / "data" / YEAR / EVENT
 RESULTS_EVENT_DIR = REPO_ROOT / "results" / "provisional" / YEAR / EVENT
 
+
+def _assert_markdown_links_resolve(markdown_dir):
+    """Every relative link in the generated markdown index must exist on disk"""
+    import re
+
+    index = markdown_dir / "index.md"
+    links = re.findall(r"\]\((?!https?://)([^)#]+)\)", index.read_text())
+    assert links, "expected relative links in index.md"
+    for link in links:
+        target = markdown_dir / link
+        assert target.is_file(), f"{link} linked from {index} but not found"
+
 # Team standings produced by team-results.py for 2026-27 (sorted)
 EXPECTED_STANDINGS = sorted(
     [
@@ -92,16 +104,21 @@ class TestProcessResults:
         assert sorted(results_dir.glob("*.agecat.results.csv"))
         assert (results_dir / "html" / "index.html").is_file()
         assert (results_dir / "markdown" / "index.md").is_file()
+        _assert_markdown_links_resolve(results_dir / "markdown")
         assert (results_dir / "missingTeamSubmissions.csv").is_file()
         assert (results_dir / "html" / "volunteers.html").is_file()
 
     def test_meta_json_attendance(self, workbench):
-        """meta.json records the event attendance"""
+        """meta.json records the event attendance, reconciling exactly"""
         meta_file = (
             workbench["path"] / "results" / "provisional" / YEAR / EVENT / "meta.json"
         )
         meta = json.loads(meta_file.read_text())
-        assert meta["attendance"]["total"] > 0
+        attendance = meta["attendance"]
+        assert attendance["total"] > 0
+        # gender breakdown (always includes A) must add back up to the total
+        assert set(attendance["gender"]) >= {"M", "F", "A"}
+        assert sum(attendance["gender"].values()) == attendance["total"]
 
     def test_no_pdfs_when_disabled(self, workbench):
         """GENERATE_PDF=false in the workbench .env means no PDF outputs"""
@@ -124,6 +141,15 @@ class TestTeamStandings:
         assert (standings / "html" / "club_position_summary.html").is_file()
         assert (standings / "html" / "index.html").is_file()
         assert (standings / "markdown" / "index.md").is_file()
+        for stem in (
+            "club_position_summary",
+            "by_club",
+            "by_gender",
+            "by_competition",
+            "by_competition_gender",
+        ):
+            assert (standings / "markdown" / f"{stem}.md").is_file()
+        _assert_markdown_links_resolve(standings / "markdown")
 
 
 class TestRegressionVsCommittedBaseline:

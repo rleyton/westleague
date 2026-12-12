@@ -458,7 +458,6 @@ class TestCalculateCompetitionPoints:
 
     @patch('tools.src.adapter_points.GENDER_COMPETITIONS', ['M', 'F'])
     @patch('tools.src.adapter_points.PENALTY_POINTS', 100)
-    @patch('tools.src.adapter_points.NONBINARY', 'A')
     def test_processes_competition_points(self):
         """Should process competition points for genders and age categories"""
         from tools.src.adapter_points import calculate_competition_points

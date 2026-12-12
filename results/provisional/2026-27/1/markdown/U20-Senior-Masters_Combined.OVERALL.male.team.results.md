@@ -1,22 +1,22 @@
-|   position | Club name             |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers | Website                                    |
-|-----------:|:----------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|:-------------------------------------------|
-|          1 | Bellahouston Harriers |      8 | M        | 1,14,16,20          |           51 |               0 |            51 |               10 | http://www.bellahoustonharriers.co.uk/     |
-|          2 | Kilbarchan AAC        |     34 | M        | 4,8,21,37           |           70 |               0 |            70 |                6 | https://kilbarchanaac.org.uk/              |
-|          3 | Queen's Park AC       |     58 | M        | 6,13,15             |           34 |              75 |           109 |                3 | https://queensparkac-org-uk.l.ink          |
-|          4 | Bellahouston RR       |      3 | M        | 2,12,23             |           37 |              75 |           112 |                3 | https://www.bellahoustonroadrunners.co.uk/ |
-|          5 | Cambuslang Harriers   |      6 | M        | 10,24,31            |           65 |              75 |           140 |                3 | https://cambuslangharriers.org/            |
-|          6 | East Kilbride AC      |      1 | M        | 3,30,45             |           78 |              75 |           153 |                3 | http://www.ekac.org.uk/                    |
-|          7 | Westerlands CCC       |      5 | M        | 18,40,52,53         |          163 |               0 |           163 |                5 | https://westerlandsccc.co.uk/              |
-|          8 | Shettleston Harriers  |     10 | M        | 5,33,61             |           99 |              75 |           174 |                3 | http://shettlestonharriers.org.uk/         |
-|          9 | Ayr Seaforth AC       |     14 | M        | 9,17                |           26 |             150 |           176 |                2 | https://www.ayrseaforth.co.uk/             |
-|         10 | Giffnock North AC     |      7 | M        | 7,27                |           34 |             150 |           184 |                2 | https://www.giffnocknorth.co.uk/           |
-|         11 | Irvine RC             |     33 | M        | 11,26               |           37 |             150 |           187 |                2 | https://www.irvinerunningclub.co.uk/       |
-|         12 | Inverclyde AC         |      4 | M        | 19,22               |           41 |             150 |           191 |                2 | https://www.inverclydeac.org/              |
-|         13 | Kilmarnock H&AC       |      2 | M        | 29,32               |           61 |             150 |           211 |                2 | http://www.kilmarnockharriers.com/         |
-|         14 | Helensburgh AAC       |     32 | M        | 25,36               |           61 |             150 |           211 |                2 | https://www.helensburghaac.com/            |
-|         15 | Troon Tortoises       |     53 | M        | 35,43,59            |          137 |              75 |           212 |                3 | http://troontortoises.co.uk                |
-|         16 | Newton Road Runners   |     42 | M        | 38,50,51            |          139 |              75 |           214 |                3 | https://www.newton-roadrunners.com/        |
-|         17 | Motherwell AC         |     40 | M        | 42,44,54            |          140 |              75 |           215 |                3 | https://motherwellac.com/                  |
-|         18 | Springburn Harriers   |     48 | M        | 28,58               |           86 |             150 |           236 |                2 | https://www.springburnharriers.co.uk/      |
-|         19 | Calderglen Harriers   |     17 | M        | 46,62,64,65         |          237 |               0 |           237 |                4 | http://www.calderglenharriers.org.uk/      |
-|         20 | Glasgow FrontRunners  |     27 | M        | 57,63               |          120 |             150 |           270 |                2 | https://www.glasgowfrontrunners.org/       |
+|   position | Club name                                                         |   team | gender   | finisherPositions   |   teamPoints |   penaltyPoints |   totalPoints |   totalFinishers |
+|-----------:|:------------------------------------------------------------------|-------:|:---------|:--------------------|-------------:|----------------:|--------------:|-----------------:|
+|          1 | [Bellahouston Harriers](<http://www.bellahoustonharriers.co.uk/>) |      8 | M        | 1,14,16,20          |           51 |               0 |            51 |               10 |
+|          2 | [Kilbarchan AAC](<https://kilbarchanaac.org.uk/>)                 |     34 | M        | 4,8,21,37           |           70 |               0 |            70 |                6 |
+|          3 | [Queen's Park AC](<https://queensparkac-org-uk.l.ink>)            |     58 | M        | 6,13,15             |           34 |              75 |           109 |                3 |
+|          4 | [Bellahouston RR](<https://www.bellahoustonroadrunners.co.uk/>)   |      3 | M        | 2,12,23             |           37 |              75 |           112 |                3 |
+|          5 | [Cambuslang Harriers](<https://cambuslangharriers.org/>)          |      6 | M        | 10,24,31            |           65 |              75 |           140 |                3 |
+|          6 | [East Kilbride AC](<http://www.ekac.org.uk/>)                     |      1 | M        | 3,30,45             |           78 |              75 |           153 |                3 |
+|          7 | [Westerlands CCC](<https://westerlandsccc.co.uk/>)                |      5 | M        | 18,40,52,53         |          163 |               0 |           163 |                5 |
+|          8 | [Shettleston Harriers](<http://shettlestonharriers.org.uk/>)      |     10 | M        | 5,33,61             |           99 |              75 |           174 |                3 |
+|          9 | [Ayr Seaforth AC](<https://www.ayrseaforth.co.uk/>)               |     14 | M        | 9,17                |           26 |             150 |           176 |                2 |
+|         10 | [Giffnock North AC](<https://www.giffnocknorth.co.uk/>)           |      7 | M        | 7,27                |           34 |             150 |           184 |                2 |
+|         11 | [Irvine RC](<https://www.irvinerunningclub.co.uk/>)               |     33 | M        | 11,26               |           37 |             150 |           187 |                2 |
+|         12 | [Inverclyde AC](<https://www.inverclydeac.org/>)                  |      4 | M        | 19,22               |           41 |             150 |           191 |                2 |
+|         13 | [Kilmarnock H&AC](<http://www.kilmarnockharriers.com/>)           |      2 | M        | 29,32               |           61 |             150 |           211 |                2 |
+|         14 | [Helensburgh AAC](<https://www.helensburghaac.com/>)              |     32 | M        | 25,36               |           61 |             150 |           211 |                2 |
+|         15 | [Troon Tortoises](<http://troontortoises.co.uk>)                  |     53 | M        | 35,43,59            |          137 |              75 |           212 |                3 |
+|         16 | [Newton Road Runners](<https://www.newton-roadrunners.com/>)      |     42 | M        | 38,50,51            |          139 |              75 |           214 |                3 |
+|         17 | [Motherwell AC](<https://motherwellac.com/>)                      |     40 | M        | 42,44,54            |          140 |              75 |           215 |                3 |
+|         18 | [Springburn Harriers](<https://www.springburnharriers.co.uk/>)    |     48 | M        | 28,58               |           86 |             150 |           236 |                2 |
+|         19 | [Calderglen Harriers](<http://www.calderglenharriers.org.uk/>)    |     17 | M        | 46,62,64,65         |          237 |               0 |           237 |                4 |
+|         20 | [Glasgow FrontRunners](<https://www.glasgowfrontrunners.org/>)    |     27 | M        | 57,63               |          120 |             150 |           270 |                2 |
