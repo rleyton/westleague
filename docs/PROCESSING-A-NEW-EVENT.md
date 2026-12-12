@@ -3,10 +3,22 @@
 How a league event goes from "clubs upload their spreadsheets" to published
 results, and where you (the human in the loop) act along the way.
 
-Using **event #2 of 2026-27** (Calderglen Park, East Kilbride) as the running
-example; the same steps apply to any season/event. To read the published
-results — filenames, result types, points and standings — see
-[RESULTS-EXPLAINED.md](RESULTS-EXPLAINED.md).
+This walkthrough is a **case study of event #1 of 2026-27** (Brediland Park,
+Foxbar, Paisley — Saturday, 31st October 2026): the first event genuinely
+processed with this tooling. Every path, file and warning quoted here is
+real and present in the repository, so you can follow along against actual
+data. The same steps apply to any season/event.
+
+> **What has changed since event 1:** event 1 was processed manually, across
+> a series of branches (the `2027-paisley-result-set-*` history). Today the
+> regeneration step is automated in CI — pushing submissions triggers the
+> [`Generate results` workflow](../.github/workflows/results.yml), which
+> rebuilds the results and opens a PR to `main`. The human steps — collect,
+> commit, review, merge — are unchanged; where this guide's steps are now
+> automated, it says so.
+
+To read the published results themselves — filenames, result types, points
+and standings — see [RESULTS-EXPLAINED.md](RESULTS-EXPLAINED.md).
 
 ## The end-to-end picture
 
@@ -19,13 +31,13 @@ submission form ──────┤  ──▶ files into data/<season>/<event
 on westleague.org.uk  │  4. git add + commit + push
                       │                                        ├─ results.yml regenerates
 event transcriber ─────┘  (event.xlsx, transcribed from the manual      │  results (CSV/MD/HTML/PDF),
-                                                                │  commits them to the branch
-                                                                └─ opens/updates PR to main
-                                                                     │
-                                                    you review the PR and merge
-                                                                     │
-                                                          GitHub Pages publishes
-                                                          results.westleague.org.uk
+                                                                  │  commits them to the branch
+                                                                  └─ opens/updates PR to main
+                                                                       │
+                                                      you review the PR and merge
+                                                                       │
+                                                            GitHub Pages publishes
+                                                            results.westleague.org.uk
 ```
 
 The only manual steps are: fetching the uploaded files (`tools/fetch-submissions.py` —
@@ -54,13 +66,17 @@ the results to results.westleague.org.uk. Keeping `main` PR-only means every
 published result has a review attached, and `main` never holds unreviewed
 data.
 
+(Event 1 predates this automation and was merged branch-by-branch; the
+principle is the same, the mechanics are kinder now.)
+
 ## What you need
 
 - [uv](https://docs.astral.sh/uv/) — the only prerequisite; `uv sync`
   provisions Python 3.14 itself
 - Access to the submitted files:
   - `uv run python tools/fetch-submissions.py` (see [step 3](#3-collect-the-submissions)),
-    or manually via the WordPress admin / SFTP (the pre-tool route — still valid)
+    or by hand — the WordPress admin panel, the plugin's notification-email
+    attachments, or SFTP (the pre-tool routes — still valid)
 - The event's `event.xlsx` — transcribed by a race-day volunteer from the
   manual recording sheets; it reaches the repo out-of-band (usually by email)
 - For PDF outputs only: a `wkhtmltopdf`-compatible executable
@@ -75,11 +91,11 @@ tracked by git):
 cp .env.example .env
 ```
 
-Then set the season and event:
+Then set the season and event. For our case study, event 1:
 
 ```dotenv
 PROCESS_YEAR="2026-27"
-PROCESS_EVENT=2
+PROCESS_EVENT=1
 ```
 
 Everything else (workbook location, sheet names, the PDF switch) has
@@ -98,40 +114,61 @@ and **contact email** fields (typo-prone — expect anything).
 
 Filenames are **not** reliable: clubs upload whatever their file manager
 hands them. Club identity has to be matched from the form fields (and
-filename clues) against `data/reference/clubs.csv`.
+filename clues) against `data/reference/clubs.csv`. The plugin also emails a
+notification per submission with the file attached — one of the ways to
+collect files by hand (see [step 3a](#3a-by-hand-wordpress-admin-notification-emails-or-sftp)).
 
 ## 3. Collect the submissions
 
-Everything an event receives lives in **one directory**:
+Everything an event receives lives in **one directory**. For event 1, that's
+[`data/2026-27/1/club-submissions/`](../data/2026-27/1/club-submissions/) —
+look at it: `event.xlsx` plus 23 club workbooks, named the messy-but-workable
+way clubs actually name things:
 
 ```
-data/2026-27/2/club-submissions/
-  event.xlsx                  # the main event workbook (transcribed from the manual sheets)
-  3.brr.xlsx                  # club submissions — one workbook per club
-  42.newton.xlsx
+data/2026-27/1/club-submissions/
+  event.xlsx                            # the event workbook (transcribed from the manual sheets)
+  1.WestDistrictLeagueTeam-RESULTS-12026.xlsx
+  3.brr.xlsx
+  17.calderglen.xlsx
   ...
 ```
 
 - `event.xlsx` is the main event workbook: recorded times, finish places,
   event metadata and volunteer names.
 - Club workbooks are named `<clubnumber>.<anything>.xlsx` (e.g.
-  `3.brr.xlsx`, `3.bellaroadrunners.xls`); the leading club number followed
-  by a dot is the only stable naming convention. The pipeline parses any
-  `.xlsx` whose filename starts with a club number, and ignores everything
-  else in the directory.
+  `3.brr.xlsx`); the leading club number followed by a dot is the only
+  stable naming convention. The pipeline parses any `.xlsx` whose filename
+  starts with a club number, and ignores everything else in the directory.
 
-### 3a. Today: download by hand
+Not every club that raced submits: for event 1, four clubs never got their
+names in (Calderglen Harriers, Kilbarchan AAC, Law & District AAC and
+Motherwell AC for at least one race — Calderglen's uploaded workbook was
+even empty, "No submissions found in 17.calderglen.xlsx"). Missing
+submissions are *chased, not blocked*: the pipeline processes what it has and
+reports the gaps (see [step 6](#6-review-the-outputs)).
 
-1. Sign in to the WordPress admin (or use SFTP to
-   `jones.mythic-beasts.com`, base path `www/www.westleague.org.uk/wordpress`,
-   uploads under `wp-content/uploads/wdl-results/470/`).
-2. Download each new file.
-3. Rename each to `<club number>.<something>.xlsx` using the club name from
+### 3a. By hand: WordPress admin, notification emails, or SFTP
+
+Three manual routes, all still valid:
+
+- **WordPress admin panel** — sign in and download the uploaded files.
+- **The plugin's notification emails** — the upload plugin emails a
+  notification for each submission with the file attached; save the
+  attachment from the email.
+- **SFTP** — `jones.mythic-beasts.com`, base path
+  `www/www.westleague.org.uk/wordpress`, uploads under
+  `wp-content/uploads/wdl-results/470/`.
+
+Whichever route you use:
+
+1. Download each new file.
+2. Rename each to `<club number>.<something>.xlsx` using the club name from
    the form entry (see `data/reference/clubs.csv` for numbers). If a name is
    ambiguous, use the filename as a clue; if still stuck, email the club
    using the contact email from the form.
-4. Copy the renamed files into `data/<season>/<event>/club-submissions/`.
-5. Note the contact details somewhere ephemeral (not in the repo) if you need
+3. Copy the renamed files into `data/<season>/<event>/club-submissions/`.
+4. Note the contact details somewhere ephemeral (not in the repo) if you need
    to chase anyone; do not commit them.
 
 ### 3b. Fetching uploads from the server: `tools/fetch-submissions.py`
@@ -177,7 +214,7 @@ Host, path and credentials are configurable (`.env`: `FETCH_SUBMISSIONS_HOST`,
 Either way, check the directory before committing:
 
 ```bash
-ls data/2026-27/2/club-submissions/
+ls data/2026-27/1/club-submissions/
 ```
 
 …and skim that every club you expect is present (missing ones mean chasing, not processing).
@@ -187,9 +224,9 @@ ls data/2026-27/2/club-submissions/
 On your event branch (see [Work on a branch](#work-on-a-branch-not-on-main)):
 
 ```bash
-git add data/2026-27/2/club-submissions/*.xlsx
-git commit -m "Add 2026-27 event 2 submissions"
-git push -u origin submissions/2026-27-event-2
+git add data/2026-27/1/club-submissions/*.xlsx
+git commit -m "Add 2026-27 event 1 submissions"
+git push -u origin submissions/2026-27-event-1
 ```
 
 (Choose whichever branch you use for the event; CI opens/updates a PR to
@@ -202,13 +239,18 @@ stay git-ignored. Submission workbooks themselves are tracked (currently
 
 ## 5. Let CI (or your machine) build the results
 
-Pushing the workbooks triggers the `Generate results` workflow
+**Today:** pushing the workbooks triggers the `Generate results` workflow
 ([`.github/workflows/results.yml`](../.github/workflows/results.yml)), which
 regenerates the event's results — CSVs, markdown, HTML and PDFs — plus the
 README event block, commits them back to your branch and opens (or updates) a
-PR to `main`. Merging that PR publishes via GitHub Pages.
+PR to `main`. Merging that PR publishes via GitHub Pages. Seasons/Events CI
+will process are controlled by exclusion in
+[`ci-control.toml`](../ci-control.toml) — anything unlisted is processed, so
+only commit data for events that have actually taken place.
 
-To run the same pipeline locally instead (or to iterate on adjustments):
+**At event 1** (before the automation) this step was manual, and it still is
+if you want to iterate locally — for example while working through
+adjustments:
 
 ```bash
 make
@@ -220,7 +262,7 @@ and writes relative to the root):
 ```bash
 uv run python ./tools/event-to-csv.py             # workbook -> times/places/meta/volunteers CSVs
 uv run python ./tools/club-submissions-to-csv.py  # club workbooks -> club-parsed CSVs
-uv run python ./tools/process-results.py          # merge + points -> results/provisional/2026-27/2/
+uv run python ./tools/process-results.py          # merge + points -> results/provisional/2026-27/1/
 uv run python ./tools/team-results.py             # season tables -> results/provisional/2026-27/teamStandings/
 ```
 
@@ -229,13 +271,30 @@ uv run python ./tools/team-results.py             # season tables -> results/pro
 Tools (see [docs/MACOS.md](MACOS.md)); on Windows see
 [docs/WINDOWS.md](WINDOWS.md) — the four commands work everywhere without it.)
 
+Event 1 processed seven races: `U12_Boys`, `U12_Girls`, `U14_Boys`,
+`U14_Girls`, `U16_Combined`, `U18_Combined` and
+`U20-Senior-Masters_Combined`. A run against the committed event-1 data
+reports, among other things:
+
+```
+INFO: No submissions found in 17.calderglen.xlsx
+WARNING: Race U12_Boys: club number 8 has too many submissions - position recording issue?
+WARNING: Race U12_Boys: no club submission received for: 17 Calderglen Harriers, 34 Kilbarchan AAC, 37 Law & District AAC, 40 Motherwell AC (results recorded without club data)
+```
+
+Warnings are data problems to chase, not tool failures — see
+[docs/DEVELOPMENT.md](DEVELOPMENT.md#reading-the-pipeline-output) for how to
+read a run.
+
 ## 6. Review the outputs
 
-- `results/provisional/2026-27/2/html/index.html` — the event results hub
-- `results/provisional/2026-27/2/missingTeamSubmissions.csv` — clubs with
-  missing names for a race they took part in
-- `results/provisional/2026-27/2/meta.json` — event statistics, including
-  attendance
+For event 1, the real outputs are in
+[`results/provisional/2026-27/1/`](../results/provisional/2026-27/1/):
+
+- `html/index.html` — the event results hub
+- `missingTeamSubmissions.csv` — clubs with missing names for a race they
+  took part in (the chase-list; for event 1 it lists the four clubs above)
+- `meta.json` — event statistics, including attendance (358 for event 1)
 
 Results are **provisional until all club submissions are received** — team
 positions and points will change as later submissions arrive.
@@ -243,22 +302,40 @@ positions and points will change as later submissions arrive.
 ## 7. Adjustments (if needed)
 
 Manual corrections — transcription errors, gender fixes, position changes,
-DNFs — go in `data/adjustments/2026-27/2/{RACE}.adjustments.csv`. See
-[data/adjustments/README.md](../data/adjustments/README.md) for the types of
-adjustment and the file formats, with worked examples from earlier seasons
-under `data/adjustments/`.
+DNFs — go in `data/adjustments/<season>/<event>/{RACE}.adjustments.csv`. The
+types of adjustment and the file formats are documented in
+[data/adjustments/README.md](../data/adjustments/README.md), with worked
+examples from earlier seasons under `data/adjustments/2022-23/` and
+`data/adjustments/2023-24/`.
 
-Commit the adjustment, push, and either let CI regenerate (preferred) or
-re-run `make` locally. Re-runs are deterministic: unchanged inputs produce
+Event 1's corrections are recorded in its
+[README block](../README.md#event-1): a U12 Boys results issue, a U16 place
+recording transcription issue, and a Seniors place fix (P80, 43→42). Note
+how they were made: **no 2026-27 adjustment files were ever committed**.
+Event 1 predates the adjustments mechanism's current role — its fixes were
+applied by hand-editing the ingested places CSVs and regenerating (visible
+in the `2027-paisley-result-set-*` history, eg. the "U12Boys team results
+provisional fix" commit). That approach is exactly what the adjustments
+mechanism exists to replace: corrections now live in
+`data/adjustments/<season>/<event>/` as data, leaving generated files alone
+(hand-editing generated files is forbidden — see
+[AGENTS.md](../AGENTS.md), "Deterministic outputs"). Use the adjustments
+files — formats in [data/adjustments/README.md](../data/adjustments/README.md),
+worked examples in `data/adjustments/2022-23/` and `2023-24/` — and record
+what you fixed in the README block either way.
+
+Commit the change, push, and either let CI regenerate (preferred) or re-run
+`make` locally. Re-runs are deterministic: unchanged inputs produce
 byte-identical outputs, so any diff reflects a real change.
 
 ## 8. Publish
 
 Merging the CI-generated PR publishes the results via GitHub Pages
 (results.westleague.org.uk). Publishing is always a deliberate human merge;
-nothing goes live automatically. The Seasons/Events CI will process are
-controlled by exclusion in [`ci-control.toml`](../ci-control.toml): previous
-seasons are excluded; anything unlisted is processed.
+nothing goes live automatically. Event 1's published block in
+[`README.md`](../README.md) — processed cut-off, missing-teams link,
+attendance, volunteers, data-variation links — is the shape every event's
+block takes; the CI workflow maintains its mechanical lines.
 
 ## PDFs
 
@@ -291,6 +368,7 @@ known-good results. See [docs/TESTING.md](TESTING.md) for details.
 The event workbook is transcribed by a race-day volunteer from the manual
 recording sheets. It is not submitted through the web form; it is handed over
 directly (usually by email) and committed by hand into
-`data/<season>/<event>/club-submissions/event.xlsx`. It is rich in personal
-data and should not go anywhere near the public submission form; treat it as
-mail until committed.
+`data/<season>/<event>/club-submissions/event.xlsx` — event 1's lives in
+[`data/2026-27/1/club-submissions/event.xlsx`](../data/2026-27/1/club-submissions/event.xlsx).
+It is rich in personal data and should not go anywhere near the public
+submission form; treat it as mail until committed.
