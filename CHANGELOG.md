@@ -15,9 +15,6 @@ the per-season READMEs (`README.*.md`).
 ## [Unreleased]
 
 ### Changed
-- `docs/PROCESSING-A-NEW-EVENT.md` retold as a case study of 2026-27 event 1 (real data, real warnings, real fixes) instead of a hypothetical not-yet-held event 2, with the current CI-automated flow marked where it differs from how event 1 was processed.
-
-### Changed
 - Documentation restructured around its audiences: `README.md` is now the public front door (latest results, league standings link, submission signpost, short "how results work"), with the results explainer moved to a new `docs/RESULTS-EXPLAINED.md` and the publishing/CI notes folded into `docs/DEVELOPMENT.md`; `tools/README.md` is now a pure tool reference (stale TODO sections removed; the annotated run transcript moved to `docs/DEVELOPMENT.md`). Canonical homes for each fact are recorded in the developer guide.
 
 ### Added
