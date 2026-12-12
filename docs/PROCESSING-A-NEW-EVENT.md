@@ -106,11 +106,12 @@ sensible defaults — see [.env.example](../.env.example) for the full list.
 Clubs submit via the "Results Submission" page on the league website
 (<https://westleague.org.uk/results/submission/>, WordPress page ID 470).
 Files are stored on the web server under
-`wp-content/uploads/wdl-results/470/` (path on
-`jones.mythic-beasts.com`, relative to the WordPress base
-`www/www.westleague.org.uk/wordpress/`), uploaded via the Iptanus File
-Upload plugin. Alongside each file the form captures freeform **club name**
-and **contact email** fields (typo-prone — expect anything).
+`wp-content/uploads/wdl-results/470/` (relative to the WordPress base
+`www/www.westleague.org.uk/wordpress/`; the server's host is configured in
+`.env` — `FETCH_SUBMISSIONS_HOST`, see [.env.example](../.env.example)),
+uploaded via the Iptanus File Upload plugin. Alongside each file the form
+captures freeform **club name** and **contact email** fields (typo-prone —
+expect anything).
 
 Filenames are **not** reliable: clubs upload whatever their file manager
 hands them. Club identity has to be matched from the form fields (and
@@ -156,8 +157,8 @@ Three manual routes, all still valid:
 - **The plugin's notification emails** — the upload plugin emails a
   notification for each submission with the file attached; save the
   attachment from the email.
-- **SFTP** — `jones.mythic-beasts.com`, base path
-  `www/www.westleague.org.uk/wordpress`, uploads under
+- **SFTP** — the league's web server (host: `FETCH_SUBMISSIONS_HOST` in
+  `.env`), base path `www/www.westleague.org.uk/wordpress`, uploads under
   `wp-content/uploads/wdl-results/470/`.
 
 Whichever route you use:
@@ -188,8 +189,10 @@ make fetch                             # or: uv run python ./tools/fetch-submiss
 make fetch ARGS="--dry-run"
 ```
 
-It connects over SSH (host `jones.mythic-beasts.com`; requires key-based SSH
-access — the `rleyton` user) and reads the plugin's upload log + club-name /
+It connects over SSH (host and remote user from `FETCH_SUBMISSIONS_HOST` /
+`FETCH_SUBMISSIONS_REMOTE` in `.env` — see
+[.env.example](../.env.example); requires key-based SSH access) and reads the
+plugin's upload log + club-name /
 contact-email fields over `wp-cli`, then:
 
 1. matches each file to a club — filename tokens + the free-text "Club name"
