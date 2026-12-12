@@ -4,7 +4,9 @@ How a league event goes from "clubs upload their spreadsheets" to published
 results, and where you (the human in the loop) act along the way.
 
 Using **event #2 of 2026-27** (Calderglen Park, East Kilbride) as the running
-example; the same steps apply to any season/event.
+example; the same steps apply to any season/event. To read the published
+results — filenames, result types, points and standings — see
+[RESULTS-EXPLAINED.md](RESULTS-EXPLAINED.md).
 
 ## The end-to-end picture
 
