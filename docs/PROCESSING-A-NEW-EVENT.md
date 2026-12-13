@@ -3,11 +3,11 @@
 How a league event goes from "clubs upload their spreadsheets" to published
 results, and where you (the human in the loop) act along the way.
 
-This walkthrough is a **case study of event #1 of 2026-27** (Brediland Park,
-Foxbar, Paisley — Saturday, 31st October 2026): the first event genuinely
-processed with this tooling. Every path, file and warning quoted here is
-real and present in the repository, so you can follow along against actual
-data. The same steps apply to any season/event.
+This walkthrough uses **event #1 of 2026-27** (Brediland Park, Foxbar,
+Paisley, Saturday 31st October 2026) as a case study. It was the first
+event processed with this tooling. Every path, file and warning quoted
+here is real, and it is all in this repository. You can follow along
+against the actual data. The same steps apply to any season and any event.
 
 > **What has changed since event 1:** event 1 was processed manually, across
 > a series of branches (the `2027-paisley-result-set-*` history). Today the
@@ -86,10 +86,10 @@ Rules:
   `2027-paisley-result-set-4`, `linn-park-first-pass`) mixed venues with
   round numbers and gave no hint of purpose; don't reuse them.
 
-Committing the submissions (and letting the workflow push its results commit)
-to `main` is easy, but don't: everything should reach `main` through
-a reviewed PR — that's the same gate the automated results use. Start each
-event on its own branch and let the merge publish:
+Committing the submissions straight to `main` is tempting. Do not. Nor should
+the workflow push its results commit to `main`. Everything reaches `main`
+through a reviewed PR — the same gate the automated results use. Start each
+event on its own branch, and let the merge publish:
 
 ```bash
 git switch -c event/2026-27-event-2-initial   # from an up-to-date main
@@ -415,21 +415,24 @@ known-good results. See [docs/TESTING.md](TESTING.md) for details.
 ## The event workbook (`event.xlsx`)
 
 The event workbook is transcribed by a race-day volunteer from the manual
-recording sheets. It is **not** submitted through the public submission form;
-it goes through its own password-protected page — **Timing file submission**
-(`https://westleague.org.uk/results/timing-file-submission/`) — which accepts
-a single `.xlsx` and stores it on the web server (not in the repo). The page
-is not linked from the site navigation; the transcribers get the link and
-password directly from the league. An email attachment still works as a
+recording sheets. It is **not** submitted through the public submission form.
+It goes through its own password-protected page — **Timing file submission**
+(`https://westleague.org.uk/results/timing-file-submission/`). The page
+accepts a single `.xlsx` and stores it on the web server, not in this repo.
+The page is not linked from the site navigation; the transcribers get the link
+and password directly from the league. An email attachment still works as a
 fallback.
 
-To collect it: either ask the league admin to grab it from wp-admin (**Uploaded
-Files**, Iptanus File Upload), fetch it over SSH/SFTP from
-`wp-content/uploads/wdl-results/1376/`, or let the tool do it —
-`fetch-submissions.py --stage-event-file` (optionally with `--dry-run` to see
-first) stages it as `data/<season>/<event>/club-submissions/event.xlsx`,
-never overwriting an existing file. `fetch-submissions.py` never treats it as
-a club submission; without `--stage-event-file` it is reported and left alone.
+To collect it, use one of these:
+
+- Ask the league admin to download it from wp-admin (**Uploaded Files**,
+  Iptanus File Upload).
+- Fetch it yourself over SSH/SFTP from `wp-content/uploads/wdl-results/1376/`.
+- Or let the tool do it: `fetch-submissions.py --stage-event-file` stores it
+  as `data/<season>/<event>/club-submissions/event.xlsx`. It never overwrites
+  an existing file. Add `--dry-run` to see what would happen first. Without
+  `--stage-event-file` the file is reported and left alone; the tool never
+  treats it as a club submission.
 Event 1's committed copy lives in
 [`data/2026-27/1/club-submissions/event.xlsx`](../data/2026-27/1/club-submissions/event.xlsx).
 If the transcriber says they've uploaded but nothing shows up, check that
