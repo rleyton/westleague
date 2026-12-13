@@ -226,6 +226,9 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 
 ### How `main` is protected
 
+The full record of the repository settings — what was changed, when, why,
+and the known limitations — lives in [REPOSITORY-SETTINGS.md](REPOSITORY-SETTINGS.md).
+
 `.github/CODEOWNERS` decides who may approve which paths, and the
 repository ruleset enforces approvals:
 
