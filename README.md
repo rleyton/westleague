@@ -66,7 +66,7 @@ across the season into the league standings. See
 ## Want to help?
 
 - **Process an event's results** — see the [step-by-step guide](./docs/PROCESSING-A-NEW-EVENT.md)
-  (involves GitHub; the league will point you at it if you offer)
+  (involves GitHub; the league will point you at it if you offer). No local setup at all? Use the [browser-only guide](./docs/PROCESSING-FROM-BROWSER.md)
 - **Change the tooling** — see the [developer guide](./docs/DEVELOPMENT.md);
   if you work with AI coding agents, read [Using AI tooling](./docs/USING-AI-TOOLING.md) too
 

@@ -45,17 +45,54 @@ see [step 3](#3-collect-the-submissions); or download by hand),
 checking the staged files, committing/pushing, and merging the PR. Everything
 else is automated.
 
-## Work on a branch, not on `main`
+> **No development environment?** You can do the whole job from a browser on
+> GitHub — see [Processing an event from your browser](PROCESSING-FROM-BROWSER.md).
+
+## Branch naming
+
+Every pull request has a name that says what it is. One branch per PR; every
+branch is cut from an up-to-date `main` and reaches it only through a
+reviewed PR — never commit directly to `main`.
+
+| Pull request for | Branch | Example |
+| --- | --- | --- |
+| Initial results for an event | `event/<season>-event-<n>-initial` | `event/2026-27-event-2-initial` |
+| Amendments before that PR merges | the same `-initial` branch | — |
+| Amendments after it has merged | `event/<season>-event-<n>-update`, then `-update-2`, `-update-3`, … | `event/2026-27-event-2-update` |
+| Documentation | `docs/<slug>` | `docs/readme-clarity` |
+
+Rules:
+
+- `<season>` is the data directory name (`2026-27`); `<n>` is the event
+  number from the events page (`2` in `event/2026-27-event-2-initial`).
+- Lowercase with hyphens; no spaces, capitals or venue names — the venue
+  goes in the PR title ("Submissions: 2026-27 event 2 — Calderglen Park").
+- The `-initial` branch is the single home for everything the event needs
+  before its PR merges: first submissions, late arrivals and any Adjustment
+  files. CI commits the regenerated results back to whatever branch you
+  push, and keeps one PR open — amendments ride the same branch rather
+  than spawning one per fix.
+- Post-merge amendments branch from the merged `main`, so they contain only
+  the amendment on top of the published results.
+- `docs/<slug>` is for standalone documentation PRs; add a round prefix
+  (`docs/dec2026-…`) when the change belongs to a planning round (see
+  [planning/](planning/)). Documentation that ships *with* an event
+  (README block links, etc.) rides the event branch.
+- `results-automated/<season>-event-<n>` is reserved for the workflow —
+  never create or use it by hand.
+- The pre-automation names in the history (`2023-24-erskine-update-3`,
+  `2027-paisley-result-set-4`, `linn-park-first-pass`) mixed venues with
+  round numbers and gave no hint of purpose; don't reuse them.
 
 Committing the submissions (and letting the workflow push its results commit)
-straight onto `main` is easy, but don't: everything should reach `main` through
+to `main` is easy, but don't: everything should reach `main` through
 a reviewed PR — that's the same gate the automated results use. Start each
 event on its own branch and let the merge publish:
 
 ```bash
-git switch -c submissions/2026-27-event-2   # from an up-to-date main
+git switch -c event/2026-27-event-2-initial   # from an up-to-date main
 # ... fetch, stage, review, commit ...
-git push -u origin submissions/2026-27-event-2
+git push -u origin event/2026-27-event-2-initial
 ```
 
 Pushing the branch triggers the `Generate results` workflow, which commits the
@@ -226,12 +263,12 @@ ls data/2026-27/1/club-submissions/
 
 ## 4. Commit the workbooks
 
-On your event branch (see [Work on a branch](#work-on-a-branch-not-on-main)):
+On your event branch (see [Branch naming](#branch-naming)):
 
 ```bash
 git add data/2026-27/1/club-submissions/*.xlsx
 git commit -m "Add 2026-27 event 1 submissions"
-git push -u origin submissions/2026-27-event-1
+git push -u origin event/2026-27-event-1-initial
 ```
 
 (Choose whichever branch you use for the event; CI opens/updates a PR to
@@ -332,6 +369,11 @@ what you fixed in the README block either way.
 Commit the change, push, and either let CI regenerate (preferred) or re-run
 `make` locally. Re-runs are deterministic: unchanged inputs produce
 byte-identical outputs, so any diff reflects a real change.
+
+Which branch to commit to depends on whether the event PR has merged: before
+it merges, commit to the same `-initial` branch; afterwards, cut a fresh
+`event/<season>-event-<n>-update` branch from `main` (next round:
+`-update-2`, and so on). See [Branch naming](#branch-naming).
 
 ## 8. Publish
 

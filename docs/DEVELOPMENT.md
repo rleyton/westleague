@@ -200,6 +200,7 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 
 ## Making changes
 
+- **Branch naming:** event results PRs use `event/<season>-event-<n>-initial` (pre-merge amendments ride the same branch; post-merge amendments use `-update`, then `-update-2`, …); documentation PRs use `docs/<slug>`. See [PROCESSING-A-NEW-EVENT.md](PROCESSING-A-NEW-EVENT.md#branch-naming). No development environment (plain browser, no local tooling)? See [PROCESSING-FROM-BROWSER.md](PROCESSING-FROM-BROWSER.md).
 - **Branch from `main`; never commit directly to it.** Open a pull request;
   `main` is what GitHub Pages serves.
 - **Before committing:** `make lint` (ruff) and `make typecheck` (ty) must
@@ -222,6 +223,7 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 | You want to… | Go to |
 | --- | --- |
 | Process an event end to end | [PROCESSING-A-NEW-EVENT.md](PROCESSING-A-NEW-EVENT.md) |
+| Process an event with no local tooling (browser only) | [PROCESSING-FROM-BROWSER.md](PROCESSING-FROM-BROWSER.md) |
 | Write or run tests | [TESTING.md](TESTING.md) |
 | Set up on macOS, Linux or Windows | [MACOS.md](MACOS.md) · [LINUX.md](LINUX.md) · [WINDOWS.md](WINDOWS.md) |
 | Look up what a term means | [GLOSSARY.md](../GLOSSARY.md) |
