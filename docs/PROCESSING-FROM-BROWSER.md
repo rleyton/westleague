@@ -26,7 +26,10 @@ hurts nobody.
    league's website form. Moving the files from the server to your laptop is
    a server-side job. The maintainer does it with `make fetch`, or downloads
    them by hand. If you do not have the files yet, ask the maintainer to
-   send them. You cannot pull them from the website with only a browser.
+   send them. If you have WordPress admin access, you can download them
+   yourself: sign in to `wp-admin` and open the results uploader's
+   **Uploaded Files** page. Without that access you cannot reach the files,
+   so ask the maintainer.
 2. **The event workbook** (`event.xlsx`). It holds the official times and
    places. It reaches you one of three ways: the same way as the club
    workbooks, the password-protected timing-file page, or an email

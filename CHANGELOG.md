@@ -25,6 +25,7 @@ the per-season READMEs (`README.*.md`).
 - Markdown twins for the league-summary pages (`club_position_summary.md`, `by_*.md`) so the standings index renders on GitHub without 404s; club names in tables link to the club website (new tab) and the raw "Website" column is gone from rendered output; every generated page carries a one-line recap of what it shows; standings pages label the per-event points columns `Event N` (the committed CSV keeps raw event numbers) and the wide club-summary table fits the page width.
 
 ### Fixed
+- `docs/PROCESSING-FROM-BROWSER.md` falsely claimed club workbooks could not be retrieved without server access: volunteers with WordPress admin access can download them from the uploader's **Uploaded Files** page in `wp-admin`. (PR #95 follow-up.)
 - Consistency fixes: `meta.json` attendance counters are now computed from the finisher records and reconcile exactly with the reported attendance total; pages listing the affected finishers carry an explanatory footnote.
 
 ### Changed
