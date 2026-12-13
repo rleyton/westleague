@@ -2,43 +2,28 @@
 
 A no-install walkthrough for volunteers who want to help process an event's
 results but don't have — or don't want — a development setup (no git, no
-Python, no terminal). Everything happens on [github.com](https://github.com).
+Python, no terminal). Everything happens on [github.com](https://github.com)
+in your usual browser.
 
-This page assumes the league has given you **write access** to the
-[westleague repository](https://github.com/rleyton/westleague) and that you
-have the club workbooks for the event in hand (see
+This page assumes you can use a browser and can save files to a computer or
+phone. It assumes you have **not** already got a GitHub account — step 0
+covers creating one — and walks through everything else from there. It also
+assumes the club workbooks for the event have reached you somehow (see
 [Before you start](#before-you-start)). If anything below is unclear or
-fails, stop and ask the maintainer — a PR left alone hurts nobody.
-
-> **How this was verified.** The automated half of this guide (the push →
-> regeneration → PR flow) was dry-run against the live repository on
-> 13 December 2026: a throwaway branch pushed from the command line triggered
-> the real `Generate results` workflow, which regenerated event 1's outputs,
-> passed the determinism gate, ran the test suite, and opened a pull request
-> automatically (PR #94, closed without merging). The browser steps follow
-> GitHub's documented upload flow. Labels on GitHub's buttons may drift over
-> time; the order of operations will not.
-
-## The shape of the job
-
-```text
-clubs emailed/uploaded their workbooks
-        │  (the maintainer collects these — see "Before you start")
-        ▼
-you upload them to a new branch on GitHub      ← every step on this page
-        │
-        ▼
-CI regenerates the results and opens a PR      ← automatic
-        │
-        ▼
-you check the results and chase missing clubs  ← checklist below
-        │
-        ▼
-the maintainer reviews and merges              ← publishes the results
-```
+fails, stop and ask the maintainer — a pull request left alone hurts nobody.
 
 ## Before you start
 
+0. **A GitHub account.** If you don't have one, [create a GitHub account](https://github.com/signup)
+   — it's free, takes a few minutes, and you only need an email address.
+   Pick a username; it's public. Verify your email when GitHub sends the
+   link, and enable two-factor authentication if GitHub asks (it will ask
+   sooner or later for anyone contributing to a public repository). Then tell
+   the maintainer your username so they can [add you to the repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/access-permissions-and-repository-security/managing-access-to-your-repository)
+   with **Write** access. Nothing in this guide works without that — and
+   nothing here gives you any rights you didn't explicitly ask for. (If you'd
+   rather not create an account at all, say so: the maintainer can do every
+   step in this guide for you, given the workbooks.)
 1. **Workbook files in hand.** Clubs submit their spreadsheets through the
    league's website form; getting them from the server to your laptop is a
    server-side job (`make fetch`, or the maintainer downloading them for
@@ -58,6 +43,33 @@ the maintainer reviews and merges              ← publishes the results
    so renaming is expected.
 5. **What you don't need:** git, Python, a terminal, `.env` files, or any
    software beyond a browser.
+
+> **How this was verified.** The automated half of this guide (the push →
+> regeneration → PR flow) was dry-run against the live repository on
+> 13 December 2026: a throwaway branch pushed from the command line triggered
+> the real `Generate results` workflow, which regenerated event 1's outputs,
+> passed the determinism gate, ran the test suite, and opened a pull request
+> automatically (PR #94, closed without merging). The browser steps follow
+> GitHub's documented upload flow. Labels on GitHub's buttons may drift over
+> time; the order of operations will not.
+
+## The shape of the job
+
+```text
+clubs emailed/uploaded their workbooks
+        │  (the maintainer collects these)
+        ▼
+you upload them to a new branch on GitHub      ← every step on this page
+        │
+        ▼
+CI regenerates the results and opens a PR      ← automatic
+        │
+        ▼
+you check the results and chase missing clubs  ← checklist below
+        │
+        ▼
+the maintainer reviews and merges              ← publishes the results
+```
 
 ## 1. Create the branch with the files on it
 
