@@ -201,14 +201,14 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 ## Making changes
 
 - **Branch naming:** event results PRs use `event/<season>-event-<n>-initial` (pre-merge amendments ride the same branch; post-merge amendments use `-update`, then `-update-2`, …); documentation PRs use `docs/<slug>`. See [PROCESSING-A-NEW-EVENT.md](PROCESSING-A-NEW-EVENT.md#branch-naming). No development environment (plain browser, no local tooling)? See [PROCESSING-FROM-BROWSER.md](PROCESSING-FROM-BROWSER.md).
-- **Branch from `main`; never commit directly to it.** Open a pull request;
-  `main` is what GitHub Pages serves. `main` is protected by a repository
-  ruleset ("Protect main: owner-only changes, reviewed + green PRs otherwise"):
-  only the repository owner can push to `main` or merge a PR, every PR from
-  anyone else needs one approving review and green `test` / `test-quality`
-  checks (branch up to date with `main`), and force-pushes and branch
-  deletion are blocked. The owner holds a permanent bypass, so admin hotfixes
-  are still possible.
+- **Branch from `main`; never commit directly to it.** `main` is protected
+  by a repository ruleset ("Protect main"): no direct pushes, no force-pushes,
+  no deletion, and changes land only via PRs with one approving review from
+  a code owner of the changed files plus green `test` / `test-quality`
+  checks on an up-to-date branch. The owner holds a permanent bypass.
+  Who may merge what is governed by `.github/CODEOWNERS` — see
+  [How `main` is protected](#how-main-is-protected). `main` is what GitHub
+  Pages serves.
 - **Before committing:** `make lint` (ruff) and `make typecheck` (ty) must
   pass — both are hard gates in CI. Run `make hooks` once per clone to run
   them automatically on every commit. New code carries no new findings — see
@@ -223,6 +223,45 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
   "Deterministic outputs".
 - **Planning documents** live in `docs/planning/` and move to
   `docs/planning/completed/` when the work is done.
+
+### How `main` is protected
+
+`.github/CODEOWNERS` decides who may approve which paths, and the
+repository ruleset enforces approvals:
+
+| Area | Required approver(s) |
+| --- | --- |
+| Everything except `data/` | the maintainer (`@rleyton`) |
+| `data/**` (event data) | the maintainer, plus any volunteers listed on the `/data/` line |
+
+- Direct pushes and force-pushes to `main` are rejected for everyone;
+  deleting `main` is blocked. The owner holds the only bypass.
+- A merge needs: one approving review from a code owner of the changed
+  files (stale approvals are dismissed on new pushes) and green `test` and
+  `test-quality` checks on an up-to-date branch.
+- **Volunteers** added as collaborators (Write access) can open PRs for
+  anything, and can approve and merge PRs that touch **only `data/`** once
+  they are listed on the `/data/` line in `CODEOWNERS`. PRs touching
+  anything outside `data/` always need the maintainer's approval.
+- Note the limit: GitHub cannot block *pushes* to arbitrary paths on a
+  public personal repository (push rulesets with file-path restrictions are
+  a Team/org feature). Enforcement here is by approval requirement —
+  unwanted code changes can be pushed to a *branch*, but cannot reach
+  `main` without the maintainer's approval.
+
+Onboarding a volunteer:
+
+1. They create a GitHub account and tell you their username.
+2. Add them as a repository collaborator with **Write** access.
+3. Add their handle to the `/data/` line in `CODEOWNERS` (without `@rleyton`
+   dropped — keep both).
+4. They follow [PROCESSING-FROM-BROWSER.md](PROCESSING-FROM-BROWSER.md);
+   their data-only PRs become mergeable once anyone listed as a code owner
+   of `data/` approves (the maintainer or another listed volunteer — never
+   the PR author's own approval) and CI is green.
+
+Offboarding is the reverse: remove them from the collaborators list and
+from the `CODEOWNERS` line; nothing else needs to change.
 
 ## Where to next
 

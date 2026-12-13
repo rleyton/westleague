@@ -1,0 +1,14 @@
+# Code owners: who must approve a change to each path.
+#
+# The repository ruleset on `main` requires one approving review from a code
+# owner of the changed files. The last matching pattern wins per file, so the
+# catch-all comes first and the data line narrows it.
+#
+# Default: the maintainer reviews everything.
+*                       @rleyton
+# Event data (club submissions, adjustments, reference lists). Volunteer
+# reviewers listed here may approve (and merge) data-only PRs; changes
+# outside data/ always require the maintainer above. Add handles once they
+# are collaborators with Write access:
+# /data/                  @rleyton @volunteer-one @volunteer-two
+/data/                  @rleyton

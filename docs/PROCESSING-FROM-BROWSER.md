@@ -184,10 +184,12 @@ When the PR shows every club in (or accounted for), tell the maintainer
 in the league's usual channel (email/WhatsApp/whatever). **They** review and
 merge; merging publishes the results to
 [results.westleague.org.uk](https://results.westleague.org.uk/) within a
-minute or two. You don't need merge rights — the repository enforces that
-only the maintainer can merge, and even then only after approving your PR
-and both CI checks passing. When you're ready, say so and wait; that's the
-whole job.
+minute or two. Merging publishes the results to
+[results.westleague.org.uk](https://results.westleague.org.uk/). By default,
+leave the merge click to the maintainer. If you've been added to the
+`data/` line in `CODEOWNERS` as a volunteer reviewer, GitHub will let you
+merge a data-only PR once the maintainer (or another listed volunteer) has
+approved it and CI is green — agree beforehand who merges.
 
 ## Traps
 
