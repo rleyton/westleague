@@ -101,7 +101,7 @@ the maintainer reviews and merges              ← publishes the results
    - If you close that form without submitting: **that's fine.** The files
      are on the branch either way, and the automated workflow opens the PR
      for you within a few minutes. Never open a second PR for the same
-     branch — check the pull-requests list first if unsure.
+     branch — see the pull-requests list first if unsure.
 
 Branch naming recap: `event/<season>-event-<n>-initial` for the first upload,
 `event/<season>-event-<n>-update` after the PR has merged (then `-update-2`,
@@ -112,11 +112,11 @@ Branch naming recap: `event/<season>-event-<n>-initial` for the first upload,
 Within a minute or two the **Generate results** workflow starts (see the
 **Actions** tab, or the checks box on your PR). It:
 
-1. reads the new/changed files,
+1. reads the new and changed files,
 2. regenerates every result artefact (CSV, markdown, HTML, PDF) and the
    README event block,
-3. commits the results onto your branch, and
-4. opens or updates the pull request.
+3. commits the results onto your branch, then
+4. opens the pull request (or updates the one already open for the branch).
 
 Typical runtime is a few minutes. When it finishes:
 
@@ -180,16 +180,14 @@ Repeat until every club is in (or formally excused — say so in the PR).
 
 ## 6. Handing over
 
-When the PR shows every club in (or accounted for), tell the maintainer
-in the league's usual channel (email/WhatsApp/whatever). **They** review and
-merge; merging publishes the results to
+When the PR shows every club in (or accounted for), tell the maintainer in
+the league's usual channel (email or WhatsApp). They review and merge the
+PR. Merging publishes the results to
 [results.westleague.org.uk](https://results.westleague.org.uk/) within a
-minute or two. Merging publishes the results to
-[results.westleague.org.uk](https://results.westleague.org.uk/). By default,
-leave the merge click to the maintainer. If you've been added to the
-`data/` line in `CODEOWNERS` as a volunteer reviewer, GitHub will let you
-merge a data-only PR once the maintainer (or another listed volunteer) has
-approved it and CI is green — agree beforehand who merges.
+minute or two. By default, leave the merge to the maintainer. If you've been
+added to the `data/` line in `CODEOWNERS` as a volunteer reviewer, GitHub
+will let you merge a data-only PR once the maintainer (or another listed
+volunteer) approves it and CI is green. Agree who merges, before you merge.
 
 ## Traps
 
