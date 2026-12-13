@@ -3,11 +3,11 @@
 How a league event goes from "clubs upload their spreadsheets" to published
 results, and where you (the human in the loop) act along the way.
 
-This walkthrough is a **case study of event #1 of 2026-27** (Brediland Park,
-Foxbar, Paisley — Saturday, 31st October 2026): the first event genuinely
-processed with this tooling. Every path, file and warning quoted here is
-real and present in the repository, so you can follow along against actual
-data. The same steps apply to any season/event.
+This walkthrough uses **event #1 of 2026-27** (Brediland Park, Foxbar,
+Paisley, Saturday 31st October 2026) as a case study. It was the first
+event processed with this tooling. Every path, file and warning quoted
+here is real, and it is all in this repository. You can follow along
+against the actual data. The same steps apply to any season and any event.
 
 > **What has changed since event 1:** event 1 was processed manually, across
 > a series of branches (the `2027-paisley-result-set-*` history). Today the
@@ -45,17 +45,56 @@ see [step 3](#3-collect-the-submissions); or download by hand),
 checking the staged files, committing/pushing, and merging the PR. Everything
 else is automated.
 
-## Work on a branch, not on `main`
+> **No development environment?** You can do the whole job from a browser on
+> GitHub — see [Processing an event from your browser](PROCESSING-FROM-BROWSER.md).
 
-Committing the submissions (and letting the workflow push its results commit)
-straight onto `main` is easy, but don't: everything should reach `main` through
-a reviewed PR — that's the same gate the automated results use. Start each
-event on its own branch and let the merge publish:
+## Branch naming
+
+Every pull request has a name that says what it is. One branch per PR; every
+branch is cut from an up-to-date `main` and reaches it only through a
+reviewed PR — never commit directly to `main`, which is enforced by a
+repository ruleset: only the owner can push to or merge `main`, and anyone
+else's PR needs one approving review plus green CI.
+
+| Pull request for | Branch | Example |
+| --- | --- | --- |
+| Initial results for an event | `event/<season>-event-<n>-initial` | `event/2026-27-event-2-initial` |
+| Amendments before that PR merges | the same `-initial` branch | — |
+| Amendments after it has merged | `event/<season>-event-<n>-update`, then `-update-2`, `-update-3`, … | `event/2026-27-event-2-update` |
+| Documentation | `docs/<slug>` | `docs/readme-clarity` |
+
+Rules:
+
+- `<season>` is the data directory name (`2026-27`); `<n>` is the event
+  number from the events page (`2` in `event/2026-27-event-2-initial`).
+- Lowercase with hyphens; no spaces, capitals or venue names — the venue
+  goes in the PR title ("Submissions: 2026-27 event 2 — Calderglen Park").
+- The `-initial` branch is the single home for everything the event needs
+  before its PR merges: first submissions, late arrivals and any Adjustment
+  files. CI commits the regenerated results back to whatever branch you
+  push, and keeps one PR open — amendments ride the same branch rather
+  than spawning one per fix.
+- Post-merge amendments branch from the merged `main`, so they contain only
+  the amendment on top of the published results.
+- `docs/<slug>` is for standalone documentation PRs; add a round prefix
+  (`docs/dec2026-…`) when the change belongs to a planning round (see
+  [planning/](planning/)). Documentation that ships *with* an event
+  (README block links, etc.) rides the event branch.
+- `results-automated/<season>-event-<n>` is reserved for the workflow —
+  never create or use it by hand.
+- The pre-automation names in the history (`2023-24-erskine-update-3`,
+  `2027-paisley-result-set-4`, `linn-park-first-pass`) mixed venues with
+  round numbers and gave no hint of purpose; don't reuse them.
+
+Committing the submissions straight to `main` is tempting. Do not. Nor should
+the workflow push its results commit to `main`. Everything reaches `main`
+through a reviewed PR — the same gate the automated results use. Start each
+event on its own branch, and let the merge publish:
 
 ```bash
-git switch -c submissions/2026-27-event-2   # from an up-to-date main
+git switch -c event/2026-27-event-2-initial   # from an up-to-date main
 # ... fetch, stage, review, commit ...
-git push -u origin submissions/2026-27-event-2
+git push -u origin event/2026-27-event-2-initial
 ```
 
 Pushing the branch triggers the `Generate results` workflow, which commits the
@@ -78,9 +117,9 @@ principle is the same, the mechanics are kinder now.)
     or by hand — the WordPress admin panel, the plugin's notification-email
     attachments, or SFTP (the pre-tool routes — still valid)
 - The event's `event.xlsx` — transcribed by a race-day volunteer from the
-  manual recording sheets, then uploaded to the password-protected
+  manual recording sheets, then either emailed to you as an attachment by the
+  transcriber/league admin, or uploaded to the password-protected
   [timing-file submission page](https://westleague.org.uk/results/timing-file-submission/)
-  (or, failing that, sent by email as before)
 - For PDF outputs only: a `wkhtmltopdf`-compatible executable
   ([PDFs](#pdfs))
 
@@ -226,12 +265,12 @@ ls data/2026-27/1/club-submissions/
 
 ## 4. Commit the workbooks
 
-On your event branch (see [Work on a branch](#work-on-a-branch-not-on-main)):
+On your event branch (see [Branch naming](#branch-naming)):
 
 ```bash
 git add data/2026-27/1/club-submissions/*.xlsx
 git commit -m "Add 2026-27 event 1 submissions"
-git push -u origin submissions/2026-27-event-1
+git push -u origin event/2026-27-event-1-initial
 ```
 
 (Choose whichever branch you use for the event; CI opens/updates a PR to
@@ -333,6 +372,11 @@ Commit the change, push, and either let CI regenerate (preferred) or re-run
 `make` locally. Re-runs are deterministic: unchanged inputs produce
 byte-identical outputs, so any diff reflects a real change.
 
+Which branch to commit to depends on whether the event PR has merged: before
+it merges, commit to the same `-initial` branch; afterwards, cut a fresh
+`event/<season>-event-<n>-update` branch from `main` (next round:
+`-update-2`, and so on). See [Branch naming](#branch-naming).
+
 ## 8. Publish
 
 Merging the CI-generated PR publishes the results via GitHub Pages
@@ -371,21 +415,25 @@ known-good results. See [docs/TESTING.md](TESTING.md) for details.
 ## The event workbook (`event.xlsx`)
 
 The event workbook is transcribed by a race-day volunteer from the manual
-recording sheets. It is **not** submitted through the public submission form;
-it goes through its own password-protected page — **Timing file submission**
-(`https://westleague.org.uk/results/timing-file-submission/`) — which accepts
-a single `.xlsx` and stores it on the web server (not in the repo). The page
-is not linked from the site navigation; the transcribers get the link and
-password directly from the league. An email attachment still works as a
-fallback.
+recording sheets. It is **not** submitted through the public submission form.
+It goes through its own password-protected page — **Timing file submission**
+(`https://westleague.org.uk/results/timing-file-submission/`). The page
+accepts a single `.xlsx` and stores it on the web server, not in this repo.
+The page is not linked from the site navigation; the transcribers get the link
+and password directly from the league. The transcriber may also email the
+file to you directly; an email attachment is just as good — save it and use
+it exactly as if you had downloaded it.
 
-To collect it: either ask the league admin to grab it from wp-admin (**Uploaded
-Files**, Iptanus File Upload), fetch it over SSH/SFTP from
-`wp-content/uploads/wdl-results/1376/`, or let the tool do it —
-`fetch-submissions.py --stage-event-file` (optionally with `--dry-run` to see
-first) stages it as `data/<season>/<event>/club-submissions/event.xlsx`,
-never overwriting an existing file. `fetch-submissions.py` never treats it as
-a club submission; without `--stage-event-file` it is reported and left alone.
+To collect it, use one of these:
+
+- Ask the league admin to download it from wp-admin (**Uploaded Files**,
+  Iptanus File Upload).
+- Fetch it yourself over SSH/SFTP from `wp-content/uploads/wdl-results/1376/`.
+- Or let the tool do it: `fetch-submissions.py --stage-event-file` stores it
+  as `data/<season>/<event>/club-submissions/event.xlsx`. It never overwrites
+  an existing file. Add `--dry-run` to see what would happen first. Without
+  `--stage-event-file` the file is reported and left alone; the tool never
+  treats it as a club submission.
 Event 1's committed copy lives in
 [`data/2026-27/1/club-submissions/event.xlsx`](../data/2026-27/1/club-submissions/event.xlsx).
 If the transcriber says they've uploaded but nothing shows up, check that
