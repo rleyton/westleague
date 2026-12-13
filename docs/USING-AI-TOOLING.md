@@ -32,7 +32,11 @@ These are non-negotiable; check them in review, and re-state them in the
 prompt if an agent drifts:
 
 1. **Never commit to `main`.** All work happens on a branch and reaches
-   `main` through a reviewed pull request.
+   `main` through a reviewed pull request. This is enforced by a repository
+   ruleset: only the owner can push to or merge `main`; anyone else's PR needs
+   one approving review plus green `test` and `test-quality` checks. Agents
+   must never attempt to merge to `main`, push to it, or work around the
+   ruleset.
 2. **The suite runs before committing.** `uv run pytest` must pass locally —
    "the hook will catch it" is not acceptable (the pre-commit hooks run only
    ruff and ty).

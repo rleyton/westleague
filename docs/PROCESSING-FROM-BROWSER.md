@@ -184,8 +184,10 @@ When the PR shows every club in (or accounted for), tell the maintainer
 in the league's usual channel (email/WhatsApp/whatever). **They** review and
 merge; merging publishes the results to
 [results.westleague.org.uk](https://results.westleague.org.uk/) within a
-minute or two. You don't need merge rights — please never merge someone
-else's PR.
+minute or two. You don't need merge rights — the repository enforces that
+only the maintainer can merge, and even then only after approving your PR
+and both CI checks passing. When you're ready, say so and wait; that's the
+whole job.
 
 ## Traps
 

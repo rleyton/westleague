@@ -52,7 +52,9 @@ else is automated.
 
 Every pull request has a name that says what it is. One branch per PR; every
 branch is cut from an up-to-date `main` and reaches it only through a
-reviewed PR — never commit directly to `main`.
+reviewed PR — never commit directly to `main`, which is enforced by a
+repository ruleset: only the owner can push to or merge `main`, and anyone
+else's PR needs one approving review plus green CI.
 
 | Pull request for | Branch | Example |
 | --- | --- | --- |

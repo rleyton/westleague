@@ -202,7 +202,13 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 
 - **Branch naming:** event results PRs use `event/<season>-event-<n>-initial` (pre-merge amendments ride the same branch; post-merge amendments use `-update`, then `-update-2`, …); documentation PRs use `docs/<slug>`. See [PROCESSING-A-NEW-EVENT.md](PROCESSING-A-NEW-EVENT.md#branch-naming). No development environment (plain browser, no local tooling)? See [PROCESSING-FROM-BROWSER.md](PROCESSING-FROM-BROWSER.md).
 - **Branch from `main`; never commit directly to it.** Open a pull request;
-  `main` is what GitHub Pages serves.
+  `main` is what GitHub Pages serves. `main` is protected by a repository
+  ruleset ("Protect main: owner-only changes, reviewed + green PRs otherwise"):
+  only the repository owner can push to `main` or merge a PR, every PR from
+  anyone else needs one approving review and green `test` / `test-quality`
+  checks (branch up to date with `main`), and force-pushes and branch
+  deletion are blocked. The owner holds a permanent bypass, so admin hotfixes
+  are still possible.
 - **Before committing:** `make lint` (ruff) and `make typecheck` (ty) must
   pass — both are hard gates in CI. Run `make hooks` once per clone to run
   them automatically on every commit. New code carries no new findings — see
