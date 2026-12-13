@@ -117,9 +117,9 @@ principle is the same, the mechanics are kinder now.)
     or by hand — the WordPress admin panel, the plugin's notification-email
     attachments, or SFTP (the pre-tool routes — still valid)
 - The event's `event.xlsx` — transcribed by a race-day volunteer from the
-  manual recording sheets, then uploaded to the password-protected
+  manual recording sheets, then either emailed to you as an attachment by the
+  transcriber/league admin, or uploaded to the password-protected
   [timing-file submission page](https://westleague.org.uk/results/timing-file-submission/)
-  (or, failing that, sent by email as before)
 - For PDF outputs only: a `wkhtmltopdf`-compatible executable
   ([PDFs](#pdfs))
 
@@ -420,8 +420,9 @@ It goes through its own password-protected page — **Timing file submission**
 (`https://westleague.org.uk/results/timing-file-submission/`). The page
 accepts a single `.xlsx` and stores it on the web server, not in this repo.
 The page is not linked from the site navigation; the transcribers get the link
-and password directly from the league. An email attachment still works as a
-fallback.
+and password directly from the league. The transcriber may also email the
+file to you directly; an email attachment is just as good — save it and use
+it exactly as if you had downloaded it.
 
 To collect it, use one of these:
 

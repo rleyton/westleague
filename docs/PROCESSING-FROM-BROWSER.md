@@ -27,9 +27,11 @@ hurts nobody.
    a server-side job. The maintainer does it with `make fetch`, or downloads
    them by hand. If you do not have the files yet, ask the maintainer to
    send them. You cannot pull them from the website with only a browser.
-2. **The event workbook** (`event.xlsx`, the official times and places)
-   reaches you the same way, or via the password-protected timing-file page.
-   Keep it in the same folder as the club files.
+2. **The event workbook** (`event.xlsx`). It holds the official times and
+   places. It reaches you one of three ways: the same way as the club
+   workbooks, the password-protected timing-file page, or an email
+   attachment from the transcriber. All three are normal routes. Use
+   whichever you get. Keep the file in the same folder as the club files.
 3. **Season and event number.** This documentation uses 2026-27 event 2
    (Calderglen Park) as the example. The season folder is `2026-27`.
    The event number is the second path segment: `data/2026-27/2/`.
