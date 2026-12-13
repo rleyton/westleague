@@ -204,7 +204,7 @@ AGENTS.md         working agreement for AI agents (and the agents-oriented detai
 - **Branch from `main`; never commit directly to it.** `main` is protected
   by a repository ruleset ("Protect main"): no direct pushes, no force-pushes,
   no deletion, and changes land only via PRs with one approving review from
-  a code owner of the changed files plus green `test` / `test-quality`
+  a code owner of the changed files plus green `test (3.14)` / `test-quality`
   checks on an up-to-date branch. The owner holds a permanent bypass.
   Who may merge what is governed by `.github/CODEOWNERS` — see
   [How `main` is protected](#how-main-is-protected). `main` is what GitHub
@@ -240,8 +240,8 @@ repository ruleset enforces approvals:
 - Direct pushes and force-pushes to `main` are rejected for everyone;
   deleting `main` is blocked. The owner holds the only bypass.
 - A merge needs: one approving review from a code owner of the changed
-  files (stale approvals are dismissed on new pushes) and green `test` and
-  `test-quality` checks on an up-to-date branch.
+  files (stale approvals are dismissed on new pushes) and green `test (3.14)`
+  and `test-quality` checks on an up-to-date branch.
 - **Volunteers** added as collaborators (Write access) can open PRs for
   anything, and can approve and merge PRs that touch **only `data/`** once
   they are listed on the `/data/` line in `CODEOWNERS`. PRs touching

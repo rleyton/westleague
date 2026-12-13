@@ -33,8 +33,13 @@ checks were required, and administrators were exempt.
      owner of a changed path**; stale approvals dismissed on new pushes;
      allowed merge methods: merge, squash, rebase. No direct pushes to
      `main` are possible for anyone without bypass.
-   - `required_status_checks` — `test` and `test-quality` must pass on an
-     up-to-date branch (`strict`: branches must be current with `main`).
+   - `required_status_checks` — `test (3.14)` and `test-quality` must pass on
+     an up-to-date branch (`strict`: branches must be current with `main`).
+     Note the `test` job runs a matrix with a single entry (3.14), so the
+     check context is `test (3.14)`, not `test` — the ruleset must name the
+     check exactly as it appears on the commit, or the PR waits forever on
+     a check that never reports. If the workflow's matrix changes, update
+     this ruleset in the same commit.
    - **No `update` rule.** See below for why.
    - **Bypass actor:** the repository owner (`rleyton`, actor id 1183186),
      `always`. The owner can push to and force-push `main` and merge without
@@ -88,7 +93,7 @@ checks were required, and administrators were exempt.
 | PR required (via ruleset) | no direct pushes to `main` | owner (bypass) |
 | 1 approving review, code owner | unapproved PRs cannot merge | author + a code owner of the changed paths |
 | Stale reviews dismissed | new pushes re-request review | — |
-| `test`, `test-quality` required, strict | red PRs cannot merge; branch must be current with `main` | CI |
+| `test (3.14)`, `test-quality` required, strict | red PRs cannot merge; branch must be current with `main` | CI |
 | Deletion / force-push blocked | `main` cannot be deleted or rewritten | owner (bypass) |
 | `CODEOWNERS` | review routing: owner owns all; `data/**` shares once volunteers are added | — |
 
@@ -121,3 +126,13 @@ gh api repos/rleyton/westleague/branches/main/protection # → 404 (by design: r
 3. Add them to the `/data/` line in `.github/CODEOWNERS`.
 4. They follow `docs/PROCESSING-FROM-BROWSER.md`.
 5. Offboard in reverse (remove collaborator; remove from CODEOWNERS).
+
+### Same-day amendment — required-check contexts corrected
+
+First ruleset revision required the `test` context, but the `test` job runs
+as a matrix (a single `3.14` entry), so GitHub reports the check as
+`test (3.14)`. Pull requests therefore showed a permanently pending
+"Expected — Waiting for status to be reported". The ruleset now requires
+`test (3.14)` and `test-quality`. Lesson recorded above: required-check
+contexts must match the reported check name exactly, including any matrix
+suffix.
